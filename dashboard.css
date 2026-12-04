@@ -1943,3 +1943,31 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 .dogal-ipucu{font-size:.78rem;color:var(--teal-dark);margin:4px 2px 0}
 :root[data-tema="koyu"] .dogal-ipucu{color:var(--teal)}
 .dogal-ipucu[hidden]{display:none}
+
+/* ================================================================
+   DERS BAĞLANTILARI, EK GÜNLER, GECİKEN GÖREVLER ŞERİDİ
+   ================================================================ */
+.ek-gunler{border:0;padding:0;margin:0 0 var(--s3);min-width:0}
+.ek-gunler[hidden]{display:none}
+.ek-gunler legend{font-size:.8rem;font-weight:600;color:var(--ink-2);margin-bottom:6px;padding:0}
+.ek-gun-secim{display:flex;flex-wrap:wrap;gap:6px}
+.ek-gun-secim label{position:relative;cursor:pointer}
+.ek-gun-secim input{position:absolute;opacity:0;width:1px;height:1px}
+.ek-gun-secim span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:36px;padding:0 10px;border-radius:var(--r-full);border:1px solid var(--border);background:var(--surface-2);color:var(--ink-2);font-size:.82rem;font-weight:600}
+.ek-gun-secim input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.ek-gun-secim input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.ders-iliski{margin-top:var(--s2);padding:var(--s3);border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border-2)}
+.ders-iliski[hidden]{display:none}
+.ders-iliski .lbl{margin:0 0 6px}
+.ders-iliski ul{list-style:none;margin:0 0 var(--s2);padding:0;display:grid;gap:6px}
+.ders-iliski li{display:flex;align-items:baseline;gap:6px;font-size:.85rem;color:var(--ink);flex-wrap:wrap}
+.ders-iliski li small{color:var(--ink-3);font-size:.75rem}
+.ders-iliski-bos{font-size:.8rem;color:var(--ink-3);margin:0 0 var(--s2)}
+.ders-iliski-dugmeler{display:flex;gap:6px}
+.mdg-sinav{font-size:.66rem;font-weight:700;color:var(--coral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geciken-serit{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);flex-wrap:wrap;margin:var(--s3) 0;padding:10px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--coral) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--coral) 35%,transparent);color:var(--ink);font-size:.88rem}
+.geciken-serit[hidden]{display:none}
+.geciken-serit .gs-metin{min-width:0;overflow-wrap:anywhere}
+.geciken-serit .gs-dugmeler{display:flex;gap:6px;flex-wrap:wrap}
+.geciken-serit .chip{min-height:34px;background:var(--surface);border:1px solid var(--border);color:var(--ink);font-weight:600}
+.geciken-serit .chip:hover{background:var(--surface-2)}

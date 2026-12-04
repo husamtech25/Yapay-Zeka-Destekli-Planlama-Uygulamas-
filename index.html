@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261127.1">
+  <link rel="stylesheet" href="dashboard.css?v=20261204.1">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -196,6 +196,7 @@
               <span class="avatar avatar-xl" id="avatarXL">?</span>
             </div>
             <div class="bugun-statlar" id="bugunStatlar"></div>
+            <div class="geciken-serit" data-geciken role="status" hidden></div>
             <div class="bugun-akis-bas">
               <h2>Bugünün akışı</h2>
               <span class="chip light-chip" id="bugunAkisSayi"></span>
@@ -764,6 +765,8 @@
             </div>
           </div>
 
+          <div class="geciken-serit" data-geciken role="status" hidden></div>
+
           <form class="task-quick-add" data-form="task-quick">
             <input name="t" placeholder="Yeni görev ekle ve Enter'a bas..." required autocomplete="off" maxlength="200">
             <input type="date" name="son" class="gorev-son" aria-label="Son tarih (isteğe bağlı)" title="Son tarih (isteğe bağlı)">
@@ -991,7 +994,20 @@
         <label class="fld">Başlangıç<input type="time" name="bas" required></label>
         <label class="fld">Bitiş<input type="time" name="bit" required></label>
       </div>
+      <fieldset class="ek-gunler" id="dersEkGunler">
+        <legend>Başka günlerde de var mı? (aynı saatte)</legend>
+        <div class="ek-gun-secim">
+          <label><input type="checkbox" name="ekGun" value="1"><span>Pzt</span></label>
+          <label><input type="checkbox" name="ekGun" value="2"><span>Sal</span></label>
+          <label><input type="checkbox" name="ekGun" value="3"><span>Çar</span></label>
+          <label><input type="checkbox" name="ekGun" value="4"><span>Per</span></label>
+          <label><input type="checkbox" name="ekGun" value="5"><span>Cum</span></label>
+          <label><input type="checkbox" name="ekGun" value="6"><span>Cmt</span></label>
+          <label><input type="checkbox" name="ekGun" value="0"><span>Paz</span></label>
+        </div>
+      </fieldset>
       <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2" placeholder="Örn: Lab var, ödev getir"></textarea></label>
+      <div class="ders-iliski" id="dersIliski" hidden></div>
       <div class="dialog-actions">
         <button type="button" class="btn-danger" id="silDers" hidden>🗑️ Sil</button>
         <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
@@ -1005,7 +1021,7 @@
     <div class="dlg-head"><h2 id="dlgSinavTitle">Sınav Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="sinav" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Sınav Adı<input name="ad" placeholder="Örn: Fizik Vize" required></label>
+      <label class="fld">Sınav Adı<input name="ad" placeholder="Örn: Fizik Vize" required list="dersAdlari" autocomplete="off"></label>
       <div class="fld-row">
         <label class="fld">Tür
           <select name="tur">
@@ -1038,7 +1054,7 @@
       <input type="hidden" name="id" value="">
       <label class="fld">Ödev Adı<input name="ad" placeholder="Örn: Matematik Ödev 3" required></label>
       <div class="fld-row">
-        <label class="fld">Ders<input name="ders" placeholder="Örn: Matematik"></label>
+        <label class="fld">Ders<input name="ders" placeholder="Örn: Matematik" list="dersAdlari" autocomplete="off"></label>
         <label class="fld">Teslim Tarihi<input type="date" name="tarih" required></label>
       </div>
       <label class="fld">Açıklama (opsiyonel)<textarea name="aciklama" rows="2" placeholder="Detaylar..."></textarea></label>
@@ -1573,6 +1589,9 @@
   </dialog>
 
   <!-- Silme sonrası "Geri al" bildirimi -->
+  <!-- Ödev ve sınav formlarında ders programındaki ders adları öneri olarak çıkar -->
+  <datalist id="dersAdlari"></datalist>
+
   <!-- MODAL: Klavye kısayolları (? tuşu ya da Ayarlar > Klavye kısayolları) -->
   <dialog id="dlgKisayol" class="kisayol-dlg" aria-labelledby="kisayolBaslik">
     <div class="dlg-head"><h2 id="kisayolBaslik">Klavye kısayolları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
@@ -1604,7 +1623,7 @@
     <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
   </div>
 
-  <script src="dashboard.js?v=20261127.1" defer></script>
-  <script type="module" src="bulut.js?v=20261127.1"></script>
+  <script src="dashboard.js?v=20261204.1" defer></script>
+  <script type="module" src="bulut.js?v=20261204.1"></script>
 </body>
 </html>

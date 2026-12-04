@@ -937,6 +937,12 @@ function geriAl() {
   geriAlKapat();
   if (!g || !S || g.hesap !== db.aktif) return;
   const y = g.yedek;
+  // Toplu tarih değişikliği (geciken görevleri bugüne al / ertele): eski tarihlere dön
+  if (y.tip === "toplu-son") {
+    y.eski.forEach(({ id, son }) => { const t = bul("tasks", id); if (t) t.son = son; });
+    ciz();
+    return;
+  }
   const yerine = (dizi, kayit, index) => {
     if (dizi.some(x => x.id === kayit.id)) return; // zaten geri gelmiş
     dizi.splice(Math.min(index, dizi.length), 0, kayit);
@@ -1743,6 +1749,7 @@ function miniDersGridCiz() {
       return `<div class="mdg-ders ${dersRenk(d)}${durum}" data-act="ders-edit" data-id="${d.id}" role="button" tabindex="0" title="${esc(baslik)}">
         <span class="mdg-saat">${esc(d.bas)}–${esc(d.bit)}${durum === " simdi" ? ` <em>Şimdi</em>` : ""}</span>
         <span class="mdg-ad">${esc(d.ad)}${d.notlar ? ` <span class="mdg-not" aria-label="Notu var">📝</span>` : ""}</span>
+        ${(ys => ys ? `<span class="mdg-sinav">📝 ${esc(ys.tur)} · ${sinavGeriSayim(ys.tarih)}</span>` : "")(dersYakinSinav(d))}
         ${d.sinif || d.hoca ? `<span class="mdg-yer">${d.sinif ? `<svg width="10" height="10"><use href="#i-map-pin"/></svg> ${esc(d.sinif)}` : ""}${d.sinif && d.hoca ? " · " : ""}${d.hoca ? esc(d.hoca) : ""}</span>` : ""}
       </div>`;
     }).join("");
@@ -3551,6 +3558,8 @@ function ciz() {
   hedeflerCiz();
   kisayolCiz();
   miniDersGridCiz();
+  dersAdListesiCiz();
+  gecikenSeritCiz();
   miniPlanCiz();
   isBugunCiz();
   pomoRender();
@@ -3576,6 +3585,121 @@ function ciz() {
   }
   kaydet();
 }
+
+// ================= DERS BAĞLANTILARI (sınav / ödev) =================
+// Ödev ve sınav eklerken ders programındaki ders adları öneri olarak çıkar (datalist #dersAdlari).
+// Ders penceresinde o derse ait yaklaşan sınav ve ödevler görünür; ders kartlarında yaklaşan
+// sınav rozeti çıkar. Eşleştirme ada göre: "Fizik" dersi "Fizik Vize" sınavını ve ders alanı
+// "Fizik" olan ödevleri kapsar (kelime olarak, büyük/küçük harf ve ı/i farkı gözetilmez).
+function dersAdlari() {
+  const gorulen = new Set();
+  return (S && S.dersler || []).map(d => (d.ad || "").trim()).filter(a => {
+    const k = aramaNorm(a);
+    if (!a || gorulen.has(k)) return false;
+    gorulen.add(k);
+    return true;
+  }).sort((a, b) => a.localeCompare(b, "tr"));
+}
+function dersAdListesiCiz() {
+  const dl = $("dersAdlari");
+  if (dl) dl.innerHTML = dersAdlari().map(a => `<option value="${esc(a)}"></option>`).join("");
+}
+function derseAitMi(dersAd, metin) {
+  const a = aramaNorm(dersAd).trim(), m = aramaNorm(metin).trim();
+  return !!a && !!m && (` ${m} `).includes(` ${a} `);
+}
+function dersIliskileri(d) {
+  const sinavlar = (S.sinavlar || []).filter(s => s.tarih >= todayKey && derseAitMi(d.ad, s.ad))
+    .sort((a, b) => a.tarih.localeCompare(b.tarih));
+  const odevler = (S.odevler || []).filter(o => !o.done && (derseAitMi(d.ad, o.ders) || derseAitMi(d.ad, o.ad)))
+    .sort((a, b) => a.tarih.localeCompare(b.tarih));
+  return { sinavlar, odevler };
+}
+// 7 gün içindeki ilk sınav: ders kartlarındaki rozet için
+function dersYakinSinav(d) {
+  const s = dersIliskileri(d).sinavlar[0];
+  return s && gunFarki(s.tarih) <= 7 ? s : null;
+}
+function dersIliskiCiz(d) {
+  const el = $("dersIliski");
+  if (!el) return;
+  if (!d) { el.hidden = true; el.innerHTML = ""; return; }
+  const { sinavlar, odevler } = dersIliskileri(d);
+  const satir = (ikon, ad, tarih, geri) => `<li><span>${ikon}</span><b>${esc(ad)}</b><small>${gunEtiket(tarih)} · ${geri}</small></li>`;
+  const liste = [
+    ...sinavlar.slice(0, 3).map(s => satir("📝", `${s.ad} (${s.tur})`, s.tarih, sinavGeriSayim(s.tarih))),
+    ...odevler.slice(0, 3).map(o => satir("📚", o.ad, o.tarih, teslimGeriSayim(o.tarih))),
+  ].join("");
+  el.innerHTML = `<p class="lbl">Bu derse ait</p>
+    ${liste ? `<ul>${liste}</ul>` : `<p class="ders-iliski-bos">Yaklaşan sınav ya da teslim edilmemiş ödev yok.</p>`}
+    <div class="ders-iliski-dugmeler">
+      <button type="button" class="chip light-chip" data-act="ders-sinav-ekle" data-id="${d.id}">+ Sınav</button>
+      <button type="button" class="chip light-chip" data-act="ders-odev-ekle" data-id="${d.id}">+ Ödev</button>
+    </div>`;
+  el.hidden = false;
+}
+// Ders penceresinden "+ Sınav" / "+ Ödev": ders adı doldurulmuş olarak ilgili pencereyi açar
+document.addEventListener("click", e => {
+  const b = e.target.closest('[data-act="ders-sinav-ekle"], [data-act="ders-odev-ekle"]');
+  if (!b || !S) return;
+  e.preventDefault();
+  const d = bul("dersler", b.dataset.id);
+  if (!d) return;
+  const sinav = b.dataset.act === "ders-sinav-ekle";
+  $("dlgDers").close();
+  const opener = document.querySelector(`[data-open="${sinav ? "dlgSinav" : "dlgOdev"}"]`);
+  if (opener) opener.click();
+  const f = $(sinav ? "dlgSinav" : "dlgOdev").querySelector("form");
+  const alan = f.querySelector(sinav ? "[name=ad]" : "[name=ders]");
+  alan.value = sinav ? d.ad + " " : d.ad;
+  if (sinav) alan.focus(); else f.querySelector("[name=ad]").focus();
+});
+
+// ================= GECİKEN GÖREVLER ŞERİDİ =================
+// Ana sayfada ve Görevler'de: "3 görevin gecikti · Bugüne al / Yarına ertele". Toplu tarih
+// değişikliği "Geri al" ile eski tarihlere döner.
+function gecikenGorevler() {
+  return (S && S.tasks || []).filter(t => !t.done && tarihGecerli(t.son) && t.son < todayKey);
+}
+function gecikenSeritCiz() {
+  const g = gecikenGorevler();
+  document.querySelectorAll("[data-geciken]").forEach(el => {
+    if (!g.length) { el.hidden = true; el.innerHTML = ""; return; }
+    const adlar = g.length <= 2 ? `: ${g.map(t => esc(t.t)).join(", ")}` : "";
+    const gorevSayfasi = el.closest("#v-tasks");
+    el.innerHTML = `<span class="gs-metin">⏰ <b>${g.length}</b> görevin gecikti${adlar}</span>
+      <span class="gs-dugmeler">
+        <button type="button" class="chip" data-act="geciken-bugun">Bugüne al</button>
+        <button type="button" class="chip" data-act="geciken-yarin">Yarına ertele</button>
+        ${gorevSayfasi ? "" : `<button type="button" class="chip" data-act="geciken-goster">Göster</button>`}
+      </span>`;
+    el.hidden = false;
+  });
+}
+function gecikenleriTasi(gunSonra) {
+  const g = gecikenGorevler();
+  if (!g.length) return 0;
+  const d = tarihOku(todayKey); d.setDate(d.getDate() + gunSonra);
+  const yeni = tarihKey(d);
+  const yedek = { tip: "toplu-son", eski: g.map(t => ({ id: t.id, son: t.son })) };
+  g.forEach(t => { t.son = yeni; });
+  kaydet();
+  ciz();
+  geriAlGoster(`${g.length} görev ${gunSonra ? "yarına ertelendi" : "bugüne alındı"}`, yedek, null);
+  return g.length;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest('[data-act="geciken-bugun"], [data-act="geciken-yarin"], [data-act="geciken-goster"]');
+  if (!b || !S) return;
+  e.preventDefault();
+  if (b.dataset.act === "geciken-goster") {
+    S.taskFilter = "pending";
+    goView("tasks");
+    ciz();
+    return;
+  }
+  gecikenleriTasi(b.dataset.act === "geciken-yarin" ? 1 : 0);
+});
 
 // ================= DERS / TOPLANTI HATIRLATICI =================
 // Ders ya da toplantı başlamadan 10 dk önce uygulama içi bildirim (+ açıksa cihaz bildirimi).
@@ -4094,6 +4218,8 @@ document.addEventListener("click", e => {
     form.querySelector("[name=notlar]").value = d.notlar || "";
     $("dlgDersTitle").textContent = "Dersi Düzenle";
     if ($("silDers")) $("silDers").hidden = false;
+    if ($("dersEkGunler")) $("dersEkGunler").hidden = true; // ek günler sadece yeni derste
+    dersIliskiCiz(d);
     guvenliAc($("dlgDers"));
     return;
   }
@@ -4182,6 +4308,8 @@ document.addEventListener("click", e => {
         form.querySelector("[name=id]").value = "";
         $("dlgDersTitle").textContent = "Ders Ekle";
         if ($("silDers")) $("silDers").hidden = true;
+        if ($("dersEkGunler")) $("dersEkGunler").hidden = false;
+        dersIliskiCiz(null);
       }
       if (opener.dataset.open === "dlgSinav") {
         form.querySelector("[name=id]").value = "";
@@ -4266,7 +4394,8 @@ document.addEventListener("click", e => {
   if (!b) return;
   if (["done", "grade", "status", "skill", "task-toggle", "ders-edit", "sinav-edit", "odev-edit", "odev-toggle",
        "task-start", "task-done", "task-undo", "hedef-plus", "hedef-minus", "yks-edit",
-       "nh", "nh-oran", "nh-ekle", "nh-sil", "paylas-proje", "alt-ac", "alt-sil", "alt-ekle", "alt-toggle"].includes(b.dataset.act)) return;
+       "nh", "nh-oran", "nh-ekle", "nh-sil", "paylas-proje", "alt-ac", "alt-sil", "alt-ekle", "alt-toggle",
+       "ders-sinav-ekle", "ders-odev-ekle", "geciken-bugun", "geciken-yarin", "geciken-goster"].includes(b.dataset.act)) return;
   e.preventDefault();
   const { act, id, list } = b.dataset;
   if (act === "mini") {
@@ -4607,7 +4736,19 @@ document.addEventListener("submit", e => {
       const ders = { id, ad: v.ad.trim(), kod: (v.kod||"").trim(), hoca: (v.hoca||"").trim(), sinif: (v.sinif||"").trim(), gun: v.gun, renk: v.renk || "blue", bas: v.bas, bit: v.bit, notlar: (v.notlar||"").trim() };
       const idx = S.dersler.findIndex(d => d.id === id);
       if (idx >= 0) S.dersler[idx] = ders;
-      else S.dersler.push(ders);
+      else {
+        S.dersler.push(ders);
+        // "Başka günlerde de var mı?": işaretlenen her güne aynı saatte bir kopya
+        // (aynı gün ve saatte aynı adlı ders zaten varsa eklenmez)
+        const ekGunler = [...f.querySelectorAll("[name=ekGun]:checked")].map(c => c.value).filter(g => g !== String(ders.gun));
+        let ek = 0;
+        ekGunler.forEach(g => {
+          if (S.dersler.some(d => String(d.gun) === g && d.bas === ders.bas && aramaNorm(d.ad) === aramaNorm(ders.ad))) return;
+          S.dersler.push({ ...ders, id: uid(), gun: g });
+          ek++;
+        });
+        if (ek) bilgiGoster(`"${ders.ad}" ${ek + 1} güne eklendi.`);
+      }
       break;
     }
     case "sinav": {

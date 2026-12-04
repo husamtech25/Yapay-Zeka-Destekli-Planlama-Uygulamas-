@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 69 test, ~4 sn
+npm test                    # 75 test, ~5 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -259,6 +259,9 @@ Dosya `// ===== BÖLÜM ADI =====` başlıklarıyla bölünmüştür. Editörde 
 | Tema | Ayarlar `[data-tema-sec]` | TEMA: `temaUygula`; ayrıca `<head>`'deki satır içi betik | `:root[data-tema="koyu"]` blokları |
 | Cihaz bildirimleri | Ayarlar `#sistemBildirimBtn` | SİSTEM BİLDİRİMLERİ: `sistemBildirimiGoster` | |
 | Yedekle / geri yükle | Ayarlar | YEDEKLE / GERİ YÜKLE | |
+| Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
+| Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
+| Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
 | Ders/toplantı hatırlatıcı | Ayarlar `#dersHatirlat` | DERS / TOPLANTI HATIRLATICI: `yaklasanHatirlat` (dakikada bir; 10 dk kala), tercih `localStorage` `ayvex-ders-hatirlat` | |
 | Görev adından tarih | görev formları (`data-form="task"`, `"task-quick"`) | GÖREV ADINDAN TARİH: `dogalTarihAyikla` ("yarın", "cuma", "3 gün sonra", "haftaya pazartesi", "5 Aralık", "30.11"), yazarken ipucu `dogalTarihIpucu` | `.dogal-ipucu` |
 | Klavye kısayolları | `#dlgKisayol`, Ayarlar `#kisayolBtn` | KLAVYE KISAYOLLARI: N yeni görev, / ara, 1–9 menü sayfaları, ? liste (`kisayolAktifMi`: yazarken, pencere açıkken, Ctrl/Alt/Cmd ile çalışmaz) | `.kisayol-*`, `kbd` |
