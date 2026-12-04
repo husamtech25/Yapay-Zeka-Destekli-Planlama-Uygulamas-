@@ -14,7 +14,7 @@ Bu belge, projeyi hiç bilmeyen birinin uygulamayı anlaması, çalıştırması
 4. [Dosyalar](#4-dosyalar)
 5. [Veri modeli ve veri nerede saklanır?](#5-veri-modeli-ve-veri-nerede-saklanır)
 6. [Giriş ve bulut senkronizasyonu](#6-giriş-ve-bulut-senkronizasyonu)
-7. [dashboard.js nasıl çalışır?](#7-dashboardjs-nasıl-çalışır)
+7. [Uygulama kodu (js/) nasıl çalışır?](#7-uygulama-kodu-js-nasıl-çalışır)
 8. [Özellik haritası: hangi kod nerede?](#8-özellik-haritası-hangi-kod-nerede)
 9. [Görünüm: CSS, tema, mobil](#9-görünüm-css-tema-mobil)
 10. [Service worker, kurulum, bildirimler](#10-service-worker-kurulum-bildirimler)
@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 100 test, ~6 sn
+npm test                    # 114 test, ~6 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -84,7 +84,8 @@ Bu profil sadece o tarayıcının `localStorage`'ında durur, buluta gitmez. Say
 ```
 index.html ──► dashboard.css      (tüm stiller)
      │
-     ├──► dashboard.js (klasik betik, defer)   Uygulamanın tamamı: veri, çizim, olaylar
+     ├──► js/*.js (11 klasik betik, defer,      Uygulamanın tamamı: veri, çizim, olaylar
+     │          index.html'deki sırayla)
      │         ▲  window.AYVEX (geri çağrılar)
      │         │
      └──► bulut.js (ES modülü)                 Firebase köprüsü: giriş, Firestore okuma/yazma, paylaşım
@@ -110,7 +111,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | Dosya | Satır | Görevi |
 |---|---|---|
 | `index.html` | ~1.580 | Tüm sayfalar (`.view`), pencereler (`<dialog>`), giriş ekranı, SVG simge tanımları. `<head>`'de iki küçük satır içi betik: eski adreslerden yönlendirme ve temanın çizimden önce uygulanması. |
-| `dashboard.js` | ~4.500 | Uygulamanın tüm mantığı. Bölümleri için bkz. [7](#7-dashboardjs-nasıl-çalışır) ve [8](#8-özellik-haritası-hangi-kod-nerede). |
+| `js/*.js` | ~5.650 (11 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 11 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
 | `dashboard.css` | ~1.850 | Stiller. Renk değişkenleri en üstte; sonradan eklenen özelliklerin stilleri dosyanın sonuna bloklar halinde eklendi. |
 | `bulut.js` | ~315 | Firebase Auth + Firestore. Firestore kütüphanesi tembel yüklenir (bkz. [6](#6-giriş-ve-bulut-senkronizasyonu)). |
 | `sw.js` | ~70 | Service worker. |
@@ -180,13 +181,13 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 
 ### 6.3 İki dosya arasındaki köprü
 
-- `dashboard.js` → `bulut.js`: `window.AYVEX_BULUT.{ girisYap, kullaniciVerisi, dinle, kaydet, bekleyenleriGonder, cikisYap, verimiSil, epostaKayit, epostaGiris, dogrulamaGonder, dogrulamaKontrol, sifreSifirla, sifreDegistir, hesabiTamamenSil, paylasimIdUret, paylasimYaz, paylasimSil, paylasimOku, mevcutKullanici }`
-- `bulut.js` → `dashboard.js`: `window.AYVEX.{ authDegisti, googleGirisSonucu, googleBeklemeBitti, uzakVeriGeldi, bulutDurum }`
+- Uygulama kodu (`js/`) → `bulut.js`: `window.AYVEX_BULUT.{ girisYap, kullaniciVerisi, dinle, kaydet, bekleyenleriGonder, cikisYap, verimiSil, epostaKayit, epostaGiris, dogrulamaGonder, dogrulamaKontrol, sifreSifirla, sifreDegistir, hesabiTamamenSil, paylasimIdUret, paylasimYaz, paylasimSil, paylasimOku, mevcutKullanici }`
+- `bulut.js` → uygulama kodu (`js/`): `window.AYVEX.{ authDegisti, googleGirisSonucu, googleBeklemeBitti, uzakVeriGeldi, bulutDurum }`
 - `bulut.js` hazır olunca `ayvex-bulut-hazir` olayını yayar.
 
 ---
 
-## 7. dashboard.js nasıl çalışır?
+## 7. Uygulama kodu (js/) nasıl çalışır?
 
 ### 7.1 Açılış
 
@@ -231,9 +232,27 @@ Olaylar tek tek düğmelere değil, `document`'a bağlanır (event delegation). 
 
 **Düzenleme pencereleri:** Proje, plan, toplantı, başvuru, kurs, kariyer hedefi için ortak düzenleme altyapısı `DUZENLE_DLG` sabitindedir (`kayitDuzenleAc(tip, id)`, `kayitGuncelle(liste, kayit)`). Yeni bir düzenlenebilir kayıt türü eklemek için oraya bir satır eklemek çoğu zaman yeterlidir.
 
-### 7.4 Bölümler
+### 7.4 Dosyalar ve bölümler
 
-Dosya `// ===== BÖLÜM ADI =====` başlıklarıyla bölünmüştür. Editörde bu başlıkları arayarak gezinin. Sıra kabaca şöyledir: veri modeli ve onarım → bulut ve giriş → silme/geri al → görünüm (`goView`) → karşılama → bildirimler → Pomodoro → ders programı → akademik → kariyer → iş modu (plan, projeler, sprint, toplantılar) → görevler (tekrar, alt görevler, Kanban sürükle-bırak) → not hesaplayıcı → YKS → seri → Bugün ekranı → aylık rapor → hızlı ekle → haftalık özet → geri sayım → `ciz()` → tıklama/form olayları → tema → yedekleme → takvime aktar (.ics) → giriş/çıkış → açılış.
+Kod `js/` altında 11 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
+
+| Dosya | İçerik (`// ===== BÖLÜM =====` başlıkları) |
+|---|---|
+| `temel.js` | Sabitler, yardımcılar (`$`, `esc`, tarih), avatarlar, veri modeli (`yeniVeri`, `DIZI`), `veriOnar`, `db`, `kaydet` |
+| `bulut-giris.js` | BULUT (senkron), PROJE PAYLAŞIMI, E-POSTA İLE GİRİŞ |
+| `arayuz.js` | Silme → geri al, onay penceresi, telefonda arama, mobil menü, görünüm (`goView`), karşılama, bildirimler, kısayol kartı |
+| `pomodoro.js` | POMODORO |
+| `ogrenci.js` | DERS PROGRAMI, AKADEMİK, KARİYER |
+| `is-modu.js` | İŞ PLANI, PROJELER, SPRINT, TOPLANTI, ÖNCELİKLİ İŞLER, İŞ MODU ÖZETİ |
+| `gorevler.js` | GÖREVLER (tekrar, alt görevler, Kanban) |
+| `ekranlar.js` | Not ortalaması, YKS, seri, Bugün ekranı, aylık rapor, hızlı ekle, haftalık özet, sınav geri sayımı, `ciz()` |
+| `kolayliklar.js` | Otomatik yedek, genel arama, ders bağlantıları, geciken şeridi, hatırlatıcı, görev adından tarih, klavye kısayolları |
+| `olaylar.js` | Tıklama ve form olayları, ay gezinme, tema, yedekle/geri yükle, takvime aktar |
+| `acilis.js` | Giriş / çıkış ve açılış bloğu (`basla()`). **Her zaman en sonda.** |
+
+**Yükleme sırası kuralı:** Tek dosyadayken bütün işlevler baştan tanımlıydı. Artık bir dosya **yüklenirken** (en üst düzeyde, bir işlevin ya da `{ }` bloğunun dışında) yalnızca kendisinde ya da **önceki** dosyalarda tanımlı işlevleri çağırabilir. İşlev gövdeleri, olay işleyicileri ve `setInterval` geri çağrıları sayfa açıldıktan sonra çalıştığı için her dosyadaki işlevi kullanabilir. `tests/yukleme-sirasi.test.js` bunu kaynak kodu tarayarak kontrol eder.
+
+**Yeni dosya eklemek:** `js/` altına koyun, `index.html`'deki listeye doğru sıraya (`acilis.js`'ten önce) `?v=` ile ekleyin ve `sw.js > KABUK` listesine ekleyin. Testler üçünün eşleştiğini kontrol eder.
 
 ---
 
@@ -322,7 +341,7 @@ npm test              # node --test tests/
 ## 13. Yayın süreci
 
 1. Değişikliği bir dalda yapın, PR açın, testlerin geçtiğini görün, `main`'e birleştirin.
-2. **Sürüm numarası:** `dashboard.css`, `dashboard.js` ya da `bulut.js` değiştiyse `index.html`'deki üç `?v=` değerini birlikte artırın (biçim: `YYYYMMDD.sıra`, ör. `20261123.3`). Test bunu kontrol eder. Artırılmazsa bazı tarayıcılar eski dosyayı kullanır.
+2. **Sürüm numarası:** `dashboard.css`, `js/*.js` ya da `bulut.js` değiştiyse `index.html`'deki bütün `?v=` değerlerini birlikte artırın (biçim: `YYYYMMDD.sıra`, ör. `20261123.3`). Test bunu kontrol eder. Artırılmazsa bazı tarayıcılar eski dosyayı kullanır.
 3. **Firebase'e yayın:** `npx firebase-tools deploy --only hosting --project ayvex-7697a`. Yaklaşık 11 dosya yüklenmeli; daha fazlaysa `firebase.json > ignore` listesini kontrol edin (`.git` bir kez yanlışlıkla yüklenmişti).
 4. **Denemek için:** `npx firebase-tools hosting:channel:deploy deneme --expires 2d` geçici bir önizleme adresi verir. Önizleme alan adında Google girişi çalışmaz (izinli dönüş adresi değil); diğer her şey çalışır.
 5. **GitHub Pages:** `main`'e her birleştirmede eski GitHub Pages adresi de güncellenir. Oradaki sayfa ziyaretçiyi hemen yeni adrese yönlendirir.
@@ -367,9 +386,9 @@ npm test              # node --test tests/
 
 ## 15. Tuzaklar: bunlara dikkat
 
-1. **Satır sonları (CRLF):** `index.html`, `dashboard.js`, `dashboard.css` repoda **CRLF** satır sonlarıyla, `bulut.js`, `README.md` ve testler **LF** ile saklanıyor. Bazı araçlar (ör. Git Bash `sed -i`) bunu değiştirip tüm dosyayı "değişmiş" gösterir. Commit'ten önce `git diff --stat`'ın beklediğiniz kadar satır gösterdiğini kontrol edin.
+1. **Satır sonları (CRLF):** `index.html`, `js/*.js`, `dashboard.css` repoda **CRLF** satır sonlarıyla, `bulut.js`, `README.md` ve testler **LF** ile saklanıyor. Bazı araçlar (ör. Git Bash `sed -i`) bunu değiştirip tüm dosyayı "değişmiş" gösterir. Commit'ten önce `git diff --stat`'ın beklediğiniz kadar satır gösterdiğini kontrol edin.
 2. **Türkçe karakter kodlaması:** Windows PowerShell 5.1'de `Get-Content` / `Set-Content` UTF-8 dosyaları bozabilir ("masaüstü" → "masaÃ¼stÃ¼") ve dosyanın başına BOM ekler. Dosyaları düzenleyiciyle ya da UTF-8'i doğru işleyen araçlarla değiştirin.
-3. **Global isim çakışması:** `dashboard.js` tek bir klasik betik; aynı isimde iki üst düzey `const` tüm uygulamayı durdurur (`YKS_ALAN` ile yaşandı). Testler bunu yakalar, yine de yeni sabitlere özgün isimler verin.
+3. **Global isim çakışması ve yükleme sırası:** `js/` altındaki dosyalar aynı genel kapsamı paylaşır; iki dosyada aynı isimde üst düzey `const`/`let` ikinci dosyayı hiç çalıştırmaz (bir kez `YKS_ALAN` ile yaşandı). Ayrıca bir dosya yüklenirken sonraki bir dosyanın işlevini çağıramaz (bkz. [7.4](#74-dosyalar-ve-bölümler)). Testler ikisini de yakalar; yine de yeni sabitlere özgün isimler verin.
 4. **Sürüm numarası:** `?v=` değerini artırmayı unutmayın (bkz. [13](#13-yayın-süreci)).
 5. **Firestore kuralları:** Repoyu değiştirmek yetmez, konsola da yayınlanmalı.
 6. **`todayKey`:** Sayfa açılışında sabitlenir; uzun süre açık kalan sekmede gece yarısından sonra "bugün" eski kalır. Gerçek anın tarihi gerektiğinde `tarihKey(new Date())` kullanın.
@@ -382,7 +401,7 @@ npm test              # node --test tests/
 
 ## 16. Bilinen sınırlamalar ve olası sonraki adımlar
 
-- **Mimari:** `dashboard.js` tek bir büyük dosya (~4.500 satır). Özellik eklemek zorlaştıkça modüllere bölmek (görevler, akademik, iş modu, ayarlar) faydalı olur.
+- **Mimari:** Kod 11 dosyaya bölündü ama hâlâ genel kapsamda klasik betikler. İleride ES modüllerine (import/export) geçmek bağımlılıkları açık hale getirir; bunun için önce genel değişkenlerin (`S`, `db`, `q`, `view`…) bir yerde toplanması gerekir.
 - **Senkronizasyon:** Son yazan kazanır; iki cihazda aynı anda yapılan farklı değişikliklerden biri kaybolabilir.
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.

@@ -28,7 +28,7 @@
 | Dosya | Görevi |
 |---|---|
 | `index.html` | Sayfa yapısı, giriş ekranı ve tüm görünümler |
-| `dashboard.js` | Uygulamanın tüm mantığı (veri, çizim, formlar) |
+| `js/*.js` | Uygulamanın tüm mantığı (veri, çizim, formlar); 11 dosya, `index.html`'deki sırayla yüklenir. Ayrıntı: `docs/GELISTIRICI-REHBERI.md` §7.4 |
 | `dashboard.css` | Stiller |
 | `bulut.js` | Firebase Auth + Firestore köprüsü |
 | `firestore.rules` | Firestore güvenlik kuralları (kullanıcı verisi + paylaşım bağlantıları); her değişiklikte Firebase konsoluna yeniden yapıştırılmalı |
@@ -65,7 +65,7 @@ Gerçek hesabınızı kullanmak yerine test için ayrı bir e-posta adresiyle ka
 
 ## Sürüm / önbellek
 
-`index.html` içindeki `dashboard.css`, `dashboard.js` ve `bulut.js` bağlantılarının sonundaki `?v=...` değeri, her değişiklikte artırılmalıdır; böylece tarayıcılar eski dosyayı önbellekten kullanmaz.
+`index.html` içindeki `dashboard.css`, `js/*.js` ve `bulut.js` bağlantılarının sonundaki `?v=...` değeri, her değişiklikte artırılmalıdır; böylece tarayıcılar eski dosyayı önbellekten kullanmaz.
 
 ## Testler ve yayın
 

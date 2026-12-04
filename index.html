@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261204.7">
+  <link rel="stylesheet" href="dashboard.css?v=20261204.8">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -1645,7 +1645,19 @@
     <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
   </div>
 
-  <script src="dashboard.js?v=20261204.7" defer></script>
-  <script type="module" src="bulut.js?v=20261204.7"></script>
+  <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
+       Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
+  <script src="js/temel.js?v=20261204.8" defer></script>
+  <script src="js/bulut-giris.js?v=20261204.8" defer></script>
+  <script src="js/arayuz.js?v=20261204.8" defer></script>
+  <script src="js/pomodoro.js?v=20261204.8" defer></script>
+  <script src="js/ogrenci.js?v=20261204.8" defer></script>
+  <script src="js/is-modu.js?v=20261204.8" defer></script>
+  <script src="js/gorevler.js?v=20261204.8" defer></script>
+  <script src="js/ekranlar.js?v=20261204.8" defer></script>
+  <script src="js/kolayliklar.js?v=20261204.8" defer></script>
+  <script src="js/olaylar.js?v=20261204.8" defer></script>
+  <script src="js/acilis.js?v=20261204.8" defer></script>
+  <script type="module" src="bulut.js?v=20261204.8"></script>
 </body>
 </html>

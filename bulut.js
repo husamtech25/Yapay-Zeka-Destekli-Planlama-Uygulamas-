@@ -1,11 +1,11 @@
 // =====================================================================
 // AYVEX — Bulut senkronizasyonu (Firebase Auth + Firestore)
 //
-// dashboard.js uygulamanın tüm mantığını yürütür ve veriyi localStorage'da
+// Uygulama kodu (js/*.js) tüm mantığı yürütür ve veriyi localStorage'da
 // tutar. Bu modül yalnızca köprüdür: Google ile giriş, veriyi Firestore'a
 // yazma ve başka cihazlardan gelen değişiklikleri dinleme.
-//   dashboard.js → window.AYVEX_BULUT.*  (bu dosyanın sunduğu işlevler)
-//   bu dosya     → window.AYVEX.*        (dashboard.js'in sunduğu geri çağrılar)
+//   js/*.js      → window.AYVEX_BULUT.*  (bu dosyanın sunduğu işlevler)
+//   bu dosya     → window.AYVEX.*        (js/bulut-giris.js'in sunduğu geri çağrılar)
 //
 // Veri modeli: users/{uid} = { veri: <S nesnesinin JSON metni>, ad, tur,
 // surum, guncelleme }. Veri tek bir JSON metni olarak saklanır; böylece
@@ -298,7 +298,7 @@ getRedirectResult(auth)
   let hemen = false;
   try {
     hemen = sessionStorage.getItem("ayvex-giris-yonlendirme") === "1" ||
-      // dashboard.js'in yerel kaydı (DB_KEY = "planla-v3"); bulut hesapları "g:" ile başlar
+      // Uygulamanın (js/temel.js) yerel kaydı (DB_KEY = "planla-v3"); bulut hesapları "g:" ile başlar
       String((JSON.parse(localStorage.getItem("planla-v3") || "{}") || {}).aktif || "").startsWith("g:");
   } catch (e) {}
   if (hemen) { firestore().catch(() => {}); return; }

@@ -1,7 +1,7 @@
 // Uygulama içi onay penceresi (confirm() yerine) ve "Geri al" ile silme testleri.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { uygulamaYukle, hepsiniKapat, oku } = require("./yardimci");
+const { uygulamaYukle, hepsiniKapat, uygulamaKodu } = require("./yardimci");
 
 test.afterEach(hepsiniKapat);
 
@@ -10,7 +10,7 @@ const bekle = () => new Promise(r => setTimeout(r, 0));
 
 test("kodda tarayıcının confirm() / alert() / prompt() kutuları kullanılmıyor", () => {
   // Yorum satırları hariç: bu kutular bazı ortamlarda engellenip işlemi sessizce durduruyordu
-  const kod = oku("dashboard.js").split("\n").filter(s => !s.trim().startsWith("//")).join("\n");
+  const kod = uygulamaKodu().split("\n").filter(s => !s.trim().startsWith("//")).join("\n");
   assert.doesNotMatch(kod, /(?<![\w.])(confirm|alert|prompt)\s*\(/);
 });
 
