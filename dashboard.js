@@ -3782,6 +3782,164 @@ function ciz() {
   kaydet();
 }
 
+// ================= GENEL ARAMA (üst çubuk) =================
+// Yazdıkça kutunun altında tüm uygulamadan sonuçlar listelenir (görev, ders, sınav, ödev,
+// etkinlik; iş modunda proje, toplantı, sprint işi, plan). Sonuca tıklayınca ilgili sayfa ya da
+// düzenleme penceresi açılır. Klavye: ↑/↓ seç, Enter aç, Esc kapat.
+// (Eskiden arama sadece açık sayfadaki listeleri süzüyordu; ana sayfada hiçbir şey olmuyormuş gibi görünüyordu.)
+const ARAMA_GRUP_MAKS = 5;
+function aramaVurgula(metin, aranan) {
+  const m = String(metin ?? "");
+  const i = aranan ? aramaNorm(m).indexOf(aranan) : -1;
+  if (i < 0 || aramaNorm(m).length !== m.length) return esc(m);
+  return esc(m.slice(0, i)) + "<mark>" + esc(m.slice(i, i + aranan.length)) + "</mark>" + esc(m.slice(i + aranan.length));
+}
+// Verilen düzenleme eylemini, listedeki öğeye tıklanmış gibi çalıştırır (mevcut açma kodunu kullanır)
+function aramaEylemTikla(act, id) {
+  const b = document.createElement("button");
+  b.type = "button"; b.hidden = true; b.dataset.act = act; b.dataset.id = id;
+  document.body.appendChild(b);
+  b.click();
+  b.remove();
+}
+function aramaSonuclari(aranan) {
+  if (!S || !aranan) return [];
+  const uyar = (...alanlar) => alanlar.some(a => aramaNorm(a).includes(aranan));
+  const gruplar = [];
+  const grup = (ad, liste) => { if (liste.length) gruplar.push({ ad, liste: liste.slice(0, ARAMA_GRUP_MAKS), fazla: liste.length - ARAMA_GRUP_MAKS }); };
+  const tarihAlt = k => tarihGecerli(k) ? gunEtiket(k) : "";
+  grup("Görevler", (S.tasks || []).filter(t => uyar(t.t)).sort((a, b) => a.done - b.done).map(t => ({
+    ikon: t.done ? "✅" : "☑️", baslik: t.t, alt: [t.done ? "Tamamlandı" : "", t.son ? "Son: " + tarihAlt(t.son) : ""].filter(Boolean).join(" · "),
+    ac: () => { goView("tasks"); ciz(); aramaVurgulaOge(`#v-tasks [data-task-id="${t.id}"]`); },
+  })));
+  if (S.mode === "student") {
+    grup("Dersler", (S.dersler || []).filter(d => uyar(d.ad, d.kod, d.hoca, d.sinif)).sort(dersSirala).map(d => ({
+      ikon: "🎓", baslik: d.ad, alt: [`${GUNLER[+d.gun] || ""} ${d.bas}–${d.bit}`, d.sinif, d.hoca].filter(Boolean).join(" · "),
+      ac: () => aramaEylemTikla("ders-edit", d.id),
+    })));
+    grup("Sınavlar", (S.sinavlar || []).filter(s => uyar(s.ad, s.tur)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(s => ({
+      ikon: "📝", baslik: `${s.ad} (${s.tur})`, alt: `${tarihAlt(s.tarih)} · ${sinavGeriSayim(s.tarih)}`,
+      ac: () => { goView("ac"); ciz(); aramaEylemTikla("sinav-edit", s.id); },
+    })));
+    grup("Ödevler", (S.odevler || []).filter(o => uyar(o.ad, o.ders)).sort((a, b) => a.done - b.done || a.tarih.localeCompare(b.tarih)).map(o => ({
+      ikon: o.done ? "✅" : "📚", baslik: o.ad, alt: [o.ders, tarihAlt(o.tarih)].filter(Boolean).join(" · "),
+      ac: () => { goView("ac"); ciz(); aramaEylemTikla("odev-edit", o.id); },
+    })));
+  } else {
+    grup("Projeler", (S.projeler || []).filter(p => uyar(p.ad, p.ekip)).map(p => ({
+      ikon: "📁", baslik: p.ad, alt: p.bitis ? "Teslim: " + tarihAlt(p.bitis) : "",
+      ac: () => { goView("proje"); ciz(); kayitDuzenleAc("proje", p.id); },
+    })));
+    grup("Toplantılar", (S.toplantilar || []).filter(t => uyar(t.baslik, t.katilimcilar)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(t => ({
+      ikon: "👥", baslik: t.baslik, alt: [tarihAlt(t.tarih), t.saat].filter(Boolean).join(" · "),
+      ac: () => { goView("toplanti"); ciz(); kayitDuzenleAc("toplanti", t.id); },
+    })));
+    grup("Sprint işleri", (S.sprintIsleri || []).filter(s => !s.arsiv && uyar(s.baslik)).map(s => ({
+      ikon: "⚡", baslik: s.baslik, alt: s.durum === "done" ? "Bitti" : s.durum === "doing" ? "Yapılıyor" : "Yapılacak",
+      ac: () => { goView("sprint"); ciz(); },
+    })));
+    grup("Haftalık plan", (S.planItems || []).filter(p => uyar(p.baslik)).map(p => ({
+      ikon: "🗂️", baslik: p.baslik, alt: [GUNLER[+p.gun] || "", p.saat].filter(Boolean).join(" "),
+      ac: () => kayitDuzenleAc("plan", p.id),
+    })));
+  }
+  const etkinlikler = [];
+  Object.entries(S.events || {}).forEach(([gun, liste]) => (liste || []).forEach(e => { if (uyar(e.t, e.type)) etkinlikler.push({ gun, e }); }));
+  etkinlikler.sort((a, b) => a.gun.localeCompare(b.gun) || String(a.e.time).localeCompare(String(b.e.time)));
+  grup("Etkinlikler", etkinlikler.map(({ gun, e }) => ({
+    ikon: "📅", baslik: e.t, alt: `${tarihAlt(gun)} · ${e.time}`,
+    ac: () => { const [y, m] = gun.split("-"); view = { y: +y, m: +m - 1 }; sel = gun; goView("cal"); ciz(); },
+  })));
+  return gruplar;
+}
+let aramaSecenekler = [], aramaAktif = -1;
+function aramaPaneliCiz() {
+  const el = $("aramaSonuc"), girdi = $("q");
+  if (!el || !girdi) return;
+  const aranan = aramaNorm(girdi.value.trim());
+  if (!aranan || document.activeElement !== girdi) { aramaPaneliKapat(); return; }
+  const gruplar = aramaSonuclari(aranan);
+  aramaSecenekler = gruplar.flatMap(g => g.liste);
+  aramaAktif = aramaSecenekler.length ? 0 : -1;
+  let n = 0;
+  el.innerHTML = gruplar.length ? gruplar.map(g => `<div class="as-grup">
+      <p class="as-baslik">${esc(g.ad)}${g.fazla > 0 ? ` <small>+${g.fazla} daha</small>` : ""}</p>
+      ${g.liste.map(s => `<button type="button" class="as-oge" role="option" id="as-${n}" data-arama-no="${n++}" tabindex="-1">
+        <span class="as-ikon" aria-hidden="true">${s.ikon}</span>
+        <span class="as-metin"><b>${aramaVurgula(s.baslik, aranan)}</b>${s.alt ? `<small>${esc(s.alt)}</small>` : ""}</span>
+      </button>`).join("")}
+    </div>`).join("")
+    : `<p class="as-bos">"${esc(girdi.value.trim())}" için sonuç yok.</p>`;
+  el.hidden = false;
+  girdi.setAttribute("aria-expanded", "true");
+  aramaAktifIsaretle();
+}
+function aramaAktifIsaretle() {
+  const el = $("aramaSonuc");
+  if (!el) return;
+  el.querySelectorAll(".as-oge").forEach(b => b.classList.toggle("aktif", +b.dataset.aramaNo === aramaAktif));
+  const a = el.querySelector(".as-oge.aktif");
+  if (a) { a.scrollIntoView({ block: "nearest" }); $("q").setAttribute("aria-activedescendant", a.id); }
+  else $("q").removeAttribute("aria-activedescendant");
+}
+function aramaPaneliKapat() {
+  const el = $("aramaSonuc");
+  if (el) { el.hidden = true; el.innerHTML = ""; }
+  if ($("q")) { $("q").setAttribute("aria-expanded", "false"); $("q").removeAttribute("aria-activedescendant"); }
+  aramaSecenekler = []; aramaAktif = -1;
+}
+// Sonuç seçildi: aramayı temizle (listeler süzülü kalmasın), paneli kapat, ilgili yeri aç
+function aramaSec(no) {
+  const s = aramaSecenekler[no];
+  if (!s) return;
+  const girdi = $("q");
+  girdi.value = "";
+  q = "";
+  if ($("mobilAraBtn")) $("mobilAraBtn").classList.remove("aktif");
+  aramaPaneliKapat();
+  girdi.blur();
+  if (document.body.classList.contains("arama-acik")) mobilAramaAc(false);
+  s.ac();
+}
+// Bulunan öğeyi kısa süre vurgula ve göster
+function aramaVurgulaOge(secici) {
+  setTimeout(() => {
+    const el = document.querySelector(secici);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.add("arama-bulundu");
+    setTimeout(() => el.classList.remove("arama-bulundu"), 1800);
+  }, 60);
+}
+document.addEventListener("keydown", e => {
+  if (!e.target || e.target.id !== "q" || !aramaSecenekler.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const n = aramaSecenekler.length;
+    aramaAktif = (aramaAktif + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+    aramaAktifIsaretle();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    aramaSec(Math.max(0, aramaAktif));
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && e.target && e.target.id === "q" && !$("aramaSonuc").hidden) { e.preventDefault(); aramaPaneliKapat(); }
+});
+// Paneldeki tıklama: odak kutudan gitmeden seç (mousedown, blur'dan önce gelir)
+document.addEventListener("mousedown", e => {
+  const b = e.target.closest && e.target.closest("#aramaSonuc .as-oge");
+  if (b) { e.preventDefault(); aramaSec(+b.dataset.aramaNo); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("#aramaSonuc .as-oge");
+  if (b) { e.preventDefault(); aramaSec(+b.dataset.aramaNo); }
+});
+document.addEventListener("focusout", e => {
+  if (e.target && e.target.id === "q") setTimeout(() => { if (document.activeElement !== $("q")) aramaPaneliKapat(); }, 120);
+});
+document.addEventListener("focusin", e => { if (e.target && e.target.id === "q" && e.target.value.trim()) aramaPaneliCiz(); });
+
 // ================= DERS BAĞLANTILARI (sınav / ödev) =================
 // Ödev ve sınav eklerken ders programındaki ders adları öneri olarak çıkar (datalist #dersAdlari).
 // Ders penceresinde o derse ait yaklaşan sınav ve ödevler görünür; ders kartlarında yaklaşan
@@ -4633,6 +4791,7 @@ if ($("q")) {
     q = aramaNorm(e.target.value.trim());
     // Telefonda büyüteç düğmesi, aktif bir arama olduğunu renkle göstersin
     if ($("mobilAraBtn")) $("mobilAraBtn").classList.toggle("aktif", !!q);
+    aramaPaneliCiz(); // kutunun altındaki genel sonuç listesi
     clearTimeout(aramaZamani);
     aramaZamani = setTimeout(ciz, 150);
   };

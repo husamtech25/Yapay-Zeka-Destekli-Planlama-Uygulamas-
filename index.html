@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261204.5">
+  <link rel="stylesheet" href="dashboard.css?v=20261204.6">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -159,7 +159,9 @@
 
       <div class="search-wrap">
         <svg width="18" height="18" class="search-icon"><use href="#i-search"/></svg>
-        <input type="search" id="q" placeholder="Ara... (etkinlik, ders, görev)" aria-label="Ara">
+        <input type="search" id="q" placeholder="Ara... (etkinlik, ders, görev)" aria-label="Ara" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-controls="aramaSonuc" aria-expanded="false">
+        <div class="arama-sonuc" id="aramaSonuc" role="listbox" aria-label="Arama sonuçları" hidden></div>
       </div>
       <div class="user">
         <button type="button" class="icon-btn mobil-ara-btn" id="mobilAraBtn" aria-label="Ara" aria-expanded="false" aria-controls="q">
@@ -1630,7 +1632,7 @@
     <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
   </div>
 
-  <script src="dashboard.js?v=20261204.5" defer></script>
-  <script type="module" src="bulut.js?v=20261204.5"></script>
+  <script src="dashboard.js?v=20261204.6" defer></script>
+  <script type="module" src="bulut.js?v=20261204.6"></script>
 </body>
 </html>

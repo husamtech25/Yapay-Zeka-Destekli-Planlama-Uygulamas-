@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 90 test, ~5 sn
+npm test                    # 95 test, ~5 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -263,6 +263,7 @@ Dosya `// ===== BÖLÜM ADI =====` başlıklarıyla bölünmüştür. Editörde 
 | Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
 | Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
 | Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
+| Genel arama (üst çubuk) | `#q` (combobox), `#aramaSonuc` | GENEL ARAMA: `aramaSonuclari` (görev, ders, sınav, ödev, etkinlik; iş modunda proje, toplantı, sprint işi, plan), `aramaPaneliCiz`, `aramaSec` (sonucu açar, aramayı temizler). `q` ayrıca açık sayfadaki listeleri süzer. | `.arama-sonuc`, `.as-*` |
 | Profil resmi | `#profileDlg`: `#profilResimDosya`, `#profilResimGoogle`, `#profilResimKaldir` | `resimKucult` (canvas, kare kırpma), `avatarKutuCiz`, `profilResimBekleyen` (Kaydet'e kadar bekler), `googleFotografi` (`bulut.js` `kullaniciBilgi.foto`) | `.avatar-resim`, `.resimli` |
 | Ders/toplantı hatırlatıcı | Ayarlar `#dersHatirlat` | DERS / TOPLANTI HATIRLATICI: `yaklasanHatirlat` (dakikada bir; 10 dk kala), tercih `localStorage` `ayvex-ders-hatirlat` | |
 | Görev adından tarih | görev formları (`data-form="task"`, `"task-quick"`) | GÖREV ADINDAN TARİH: `dogalTarihAyikla` ("yarın", "cuma", "3 gün sonra", "haftaya pazartesi", "5 Aralık", "30.11"), yazarken ipucu `dogalTarihIpucu` | `.dogal-ipucu` |
