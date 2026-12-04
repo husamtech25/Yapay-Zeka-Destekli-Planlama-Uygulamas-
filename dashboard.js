@@ -77,6 +77,53 @@ function avatarRenkUygula(el, i) {
   el.classList.remove("a0","a1","a2","a3","a4","a5","a6","a7");
   el.classList.add(AVATARLAR[i] ? AVATARLAR[i].renk : "a0");
 }
+// Profil resmi: tarayıcıda küçültülmüş JPEG, data URL olarak S.avatarResim'de durur (bulutla eşitlenir).
+// src niteliğine yazıldığı için sadece bu biçim kabul edilir (veriOnar da doğrular).
+const AVATAR_RESIM_BOYUT = 160;
+const AVATAR_RESIM_MAKS = 60000; // karakter (~45 KB); 160×160 JPEG çoğunlukla 8–20 KB
+const avatarResimGecerli = s => typeof s === "string" && s.length <= AVATAR_RESIM_MAKS &&
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s);
+// Bir avatar kutusunu çiz: resim varsa resim, yoksa seçili hazır avatar
+function avatarKutuCiz(el, i, resim) {
+  if (!el) return;
+  if (avatarResimGecerli(resim)) {
+    el.classList.remove("a0","a1","a2","a3","a4","a5","a6","a7");
+    el.classList.add("resimli");
+    el.innerHTML = `<img class="avatar-resim" src="${resim}" alt="">`;
+  } else {
+    el.classList.remove("resimli");
+    el.innerHTML = avatarHTML(i);
+    avatarRenkUygula(el, i);
+  }
+}
+// Bir resmi (dosya ya da adres) kare kırpıp küçültür, JPEG data URL döner
+function resimKucult(kaynak) {
+  return new Promise((coz, reddet) => {
+    const img = new Image();
+    let adres = kaynak;
+    if (typeof kaynak !== "string") adres = URL.createObjectURL(kaynak);
+    else img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const k = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!k) throw new Error("boş resim");
+        const c = document.createElement("canvas");
+        c.width = c.height = AVATAR_RESIM_BOYUT;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; // saydam PNG'ler siyah görünmesin
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, (img.naturalWidth - k) / 2, (img.naturalHeight - k) / 2, k, k, 0, 0, c.width, c.height);
+        let q = 0.85, veri = c.toDataURL("image/jpeg", q);
+        while (veri.length > AVATAR_RESIM_MAKS && q > 0.4) { q -= 0.15; veri = c.toDataURL("image/jpeg", q); }
+        if (!avatarResimGecerli(veri)) throw new Error("dönüştürülemedi");
+        coz(veri);
+      } catch (e) { reddet(e); }
+      finally { if (adres !== kaynak) URL.revokeObjectURL(adres); }
+    };
+    img.onerror = () => { if (adres !== kaynak) URL.revokeObjectURL(adres); reddet(new Error("okunamadı")); };
+    img.src = adres;
+  });
+}
 
 const POMO_DEFAULTS = { focus: 25, short: 5, long: 15, cycle: 4, sound: "on", auto: "off" };
 
@@ -182,6 +229,8 @@ function veriOnar(v, tur, ad) {
     });
   });
   if (typeof v.avatar !== "number") v.avatar = 0;
+  // Profil resmi sadece küçük bir resim data URL'si olabilir (src niteliğine yazılıyor)
+  if (v.avatarResim != null && !avatarResimGecerli(v.avatarResim)) delete v.avatarResim;
   if (typeof v.vizeOrani !== "number" || !(v.vizeOrani >= 0 && v.vizeOrani <= 100)) v.vizeOrani = 40;
   // YKS konu takibi: { "sinav|ders|konu": "calisiyor" | "bitti" | "tekrar" }
   if (!v.yksKonu || typeof v.yksKonu !== "object" || Array.isArray(v.yksKonu)) v.yksKonu = {};
@@ -1101,10 +1150,8 @@ function avatarUygula() {
   const el = $("avatar");
   if (!el || !S) return;
   const i = (typeof S.avatar === "number") ? S.avatar : 0;
-  el.innerHTML = avatarHTML(i);
-  avatarRenkUygula(el, i);
-  const xl = $("avatarXL");
-  if (xl) { xl.innerHTML = avatarHTML(i); avatarRenkUygula(xl, i); }
+  avatarKutuCiz(el, i, S.avatarResim);
+  avatarKutuCiz($("avatarXL"), i, S.avatarResim);
 }
 
 function guvenliAc(dlg) {
@@ -1118,20 +1165,76 @@ function acProfil() {
   const i = (typeof S.avatar === "number") ? S.avatar : 0;
   const pa = $("profileAvatar");
   if (!pa) return;
-  pa.innerHTML = avatarHTML(i);
-  avatarRenkUygula(pa, i);
+  profilResimBekleyen = undefined; // bu pencerede resimle ilgili bir değişiklik yok
+  avatarKutuCiz(pa, i, S.avatarResim);
   pa.dataset.pending = i;
+  profilResimDugmeleri();
   const pn = $("profileName"); if (pn) pn.textContent = S.name;
   const pr = $("profileRole"); if (pr) pr.textContent = M().rol;
   const pni = $("profileNameInput"); if (pni) pni.value = S.name;
   const ag = $("avatarGrid");
   if (ag) ag.innerHTML = AVATARLAR.map((a, idx) =>
-    `<button type="button" class="avatar-option ${a.renk} ${idx === i ? "cur" : ""}" data-avatar="${idx}" aria-label="Avatar ${idx + 1}">
+    `<button type="button" class="avatar-option ${a.renk} ${idx === i && !S.avatarResim ? "cur" : ""}" data-avatar="${idx}" aria-label="Avatar ${idx + 1}">
       <svg width="24" height="24"><use href="#${a.ikon}"/></svg>
     </button>`
   ).join("");
   guvenliAc($("profileDlg"));
 }
+
+// ---- Profil resmi (yükle / Google fotoğrafı / kaldır) ----
+// Pencerede seçilen resim "Kaydet"e basılana kadar burada bekler:
+// undefined = değişiklik yok, "" = resim kaldırılacak, data URL = yeni resim
+let profilResimBekleyen;
+const profilResimSimdiki = () => profilResimBekleyen === undefined ? (S && S.avatarResim) || "" : profilResimBekleyen;
+function profilResimDugmeleri() {
+  const kaldir = $("profilResimKaldir");
+  if (kaldir) kaldir.hidden = !profilResimSimdiki();
+  const g = $("profilResimGoogle");
+  if (g) g.hidden = !googleFotografi();
+}
+// Açık olan bulut hesabının Google profil fotoğrafı (başka bir hesabın oturumu değil)
+function googleFotografi() {
+  const k = window.AYVEX_BULUT && window.AYVEX_BULUT.mevcutKullanici && window.AYVEX_BULUT.mevcutKullanici();
+  return k && k.foto && bulutHesabiMi(db.aktif) && BULUT_ONEK + k.uid === db.aktif ? k.foto : "";
+}
+function profilResimGoster(resim, mesaj = "") {
+  profilResimBekleyen = resim;
+  const pa = $("profileAvatar");
+  avatarKutuCiz(pa, +(pa.dataset.pending || 0), resim);
+  document.querySelectorAll(".avatar-option").forEach(b => b.classList.toggle("cur", !resim && +b.dataset.avatar === +(pa.dataset.pending || 0)));
+  const not = $("profilResimNot");
+  if (not) not.textContent = mesaj;
+  profilResimDugmeleri();
+}
+async function profilResimYukle(kaynak) {
+  const not = $("profilResimNot");
+  if (not) not.textContent = "Resim hazırlanıyor…";
+  try {
+    profilResimGoster(await resimKucult(kaynak), "Kaydet'e basınca profil resmin olacak.");
+  } catch (e) {
+    if (not) not.textContent = typeof kaynak === "string"
+      ? "Google fotoğrafı alınamadı. Resmi dosya olarak yükleyebilirsin."
+      : "Bu dosya okunamadı. JPG, PNG ya da WebP bir resim seç.";
+  }
+}
+document.addEventListener("change", e => {
+  if (!e.target || e.target.id !== "profilResimDosya") return;
+  const dosya = e.target.files && e.target.files[0];
+  e.target.value = ""; // aynı dosya tekrar seçilebilsin
+  if (!dosya) return;
+  if (!/^image\//.test(dosya.type)) { $("profilResimNot").textContent = "Lütfen bir resim dosyası seç (JPG, PNG, WebP)."; return; }
+  if (dosya.size > 20 * 1024 * 1024) { $("profilResimNot").textContent = "Dosya çok büyük (en fazla 20 MB)."; return; }
+  profilResimYukle(dosya);
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#profilResimKaldir")) { e.preventDefault(); profilResimGoster("", "Kaydet'e basınca resim kaldırılacak."); return; }
+  if (e.target.closest("#profilResimGoogle")) {
+    e.preventDefault();
+    const foto = googleFotografi();
+    // Google küçük resim verir (=s96-c); daha net olsun diye 320 px iste
+    if (foto) profilResimYukle(foto.replace(/=s\d+(-c)?$/, "=s320-c"));
+  }
+});
 
 // ================= KARŞILAMA VE ROZET =================
 function karsilamaMetni() {
@@ -4385,9 +4488,9 @@ document.addEventListener("click", e => {
     document.querySelectorAll(".avatar-option").forEach(b => b.classList.remove("cur"));
     avBtn.classList.add("cur");
     const pa = $("profileAvatar");
-    pa.innerHTML = avatarHTML(i);
-    avatarRenkUygula(pa, i);
     pa.dataset.pending = i;
+    // Hazır avatar seçildi: resim varsa kaldırılır (Kaydet'e basınca)
+    profilResimGoster("", "");
     return;
   }
 
@@ -4690,6 +4793,11 @@ if ($("profileSave")) $("profileSave").onclick = () => {
   if (yeniIsim) S.name = yeniIsim;
   const pending = $("profileAvatar").dataset.pending;
   if (pending !== undefined && pending !== "") S.avatar = +pending;
+  if (profilResimBekleyen !== undefined) {
+    if (avatarResimGecerli(profilResimBekleyen)) S.avatarResim = profilResimBekleyen;
+    else delete S.avatarResim;
+    profilResimBekleyen = undefined;
+  }
   $("profileDlg").close();
   ciz();
   kaydet();

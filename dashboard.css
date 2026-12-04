@@ -1974,3 +1974,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 
 /* Pomodoro ders seçimi: her dersin günü, saati ve süresi (seçilince odak süresi bu olur) */
 .pomo-bind-item .pbi-sure{display:block;font-size:.72rem;font-weight:500;color:var(--ink-3);margin-top:2px}
+
+/* Profil resmi */
+.resimli{overflow:hidden;padding:0 !important;background:var(--surface-2) !important}
+.avatar-resim{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.profil-resim-dugmeler{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.profil-yukle{cursor:pointer}
+.profil-yukle:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+#profilResimNot:empty{display:none}
+.profil-resim-dugmeler [hidden]{display:none !important}

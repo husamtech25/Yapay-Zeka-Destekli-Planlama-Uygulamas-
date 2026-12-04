@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 81 test, ~5 sn
+npm test                    # 90 test, ~5 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -142,7 +142,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `mode` | `"student"` \| `"work"` | Hesap modu. |
-| `name`, `avatar` | | Görünen ad, avatar sırası. |
+| `name`, `avatar`, `avatarResim` | | Görünen ad, hazır avatar sırası; isteğe bağlı profil resmi (160×160 JPEG, `data:image/...;base64` metni, en fazla ~60 bin karakter; `avatarResimGecerli` doğrular, `src`e yazıldığı için başka biçim kabul edilmez). |
 | `tasks` | dizi | Görevler: `{ id, t, done, doing, p: "low"\|"mid"\|"high", son: "YYYY-MM-DD", tekrar: ""\|"gunluk"\|"haftalik"\|"aylik", tekrarGun, sonraki, alt: [{id,t,done}], odakDk, pomo, proje, zaman, bitis }` |
 | `events` | nesne | Takvim etkinlikleri, **güne göre**: `{ "YYYY-MM-DD": [{ id, t, time, type }] }` |
 | `dersler` | dizi | Haftalık ders programı: `{ id, ad, kod, hoca, sinif, gun: "0".."6", renk, bas, bit, notlar }` |
@@ -263,6 +263,7 @@ Dosya `// ===== BÖLÜM ADI =====` başlıklarıyla bölünmüştür. Editörde 
 | Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
 | Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
 | Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
+| Profil resmi | `#profileDlg`: `#profilResimDosya`, `#profilResimGoogle`, `#profilResimKaldir` | `resimKucult` (canvas, kare kırpma), `avatarKutuCiz`, `profilResimBekleyen` (Kaydet'e kadar bekler), `googleFotografi` (`bulut.js` `kullaniciBilgi.foto`) | `.avatar-resim`, `.resimli` |
 | Ders/toplantı hatırlatıcı | Ayarlar `#dersHatirlat` | DERS / TOPLANTI HATIRLATICI: `yaklasanHatirlat` (dakikada bir; 10 dk kala), tercih `localStorage` `ayvex-ders-hatirlat` | |
 | Görev adından tarih | görev formları (`data-form="task"`, `"task-quick"`) | GÖREV ADINDAN TARİH: `dogalTarihAyikla` ("yarın", "cuma", "3 gün sonra", "haftaya pazartesi", "5 Aralık", "30.11"), yazarken ipucu `dogalTarihIpucu` | `.dogal-ipucu` |
 | Klavye kısayolları | `#dlgKisayol`, Ayarlar `#kisayolBtn` | KLAVYE KISAYOLLARI: N yeni görev, / ara, 1–9 menü sayfaları, ? liste (`kisayolAktifMi`: yazarken, pencere açıkken, Ctrl/Alt/Cmd ile çalışmaz) | `.kisayol-*`, `kbd` |

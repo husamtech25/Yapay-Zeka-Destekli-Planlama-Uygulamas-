@@ -62,7 +62,7 @@ function firestore() {
 // saglayici: "google.com" ya da "password" (e-posta/şifre). Google hesapları her zaman
 // doğrulanmış sayılır; e-posta hesapları doğrulanana kadar uygulamaya giremez.
 const kullaniciBilgi = u => u && {
-  uid: u.uid, ad: u.displayName || "", email: u.email || "",
+  uid: u.uid, ad: u.displayName || "", email: u.email || "", foto: u.photoURL || "",
   saglayici: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
   dogrulandi: !!u.emailVerified,
 };

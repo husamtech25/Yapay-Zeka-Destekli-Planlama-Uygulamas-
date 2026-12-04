@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261204.4">
+  <link rel="stylesheet" href="dashboard.css?v=20261204.5">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -895,7 +895,14 @@
     </div>
     <label class="lbl" for="profileNameInput">Adın</label>
     <input id="profileNameInput" class="name-in" placeholder="Adın" maxlength="30">
-    <p class="lbl">Avatar seç</p>
+    <p class="lbl">Profil resmi</p>
+    <div class="profil-resim-dugmeler">
+      <label class="chip light-chip profil-yukle">📷 Resim yükle<input type="file" id="profilResimDosya" accept="image/*" hidden></label>
+      <button type="button" class="chip light-chip" id="profilResimGoogle" hidden>Google fotoğrafımı kullan</button>
+      <button type="button" class="chip light-chip" id="profilResimKaldir" hidden>Kaldır</button>
+    </div>
+    <p class="ayar-not" id="profilResimNot" aria-live="polite"></p>
+    <p class="lbl">Ya da bir avatar seç</p>
     <div class="avatar-grid" id="avatarGrid"></div>
     <div class="profile-actions">
       <button type="button" class="btn-primary profile-save" id="profileSave">Kaydet</button>
@@ -1623,7 +1630,7 @@
     <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
   </div>
 
-  <script src="dashboard.js?v=20261204.4" defer></script>
-  <script type="module" src="bulut.js?v=20261204.4"></script>
+  <script src="dashboard.js?v=20261204.5" defer></script>
+  <script type="module" src="bulut.js?v=20261204.5"></script>
 </body>
 </html>
