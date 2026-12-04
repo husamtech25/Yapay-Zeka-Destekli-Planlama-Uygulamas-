@@ -300,6 +300,27 @@ function yerelDegisiklikVar() {
   return !!(h && h.senkronOzet && h.senkronOzet !== metinOzeti(veri));
 }
 
+// Bu cihazın bu sürümdeki İLK senkronu (hesapta senkronOzet yok): yerel kopyada başka cihaza hiç
+// gitmemiş kayıtlar olabilir (eski sürümdeki hata yüzünden). Kaybolmasınlar diye buluttaki veriye,
+// bulutta olmayan yerel kayıtlar kimliğe göre eklenir; diğer alanlarda bulut geçerlidir.
+function ilkSenkronBirlestir(yerel, uzak) {
+  if (!yerel || !uzak) return uzak;
+  DIZI.forEach(k => {
+    if (!Array.isArray(uzak[k]) || !Array.isArray(yerel[k])) return;
+    const var_ = new Set(uzak[k].map(x => x && x.id).filter(Boolean));
+    yerel[k].forEach(x => { if (x && x.id && !var_.has(x.id)) uzak[k].push(x); });
+  });
+  if (yerel.events && uzak.events) {
+    Object.entries(yerel.events).forEach(([gun, liste]) => {
+      if (!Array.isArray(liste)) return;
+      const hedef = uzak.events[gun] = Array.isArray(uzak.events[gun]) ? uzak.events[gun] : [];
+      const var_ = new Set(hedef.map(e => e && e.id));
+      liste.forEach(e => { if (e && e.id && !var_.has(e.id)) hedef.push(e); });
+    });
+  }
+  return uzak;
+}
+
 function bulutKaydetPlanla() {
   if (!S || !bulutHesabiMi(db.aktif)) return;
   clearTimeout(bulutZamani);
@@ -475,11 +496,15 @@ function uzakVeriyiUygula(veriMetni) {
   if (bulutZamani && yerelDegisiklikVar()) return;
   clearTimeout(bulutZamani);
   bulutZamani = null;
+  // Onarılmış (normalize edilmiş) hali bilinen bulut durumu say: aynısını geri yazmayalım
+  const bulutHali = JSON.stringify(v);
+  const ilkSenkron = sonBulutVerisi === null && !h.senkronOzet;
+  if (ilkSenkron && S) v = veriOnar(ilkSenkronBirlestir(S, v), h.tur, h.ad) || v;
   h.data = v; h.tur = v.mode;
   S = v;
-  // Onarılmış (normalize edilmiş) hali bilinen bulut durumu say: aynısını geri yazmayalım
-  sonBulutVerisi = JSON.stringify(S);
-  senkronIsaretle(sonBulutVerisi);
+  sonBulutVerisi = bulutHali;
+  senkronIsaretle(bulutHali);
+  // Birleştirmede yerel kayıt eklendiyse buluta da gönderilsin (ciz() kaydet() çağırır)
   pomoAyarlaraGoreSifirla();
   modUygula();
   goView(aktifView);

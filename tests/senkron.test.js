@@ -78,3 +78,15 @@ test("eski sürümden kalan hesap (senkron özeti yok): açılışta eski kopya 
   assert.deepEqual(yazilan, []);
   assert.ok(js(`!!db.users["g:u1"].senkronOzet`), "Buluttan veri gelince özet saklanır");
 });
+
+test("eski sürümden kalan hesap: ilk senkronda bulutta olmayan yerel görevler kaybolmaz, buluta gönderilir", () => {
+  const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "A"), gorev("X", "Telefonda kalan")], senkronlu: false });
+  js(`window.AYVEX.authDegisti({ uid: "u1" })`);
+  uzakGonder([gorev("A", "A"), gorev("B", "Bilgisayardan")]);
+  assert.deepEqual(gorevler(), ["A", "B", "X"], "Bulut + bulutta olmayan yerel görev");
+  js(`bulutKaydetHemen()`);
+  assert.deepEqual(yazilan, [["A", "B", "X"]], "Birleşmiş hali buluta gider");
+  // İkinci senkron artık normal: bulut geçerli, birleştirme yok
+  uzakGonder([gorev("A", "A")]);
+  assert.deepEqual(gorevler(), ["A"]);
+});
