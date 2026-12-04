@@ -42,10 +42,26 @@ test("açılış: buluttan veri gelmeden zamanlayıcı dolarsa eski kopya yazıl
   assert.deepEqual(yazilan, []);
 });
 
-test("açılış: çevrimdışıyken yapılmış yerel değişiklik buluta gönderilir", () => {
-  const { js, yazilan } = bulutluAc({ yerelGorevler: [gorev("A", "PC")] });
+test("açılış: çevrimdışıyken yapılmış yerel değişiklik bulut okunana kadar bekler, sonra birleşip gönderilir", () => {
+  const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "PC")] });
   js(`S.tasks.push(${JSON.stringify(gorev("C", "Çevrimdışı eklenen"))}); window.AYVEX.authDegisti({ uid: "u1" }); bulutKaydetHemen();`);
-  assert.deepEqual(yazilan, [["A", "C"]]);
+  assert.deepEqual(yazilan, [], "Buluttaki durum bilinmeden yazılmaz");
+  assert.match(js(`(bulutDurumCiz(), $("bulutDurum").textContent)`), /eşitleniyor/);
+  uzakGonder([gorev("A", "PC"), gorev("T", "Telefondan")]);
+  assert.deepEqual(gorevler(), ["A", "T", "C"], "Telefondaki de, çevrimdışı eklenen de korunur");
+  js(`bulutKaydetHemen()`);
+  assert.deepEqual(yazilan, [["A", "T", "C"]]);
+});
+
+test("açılış: buluttan ilk veri gelmeden telefonda eklenen görev kaybolmaz", () => {
+  const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "A")] });
+  js(`window.AYVEX.authDegisti({ uid: "u1" }); S.tasks.push(${JSON.stringify(gorev("Y", "Hemen eklenen"))}); kaydet(); bulutKaydetHemen();`);
+  assert.deepEqual(yazilan, []);
+  uzakGonder([gorev("A", "A"), gorev("B", "Diğer cihazdan")]);
+  assert.deepEqual(gorevler(), ["A", "B", "Y"]);
+  js(`bulutKaydetHemen()`);
+  assert.deepEqual(yazilan, [["A", "B", "Y"]]);
+  assert.match(js(`(bulutDurumCiz(), $("bulutDurum").textContent)`), /kaydedildi|kaydediliyor/);
 });
 
 test("açık uygulama: sadece ekran çizildi diye (gerçek değişiklik yok) gelen veri yok sayılmaz", () => {
