@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 75 test, ~5 sn
+npm test                    # 81 test, ~5 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -173,6 +173,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 
 - **Yazma:** `kaydet()` → `bulutKaydetPlanla()` (1,5 sn bekler) → `bulutKaydetHemen()` → `AYVEX_BULUT.kaydet()`. Değişiklik yoksa gönderilmez (`sonBulutVerisi` karşılaştırması). Sayfa kapanırken (`pagehide`) hemen gönderilir.
 - **Okuma:** `dinle(uid)` Firestore'daki belgeyi canlı dinler; başka cihazdan gelen değişiklik `uzakVeriyiUygula()` ile uygulanır. **Çakışma kuralı:** Bu cihazda henüz gönderilmemiş bir değişiklik varsa uzaktan gelen yok sayılır; son yazan kazanır. Alan bazlı birleştirme yoktur.
+- **Açılış ve "gerçek değişiklik":** `sonBulutVerisi` bu cihazın bildiği son bulut durumudur; sayfa açıldığında `null` (bilinmiyor), ilk girişte bulut boşsa `""`. Son başarılı senkronun özeti (`metinOzeti`) hesapta `senkronOzet` olarak saklanır. `yerelDegisiklikVar()` buna göre gönderilmemiş GERÇEK değişiklik olup olmadığını söyler. Açılışta yerel kopya değişmemişse buluta yazılmaz, buluttan gelen beklenir (eskiden açılışta eski kopya yazılıp başka cihazda eklenenler siliniyordu). Uzaktan gelen veri yalnızca gerçek yerel değişiklik varken yok sayılır; sadece `kaydet()`/`ciz()` çağrıldı diye yok sayılmaz. Testler: `tests/senkron.test.js`.
 - **Çevrimdışı:** Firestore kalıcı önbelleği (`persistentLocalCache`) yazmaları sıraya alır, bağlantı gelince gönderir.
 - **Tembel yükleme:** Firestore kütüphanesi (~440 KB) ilk ekranı yavaşlatmasın diye `firestore()` ile dinamik `import()` edilir. Ama girişte bekletmesin diye: cihazda bulut hesabı açıksa ya da yönlendirmeli girişten dönülüyorsa hemen; değilse giriş ekranı çizildikten sonra tarayıcı boştayken (`veritabaniOnYukle`) ve "Google ile devam et"e basılınca indirilir.
 

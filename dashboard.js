@@ -273,7 +273,32 @@ const bulutHesabiMi = id => typeof id === "string" && id.startsWith(BULUT_ONEK);
 const bulutUid = id => id.slice(BULUT_ONEK.length);
 const bulutHazir = () => !!window.AYVEX_BULUT;
 let bulutZamani = null;
+// Buluttaki verinin bu cihazın bildiği son hali (JSON metni). Sayfa yeni açıldığında null:
+// buluttan ilk veri gelene kadar buluttaki durumu bilmiyoruz.
 let sonBulutVerisi = null;
+
+// Kısa özet (FNV-1a + uzunluk): verinin tamamını ikinci kez saklamadan "son senkrondan beri
+// değişti mi?" sorusunu cevaplamak için. Hesapta (db.users[...].senkronOzet) saklanır.
+function metinOzeti(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36) + ":" + s.length;
+}
+function senkronIsaretle(veri) {
+  const h = db.users[db.aktif];
+  if (h) { h.senkronOzet = metinOzeti(veri); dbYaz(); }
+}
+// Bu cihazda buluta henüz gönderilmemiş GERÇEK bir değişiklik var mı? (Sadece ekranın yeniden
+// çizilmesi ya da kaydet() çağrılması değişiklik sayılmaz.) Buluttaki durum henüz bilinmiyorsa
+// (sayfa yeni açıldı) son başarılı senkronda saklanan özetle karşılaştırılır; özet yoksa
+// (eski sürümden kalan hesap) yerel kopyada değişiklik olmadığı varsayılır.
+function yerelDegisiklikVar() {
+  if (!S) return false;
+  const veri = JSON.stringify(S);
+  if (sonBulutVerisi !== null) return veri !== sonBulutVerisi;
+  const h = db.users[db.aktif];
+  return !!(h && h.senkronOzet && h.senkronOzet !== metinOzeti(veri));
+}
 
 function bulutKaydetPlanla() {
   if (!S || !bulutHesabiMi(db.aktif)) return;
@@ -287,9 +312,14 @@ function bulutKaydetHemen() {
   if (!S || !bulutHesabiMi(db.aktif) || !bulutHazir()) return;
   const veri = JSON.stringify(S);
   if (veri === sonBulutVerisi) return; // değişiklik yok
+  // Sayfa yeni açıldı ve buluttan henüz veri gelmedi: bu cihazda çevrimdışıyken yapılmış bir
+  // değişiklik yoksa yazma, buluttakini bekle. (Eskiden açılışta bu cihazdaki ESKİ kopya buluta
+  // yazılıyor, başka cihazdan, ör. telefondan eklenen görevleri siliyordu.)
+  if (sonBulutVerisi === null && !yerelDegisiklikVar()) return;
   sonBulutVerisi = veri;
   const h = db.users[db.aktif];
   window.AYVEX_BULUT.kaydet(bulutUid(db.aktif), { veri, ad: S.name, tur: S.mode });
+  senkronIsaretle(veri);
   if (h) h.guncel = Date.now();
   bulutDurumCiz();
   paylasimlariGuncelle();
@@ -439,11 +469,17 @@ function uzakVeriyiUygula(veriMetni) {
   const h = db.users[db.aktif];
   v = veriOnar(v, h.tur, h.ad);
   if (!gecerli(v)) return;
-  // Bu cihazda henüz gönderilmemiş bir değişiklik varsa onu ezmeyelim; bizim yazmamız kazanır
-  if (bulutZamani) return;
-  sonBulutVerisi = veriMetni;
+  // Bu cihazda henüz gönderilmemiş GERÇEK bir değişiklik varsa onu ezmeyelim; bizim yazmamız
+  // kazanır. Sadece kayıt zamanlayıcısı kurulu diye (ör. ekran yeniden çizildi) gelen veriyi yok
+  // saymak, başka cihazdan gelen değişikliği kalıcı olarak kaybettiriyordu.
+  if (bulutZamani && yerelDegisiklikVar()) return;
+  clearTimeout(bulutZamani);
+  bulutZamani = null;
   h.data = v; h.tur = v.mode;
   S = v;
+  // Onarılmış (normalize edilmiş) hali bilinen bulut durumu say: aynısını geri yazmayalım
+  sonBulutVerisi = JSON.stringify(S);
+  senkronIsaretle(sonBulutVerisi);
   pomoAyarlaraGoreSifirla();
   modUygula();
   goView(aktifView);
@@ -500,10 +536,12 @@ async function oturumAcIc(sonuc) {
     } else {
       veri = yeniVeri(secim.tur, kullanici.ad || "Kullanıcı");
     }
-    sonBulutVerisi = null; // ilk kayıt hemen gönderilsin
+    sonBulutVerisi = ""; // bulut boş olduğu biliniyor: ilk kayıt hemen gönderilsin
   }
   db.users[id] = { ad: kullanici.ad || veri.name, email: kullanici.email, saglayici: kullanici.saglayici, tur: veri.mode, bulut: true, data: veri };
   db.aktif = id;
+  // Buluttan okunan veri bu cihazın bildiği son bulut durumu (onarılmış haliyle)
+  if (uzak && typeof uzak.veri === "string") { sonBulutVerisi = JSON.stringify(veri); db.users[id].senkronOzet = metinOzeti(sonBulutVerisi); }
   dbYaz();
   msg("");
   basla();
