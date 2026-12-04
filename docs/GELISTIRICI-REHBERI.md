@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 95 test, ~5 sn
+npm test                    # 100 test, ~6 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -133,6 +133,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | `localStorage` | `planla-v3` | `db = { users: { <hesapId>: { ad, email, saglayici, tur, bulut, data: S } }, aktif: <hesapId> }`. Bulut hesaplarının kimliği `g:` ile başlar (`BULUT_ONEK`). Çevrimdışı çalışmayı ve anında açılışı sağlar. |
 | Firestore | `users/{uid}` | `{ veri: <S'nin JSON metni>, ad, tur, surum: 1, guncelleme }`. `S`, alan alan değil **tek bir JSON metni** olarak saklanır (Firestore'un iç içe dizi kısıtlarına takılmamak için; sınır ~900 KB). |
 | Firestore | `paylasimlar/{id}` | Salt okunur proje paylaşımları: `{ sahip, tur: "proje", baslik, veri, guncelleme }`. |
+| IndexedDB `ayvex-yedek` / `yedekler` | `{ id, hesap, zaman, tur, ozet, sayilar, veri }` | Otomatik yedekler (cihaza özel, buluta gitmez). `tur`: saatlik / gunluk (7 gün) / senkron (başka cihazdan gelen veri kayıt silecekse önce) / geri-yukleme-oncesi / elle. Budama: `yedekBudanacaklar`. IndexedDB yoksa bellekte tutulur (testler). |
 | `localStorage` (cihaza özel tercihler) | `ayvex-tema`, `ayvex-sistem-bildirim` | Tema ve cihaz bildirimi tercihi. Buluta gitmez. |
 
 ### 5.2 `S` (bir kullanıcının tüm verisi)
@@ -263,6 +264,7 @@ Dosya `// ===== BÖLÜM ADI =====` başlıklarıyla bölünmüştür. Editörde 
 | Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
 | Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
 | Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
+| Otomatik yedekler | Ayarlar `#yedeklerBtn`, `#dlgYedekler` | OTOMATİK YEDEK: `otomatikYedekAl` (kaydet → `otomatikYedekPlanla`, en fazla saatte bir), senkron öncesi `kaldirilacakKayitSayisi`, geri yükleme `veriyiGeriYukle` (elle yedekten yüklemeyle ortak; önce şimdiki hali yedekler) | `.yedek-*`, `.yo-*` |
 | Genel arama (üst çubuk) | `#q` (combobox), `#aramaSonuc` | GENEL ARAMA: `aramaSonuclari` (görev, ders, sınav, ödev, etkinlik; iş modunda proje, toplantı, sprint işi, plan), `aramaPaneliCiz`, `aramaSec` (sonucu açar, aramayı temizler). `q` ayrıca açık sayfadaki listeleri süzer. | `.arama-sonuc`, `.as-*` |
 | Profil resmi | `#profileDlg`: `#profilResimDosya`, `#profilResimGoogle`, `#profilResimKaldir` | `resimKucult` (canvas, kare kırpma), `avatarKutuCiz`, `profilResimBekleyen` (Kaydet'e kadar bekler), `googleFotografi` (`bulut.js` `kullaniciBilgi.foto`) | `.avatar-resim`, `.resimli` |
 | Ders/toplantı hatırlatıcı | Ayarlar `#dersHatirlat` | DERS / TOPLANTI HATIRLATICI: `yaklasanHatirlat` (dakikada bir; 10 dk kala), tercih `localStorage` `ayvex-ders-hatirlat` | |

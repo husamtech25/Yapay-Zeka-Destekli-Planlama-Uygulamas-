@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261204.6">
+  <link rel="stylesheet" href="dashboard.css?v=20261204.7">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -879,6 +879,8 @@
       <button type="button" class="reset" id="yedekYukle">⬆️ Yedekten geri yükle</button>
     </div>
     <input type="file" id="yedekDosya" accept="application/json,.json" hidden>
+    <button type="button" class="reset" id="yedeklerBtn">🕘 Otomatik yedekler</button>
+    <p class="ayar-not">Veriler değiştikçe bu cihazda saatte bir yedek alınır (son 24 saat ve 7 gün). Bir şey silinirse buradan eski haline dönebilirsin.</p>
     <button type="button" class="reset" id="sifreDegistirBtn" hidden>🔑 Şifremi değiştir</button>
     <button type="button" class="reset" id="reset">Verilerimi sıfırla</button>
     <button type="button" class="reset" data-logout>Çıkış yap / hesap değiştir</button>
@@ -1598,6 +1600,17 @@
   </dialog>
 
   <!-- Silme sonrası "Geri al" bildirimi -->
+  <!-- MODAL: Otomatik yedekler (Ayarlar > Yedekleme) -->
+  <dialog id="dlgYedekler" class="yedek-dlg" aria-labelledby="yedeklerBaslik">
+    <div class="dlg-head"><h2 id="yedeklerBaslik">Otomatik yedekler</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <p class="ayar-not">Bu cihazda saklanır. Bir yedeğe dönünce şu anki halin de önce yedeklenir; istersen ona da geri dönebilirsin.</p>
+    <ul class="yedek-liste" id="yedekListe"></ul>
+    <div class="dialog-actions">
+      <button type="button" class="btn-ghost" id="yedekSimdi">Şimdi yedekle</button>
+      <button type="button" class="btn-primary" data-dialog-close>Kapat</button>
+    </div>
+  </dialog>
+
   <!-- Ödev ve sınav formlarında ders programındaki ders adları öneri olarak çıkar -->
   <datalist id="dersAdlari"></datalist>
 
@@ -1632,7 +1645,7 @@
     <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
   </div>
 
-  <script src="dashboard.js?v=20261204.6" defer></script>
-  <script type="module" src="bulut.js?v=20261204.6"></script>
+  <script src="dashboard.js?v=20261204.7" defer></script>
+  <script type="module" src="bulut.js?v=20261204.7"></script>
 </body>
 </html>

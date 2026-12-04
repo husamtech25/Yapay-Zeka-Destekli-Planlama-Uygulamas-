@@ -304,6 +304,7 @@ function kaydet() {
   clearTimeout(kaydetZamani);
   kaydetZamani = setTimeout(dbYaz, 150);
   bulutKaydetPlanla();
+  otomatikYedekPlanla(); // en fazla saatte bir, sadece veri değiştiyse
 }
 addEventListener("pagehide", () => { if (S) { dbYaz(); bulutKaydetHemen(); } });
 
@@ -554,6 +555,8 @@ function uzakVeriyiUygula(veriMetni) {
   // Onarılmış (normalize edilmiş) hali bilinen bulut durumu say: aynısını geri yazmayalım
   const bulutHali = JSON.stringify(v);
   if (birlestir) v = veriOnar(ilkSenkronBirlestir(S, v), h.tur, h.ad) || v;
+  // Gelen veri bu cihazdaki kayıtları kaldıracaksa önce şimdiki hali yedekle (Ayarlar > Otomatik yedekler)
+  else if (S && kaldirilacakKayitSayisi(S, v) > 0) otomatikYedekAl("senkron", S);
   h.data = v; h.tur = v.mode;
   S = v;
   sonBulutVerisi = bulutHali;
@@ -3782,6 +3785,206 @@ function ciz() {
   kaydet();
 }
 
+// ================= OTOMATİK YEDEK =================
+// Bu cihazda, hesabın verisinin anlık kopyaları IndexedDB'de saklanır (localStorage'a sığmaz;
+// buluta gitmez). Ne zaman alınır:
+//  - "saatlik": veri değiştikçe en fazla saatte bir (son 24 saat için saat başına bir tane kalır)
+//  - "gunluk": her günün ilk kopyası 7 gün saklanır
+//  - "senkron": başka cihazdan gelen veri bu cihazdaki kayıtları SİLECEKSE, uygulanmadan hemen önce
+//    (eski senkron hatası gibi bir durumda kaybolan görevler buradan geri alınabilir); son 10 tane
+//  - "geri-yukleme-oncesi" / "elle": geri yüklemeden önce ve "Şimdi yedekle" ile; son 10 tane
+// Ayarlar > Yedekleme > "Otomatik yedekler" penceresinden geri yüklenir ya da dosya olarak indirilir.
+const YEDEK_DB = "ayvex-yedek", YEDEK_DEPO = "yedekler";
+const YEDEK_SAATLIK_MS = 60 * 60 * 1000;
+const YEDEK_TUR_ADI = { saatlik: "Otomatik", gunluk: "Günlük", senkron: "Senkron öncesi", "geri-yukleme-oncesi": "Geri yükleme öncesi", elle: "Elle" };
+// IndexedDB yoksa (eski tarayıcı, gizli mod kısıtı, testler) bellekte tutulur
+const yedekBellek = [];
+let yedekDbSozu = null;
+function yedekDb() {
+  if (typeof indexedDB === "undefined" || !indexedDB) return Promise.resolve(null);
+  if (!yedekDbSozu) {
+    yedekDbSozu = new Promise(coz => {
+      try {
+        const r = indexedDB.open(YEDEK_DB, 1);
+        r.onupgradeneeded = () => {
+          const d = r.result.createObjectStore(YEDEK_DEPO, { keyPath: "id" });
+          d.createIndex("hesap", "hesap");
+        };
+        r.onsuccess = () => coz(r.result);
+        r.onerror = () => coz(null);
+        r.onblocked = () => coz(null);
+      } catch (e) { coz(null); }
+    });
+  }
+  return yedekDbSozu;
+}
+const idbIstek = r => new Promise((coz, reddet) => { r.onsuccess = () => coz(r.result); r.onerror = () => reddet(r.error); });
+async function yedekleriListele(hesap) {
+  const d = await yedekDb();
+  let liste;
+  if (!d) liste = yedekBellek.filter(y => y.hesap === hesap);
+  else {
+    try { liste = await idbIstek(d.transaction(YEDEK_DEPO).objectStore(YEDEK_DEPO).index("hesap").getAll(hesap)); }
+    catch (e) { liste = []; }
+  }
+  return liste.sort((a, b) => b.zaman - a.zaman);
+}
+async function yedekKaydet(y) {
+  const d = await yedekDb();
+  if (!d) { yedekBellek.push(y); return; }
+  await idbIstek(d.transaction(YEDEK_DEPO, "readwrite").objectStore(YEDEK_DEPO).put(y));
+}
+async function yedekSil(id) {
+  const d = await yedekDb();
+  if (!d) { const i = yedekBellek.findIndex(y => y.id === id); if (i >= 0) yedekBellek.splice(i, 1); return; }
+  await idbIstek(d.transaction(YEDEK_DEPO, "readwrite").objectStore(YEDEK_DEPO).delete(id));
+}
+async function yedekGetir(id) {
+  const d = await yedekDb();
+  if (!d) return yedekBellek.find(y => y.id === id) || null;
+  return (await idbIstek(d.transaction(YEDEK_DEPO).objectStore(YEDEK_DEPO).get(id))) || null;
+}
+// Listede göstermek için kısa özet
+function yedekOzeti(v) {
+  const say = k => (Array.isArray(v[k]) ? v[k].length : 0);
+  const etk = Object.values(v.events || {}).reduce((t, l) => t + (Array.isArray(l) ? l.length : 0), 0);
+  return v.mode === "work"
+    ? { "görev": say("tasks"), proje: say("projeler"), "toplantı": say("toplantilar"), etkinlik: etk }
+    : { "görev": say("tasks"), ders: say("dersler"), "sınav": say("sinavlar"), "ödev": say("odevler"), etkinlik: etk };
+}
+// Saklama kuralı: son 24 saatte saat başına 1, son 7 günde gün başına 1 (günlük), korumalılardan son 10
+function yedekBudanacaklar(liste, simdi = Date.now()) {
+  const kalan = new Set(), saatler = new Set(), gunler = new Set();
+  const korumali = { senkron: 0, "geri-yukleme-oncesi": 0, elle: 0 };
+  liste.slice().sort((a, b) => b.zaman - a.zaman).forEach(y => {
+    const yas = simdi - y.zaman;
+    if (y.tur in korumali) { if (korumali[y.tur]++ < 10 && yas < 30 * 864e5) kalan.add(y.id); return; }
+    const gun = tarihKey(new Date(y.zaman)), saat = gun + "T" + new Date(y.zaman).getHours();
+    if (y.tur === "gunluk") { if (yas < 7 * 864e5 && !gunler.has(gun)) { gunler.add(gun); kalan.add(y.id); } return; }
+    if (yas < 864e5 && !saatler.has(saat)) { saatler.add(saat); kalan.add(y.id); }
+  });
+  return liste.filter(y => !kalan.has(y.id)).map(y => y.id);
+}
+let yedekSonOzet = null, yedekSonZaman = 0, yedekCalisiyor = false;
+// Yedek al. tur "saatlik" ise veri değişmediyse ya da son yedekten bu yana 1 saat geçmediyse atlanır.
+// veri verilmezse S kullanılır. Alındıysa yedeği döner.
+async function otomatikYedekAl(tur = "saatlik", veri = S, simdi = Date.now()) {
+  const hesap = db.aktif;
+  if (!veri || !hesap) return null;
+  // Veri, çağrıldığı andaki haliyle alınır (ör. senkron öncesi S birazdan değişecek)
+  const metin = JSON.stringify(veri);
+  // Saatlik yedek, başka bir yedek sürerken atlanır; koruma yedekleri her zaman alınır
+  if (tur === "saatlik" && yedekCalisiyor) return null;
+  yedekCalisiyor = true;
+  try {
+    const ozet = metinOzeti(metin);
+    const liste = await yedekleriListele(hesap);
+    if (tur === "saatlik") {
+      const son = liste[0];
+      if (son && son.ozet === ozet) return null; // değişiklik yok
+      if (son && simdi - son.zaman < YEDEK_SAATLIK_MS && !["senkron", "geri-yukleme-oncesi", "elle"].includes(son.tur)) return null;
+      // Bugünün ilk yedeği "günlük" olarak işaretlenir (7 gün saklanır)
+      if (!liste.some(y => y.tur === "gunluk" && tarihKey(new Date(y.zaman)) === tarihKey(new Date(simdi)))) tur = "gunluk";
+    }
+    const y = { id: `${hesap}|${simdi}|${uid()}`, hesap, zaman: simdi, tur, ozet, sayilar: yedekOzeti(veri), veri: metin };
+    await yedekKaydet(y);
+    for (const id of yedekBudanacaklar([y, ...liste], simdi)) await yedekSil(id);
+    yedekSonOzet = ozet; yedekSonZaman = simdi;
+    return y;
+  } catch (e) {
+    console.warn("[AYVEX] otomatik yedek alınamadı:", e);
+    return null;
+  } finally { yedekCalisiyor = false; }
+}
+// kaydet() çağrıldıkça: en fazla 10 sn'de bir kontrol, gerçekten saatte bir yedek
+let yedekZamani = null;
+function otomatikYedekPlanla() {
+  if (yedekZamani || !S) return;
+  yedekZamani = setTimeout(() => { yedekZamani = null; otomatikYedekAl("saatlik"); }, 10000);
+}
+// Uzaktan gelen veri bu cihazdaki kayıtları kaldıracak mı? (kimliğe göre)
+function kaldirilacakKayitSayisi(yerel, uzak) {
+  if (!yerel || !uzak) return 0;
+  let n = 0;
+  DIZI.forEach(k => {
+    if (!Array.isArray(yerel[k]) || !Array.isArray(uzak[k])) return;
+    const var_ = new Set(uzak[k].map(x => x && x.id));
+    yerel[k].forEach(x => { if (x && x.id && !var_.has(x.id)) n++; });
+  });
+  const uzakEtk = new Set(Object.values(uzak.events || {}).flat().map(e => e && e.id));
+  Object.values(yerel.events || {}).flat().forEach(e => { if (e && e.id && !uzakEtk.has(e.id)) n++; });
+  return n;
+}
+
+// ---- Otomatik yedekler penceresi ----
+async function yedeklerPenceresiCiz() {
+  const el = $("yedekListe");
+  if (!el || !db.aktif) return;
+  const liste = await yedekleriListele(db.aktif);
+  if (!liste.length) {
+    el.innerHTML = `<p class="yedek-bos">Henüz otomatik yedek yok. Veriler değiştikçe saatte bir yedek alınır; "Şimdi yedekle" ile hemen alabilirsin.</p>`;
+    return;
+  }
+  el.innerHTML = liste.map(y => {
+    const t = new Date(y.zaman);
+    const zaman = `${gunEtiket(tarihKey(t))} ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+    const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(" · ") || "boş";
+    return `<li class="yedek-oge" data-yedek-id="${esc(y.id)}">
+      <div class="yo-bilgi"><b>${esc(zaman)}</b><small><span class="yo-tur">${esc(YEDEK_TUR_ADI[y.tur] || y.tur)}</span> ${esc(sayi)}</small></div>
+      <div class="yo-dugmeler">
+        <button type="button" class="chip light-chip" data-yedek-indir>İndir</button>
+        <button type="button" class="chip light-chip" data-yedek-geri>Geri yükle</button>
+      </div>
+    </li>`;
+  }).join("");
+}
+async function yedeklerPenceresiAc() {
+  const d = $("dlgYedekler");
+  if (!d) return;
+  $("yedekListe").innerHTML = `<p class="yedek-bos">Yükleniyor…</p>`;
+  guvenliAc(d);
+  await yedeklerPenceresiCiz();
+}
+function yedekDosyaIndir(y) {
+  let veri;
+  try { veri = JSON.parse(y.veri); } catch (e) { return; }
+  const icerik = { uygulama: "AYVEX", surum: 1, tarih: new Date(y.zaman).toISOString(), hesap: { ad: veri.name, tur: veri.mode }, veri };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(icerik, null, 2)], { type: "application/json" }));
+  a.download = `ayvex-yedek-${tarihKey(new Date(y.zaman))}-${pad(new Date(y.zaman).getHours())}${pad(new Date(y.zaman).getMinutes())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.addEventListener("click", async e => {
+  if (e.target.closest("#yedeklerBtn")) { e.preventDefault(); yedeklerPenceresiAc(); return; }
+  if (e.target.closest("#yedekSimdi")) {
+    e.preventDefault();
+    const y = await otomatikYedekAl("elle");
+    bilgiGoster(y ? "Yedek alındı." : "Yedek alınamadı.");
+    yedeklerPenceresiCiz();
+    return;
+  }
+  const oge = e.target.closest("[data-yedek-id]");
+  if (!oge || !S) return;
+  const indir = e.target.closest("[data-yedek-indir]"), geri = e.target.closest("[data-yedek-geri]");
+  if (!indir && !geri) return;
+  e.preventDefault();
+  const y = await yedekGetir(oge.dataset.yedekId);
+  if (!y) { bilgiGoster("Yedek bulunamadı."); yedeklerPenceresiCiz(); return; }
+  if (indir) { yedekDosyaIndir(y); return; }
+  let v;
+  try { v = veriOnar(JSON.parse(y.veri), S.mode, S.name); } catch (err) { v = null; }
+  if (!gecerli(v)) { bilgiGoster("Bu yedek okunamadı."); return; }
+  const t = new Date(y.zaman);
+  const hesap = db.aktif;
+  const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(", ");
+  if (!await onayIste({ baslik: "Bu yedeğe dönülsün mü?", mesaj: `${gunEtiket(tarihKey(t))} ${pad(t.getHours())}:${pad(t.getMinutes())} yedeği${sayi ? ` (${sayi})` : ""}.\n\nMevcut verilerin bu yedektekilerle değiştirilecek. Şu anki halin de önce yedeklenir, istersen ona geri dönebilirsin.`, onay: "Geri yükle", tehlikeli: true })) return;
+  if (!S || db.aktif !== hesap) return;
+  $("dlgYedekler").close();
+  if ($("settingsDlg").open) $("settingsDlg").close();
+  if (await veriyiGeriYukle(v)) bilgiGoster("Yedeğe dönüldü.");
+});
+
 // ================= GENEL ARAMA (üst çubuk) =================
 // Yazdıkça kutunun altında tüm uygulamadan sonuçlar listelenir (görev, ders, sınav, ödev,
 // etkinlik; iş modunda proje, toplantı, sprint işi, plan). Sonuca tıklayınca ilgili sayfa ya da
@@ -4922,9 +5125,17 @@ if ($("yedekDosya")) $("yedekDosya").onchange = async e => {
   const hesap = db.aktif;
   if (!await onayIste({ baslik: "Yedek geri yüklensin mi?", mesaj: `Yedek tarihi: ${tarih}\n\nMevcut tüm verilerin bu yedektekilerle değiştirilecek.${modUyari}`, onay: "Geri yükle", tehlikeli: true })) return;
   if (!S || db.aktif !== hesap) return;
-  const h = db.users[db.aktif];
-  const eski = h.data, eskiTur = h.tur;
   $("settingsDlg").close();
+  if (await veriyiGeriYukle(v)) bilgiGoster("Yedek geri yüklendi.");
+};
+// Onarılmış bir veriyi hesabın verisi yapar (yedekten geri yükleme). Önce mevcut hali otomatik
+// yedeklere "geri yüklemeden önce" olarak kaydedilir, böylece geri yükleme de geri alınabilir.
+// Bulut hesabında yeni hal buluta da gönderilir (ciz → kaydet).
+async function veriyiGeriYukle(v) {
+  const h = db.users[db.aktif];
+  if (!S || !h || !gecerli(v)) return false;
+  await otomatikYedekAl("geri-yukleme-oncesi");
+  const eski = h.data, eskiTur = h.tur;
   try {
     h.data = v; h.tur = v.mode;
     S = v;
@@ -4938,12 +5149,13 @@ if ($("yedekDosya")) $("yedekDosya").onchange = async e => {
     clearTimeout(kaydetZamani); clearTimeout(bulutZamani); bulutZamani = null;
     h.data = eski; h.tur = eskiTur; S = eski;
     modUygula(); goView("home"); ciz();
-    bilgiGoster("Yedek dosyasındaki veri bozuk olduğu için yüklenemedi. Mevcut verilerin değişmedi.");
-    return;
+    bilgiGoster("Yedekteki veri bozuk olduğu için yüklenemedi. Mevcut verilerin değişmedi.");
+    return false;
   }
   dbYaz();
-  bilgiGoster("Yedek geri yüklendi.");
-};
+  kaydet();
+  return true;
+}
 
 if ($("userBox")) $("userBox").onclick = () => acProfil();
 if ($("profileSave")) $("profileSave").onclick = () => {
