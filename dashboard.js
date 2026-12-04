@@ -1402,12 +1402,37 @@ function pomoAyarFormDoldur() {
     if (el && a[k] != null) el.value = a[k];
   });
 }
+// Pomodoro'ya ders bağlıysa odak süresi o dersin süresidir (ör. 09:00–09:50 → 50 dk).
+// 5 dk'dan kısa ya da 4 saatten uzun (hatalı) dersler için ayardaki odak süresi kullanılır.
+function pomoDersDk() {
+  const b = S && S.pomo && S.pomo.bind;
+  if (!b || b.tip !== "ders") return null;
+  const d = bul("dersler", b.id);
+  const dk = d ? dersSuresi(d) : 0;
+  return dk >= 5 && dk <= 240 ? dk : null;
+}
 function pomoSure(mod) {
   const a = pomoAyarlari();
-  if (mod === "focus") return (+a.focus || 25) * 60;
+  if (mod === "focus") return (pomoDersDk() || +a.focus || 25) * 60;
   if (mod === "short") return (+a.short || 5) * 60;
   if (mod === "long") return (+a.long || 15) * 60;
   return 25 * 60;
+}
+// Ders seçilince / seçim kaldırılınca sayaç o dersin süresine (ya da ayardaki süreye) geçer.
+// Sayaç çalışıyorsa dokunulmaz; yeni süre bir sonraki odak turunda geçerli olur.
+function pomoSureyiBagaGoreAyarla() {
+  const dk = pomoDersDk();
+  if (pomo.calisiyor) {
+    if (dk) bilgiGoster(`Sayaç çalışıyor: ${dersSureMetni(dk)} bir sonraki odak turunda uygulanacak.`);
+    return;
+  }
+  // Molada ders seçildiyse odağa geç; aksi halde sadece odak süresini güncelle
+  if (dk && pomo.mod !== "focus") { pomoModDegistir("focus"); return; }
+  if (pomo.mod === "focus") {
+    pomo.toplam = pomoSure("focus");
+    pomo.kalan = pomo.toplam;
+    pomoRender();
+  }
 }
 function pomoModEtiket(mod) { return mod === "focus" ? "Odak" : mod === "short" ? "Kısa Mola" : "Uzun Mola"; }
 function pomoBugun() {
@@ -1567,7 +1592,7 @@ function pomoBindRender() {
     const { tip, id } = S.pomo.bind;
     let ad2 = "";
     if (tip === "gorev") { const t = bul("tasks", id); ad2 = t ? t.t : ""; }
-    else if (tip === "ders") { const d = bul("dersler", id); ad2 = d ? d.ad : ""; }
+    else if (tip === "ders") { const d = bul("dersler", id); ad2 = d ? d.ad + (pomoDersDk() ? ` · ${dersSureMetni(pomoDersDk())}` : "") : ""; }
     else if (tip === "proje") ad2 = projeAdi(id);
     if (!ad2) {
       // Bağlı kayıt silinmiş (ör. başka cihazdan): seçimi bırak, "Seçili" yazısı asılı kalmasın
@@ -1609,7 +1634,7 @@ function pomoBindAc() {
   } else {
     const items = (S.dersler || []);
     list.innerHTML = items.length
-      ? items.map(d => `<button type="button" class="pomo-bind-item ders" data-pomo-bind="ders" data-id="${d.id}"><span class="pbi-dot"></span><span>${esc(d.ad)}${d.kod ? ` · ${esc(d.kod)}` : ""}</span></button>`).join("")
+      ? items.slice().sort((a, b) => ((+a.gun + 6) % 7) - ((+b.gun + 6) % 7) || dersSirala(a, b)).map(d => `<button type="button" class="pomo-bind-item ders" data-pomo-bind="ders" data-id="${d.id}"><span class="pbi-dot"></span><span>${esc(d.ad)}${d.kod ? ` · ${esc(d.kod)}` : ""}<small class="pbi-sure">${GUNLER_KISA[+d.gun] || ""} ${esc(d.bas)}–${esc(d.bit)} · ${dersSureMetni(dersSuresi(d))}</small></span></button>`).join("")
       : `<p class="pomo-bind-empty">Henüz ders yok.</p>`;
   }
 }
@@ -4038,6 +4063,7 @@ document.addEventListener("click", e => {
     S.pomo.bind = { tip: bindItem.dataset.pomoBind, id: bindItem.dataset.id };
     $("dlgPomoBind").close();
     pomoBindRender();
+    pomoSureyiBagaGoreAyarla();
     kaydet();
     return;
   }
@@ -4046,6 +4072,7 @@ document.addEventListener("click", e => {
     if (S.pomo) S.pomo.bind = null;
     $("dlgPomoBind").close();
     pomoBindRender();
+    pomoSureyiBagaGoreAyarla();
     kaydet();
     return;
   }

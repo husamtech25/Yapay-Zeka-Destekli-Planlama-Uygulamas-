@@ -1971,3 +1971,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 .geciken-serit .gs-dugmeler{display:flex;gap:6px;flex-wrap:wrap}
 .geciken-serit .chip{min-height:34px;background:var(--surface);border:1px solid var(--border);color:var(--ink);font-weight:600}
 .geciken-serit .chip:hover{background:var(--surface-2)}
+
+/* Pomodoro ders seçimi: her dersin günü, saati ve süresi (seçilince odak süresi bu olur) */
+.pomo-bind-item .pbi-sure{display:block;font-size:.72rem;font-weight:500;color:var(--ink-3);margin-top:2px}
