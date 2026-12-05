@@ -262,7 +262,7 @@ function gorevlerCiz() {
             <span class="task-pri-badge pri-${p}"><svg width="10" height="10"><use href="#i-flag"/></svg> ${ONCELIK[p]}</span>
             ${gorevSonEtiketi(t)}
             ${TEKRAR[t.tekrar] ? `<span class="task-son" title="Tamamlayınca bir sonraki otomatik eklenir">🔁 ${TEKRAR[t.tekrar]}</span>` : ""}
-            ${t.zaman ? `<span>${new Date(t.zaman).toLocaleDateString("tr-TR")}</span>` : ""}
+            ${t.zaman ? `<span>${new Date(t.zaman).toLocaleDateString(DIL_YEREL)}</span>` : ""}
             ${S.mode === "work" && projeAdi(t.proje) ? `<span class="task-proje"><svg width="10" height="10"><use href="#i-briefcase"/></svg> ${esc(projeAdi(t.proje))}</span>` : ""}
             ${t.odakDk ? `<span class="task-son" title="Bu göreve bağlı Pomodoro süresi">⏱️ ${odakMetni(t.odakDk)}</span>` : ""}
           </div>

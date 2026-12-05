@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 121 test, ~7 sn
+npm test                    # 128 test, ~7 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -111,7 +111,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | Dosya | Satır | Görevi |
 |---|---|---|
 | `index.html` | ~1.580 | Tüm sayfalar (`.view`), pencereler (`<dialog>`), giriş ekranı, SVG simge tanımları. `<head>`'de iki küçük satır içi betik: eski adreslerden yönlendirme ve temanın çizimden önce uygulanması. |
-| `js/*.js` | ~5.850 (12 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 12 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
+| `js/*.js` | ~6.050 (13 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 13 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
 | `dashboard.css` | ~1.850 | Stiller. Renk değişkenleri en üstte; sonradan eklenen özelliklerin stilleri dosyanın sonuna bloklar halinde eklendi. |
 | `bulut.js` | ~315 | Firebase Auth + Firestore. Firestore kütüphanesi tembel yüklenir (bkz. [6](#6-giriş-ve-bulut-senkronizasyonu)). |
 | `sw.js` | ~70 | Service worker. |
@@ -234,10 +234,11 @@ Olaylar tek tek düğmelere değil, `document`'a bağlanır (event delegation). 
 
 ### 7.4 Dosyalar ve bölümler
 
-Kod `js/` altında 12 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
+Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
 
 | Dosya | İçerik (`// ===== BÖLÜM =====` başlıkları) |
 |---|---|
+| `dil.js` | **En başta.** Dil (Türkçe/English): `DIL`, `DIL_YEREL`, İngilizce sözlük `CEVIRI.en`, `ceviri()`, `dilUygula()`, dil seçici. Bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english) |
 | `temel.js` | Sabitler, yardımcılar (`$`, `esc`, tarih), avatarlar, veri modeli (`yeniVeri`, `DIZI`), `veriOnar`, `db`, `kaydet` |
 | `bulut-giris.js` | BULUT (senkron), PROJE PAYLAŞIMI, E-POSTA İLE GİRİŞ |
 | `arayuz.js` | Silme → geri al, onay penceresi, telefonda arama, mobil menü, görünüm (`goView`), karşılama, bildirimler, kısayol kartı |
@@ -384,6 +385,18 @@ npm test              # node --test tests/
 ### 14.6 Renk ya da stil değiştirmek
 Önce `:root` değişkenlerine bakın. Değişkeni değiştirmek tüm uygulamayı etkiler; tek bir bileşen için sınıfına kural yazın. Koyu modu ve mobil genişliği (375 ve 320 px) de kontrol edin.
 
+
+### 14.7 Çevrilebilir metin eklemek (Türkçe / English)
+Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `localStorage` `ayvex-dil`). Türkçe asıl dildir ve olduğu yerde kalır; İngilizce karşılıklar `js/dil.js` içindeki `CEVIRI.en` sözlüğündedir. Bir anahtarın İngilizcesi yoksa Türkçesi görünür.
+
+- **HTML'de sabit metin:** öğeye `data-i18n="bolum.anahtar"` ekleyin (Türkçe metin içerikte kalır). Simge + metin olan öğelerde metni bir `<span data-i18n="…">` içine alın; yoksa simge silinir. Nitelikler için `data-i18n-attr="placeholder:anahtar;aria-label:anahtar"`.
+- **Koddaki metin:** `ceviri("bolum.anahtar", { sayi: 3 }, "{sayi} gün kaldı")`. Üçüncü parametre Türkçe metindir. İşlevin adı `t` değil, çünkü kodda `t` görev değişkeni olarak çok yerde kullanılıyor.
+- **Sözlüğe ekleyin:** `CEVIRI.en` içine aynı anahtarla İngilizcesini yazın. `tests/dil.test.js`, HTML'deki ve koddaki her anahtarın sözlükte olup olmadığını kontrol eder.
+- **Tarihler:** `GUNLER`, `GUNLER_KISA`, `aylar` dile göre seçilir; `toLocale…String` için `DIL_YEREL` kullanın (`"tr-TR"` yazmayın).
+- **Veri olarak saklanan metinler** (ör. etkinlik türü "Ders", "Etkinlik", "Ödev") çevrilmez; görünen etiket ile kayıtlı değer ayrılmalıdır.
+- Dil değişince sayfa yenilenir (sabitler yeni dille yüklenir).
+
+**Çeviri durumu:** 1. aşama tamam: menüler, sayfa başlıkları, üst çubuk, Ayarlar, Profil, tarihler. 2. aşama: formlar ve pencereler (giriş ekranı dahil). 3. aşama: koddaki mesajlar ve hesaplanan metinler ("3 gün kaldı", bildirimler, istatistikler).
 ---
 
 ## 15. Tuzaklar: bunlara dikkat
@@ -408,5 +421,6 @@ npm test              # node --test tests/
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.
 - **Güvenlik başlığı:** CSP yok.
-- **Henüz yapılmamış fikirler:** Çalışma grupları (birlikte düzenlenen proje panosu), İngilizce dil desteği, otomatik çalışma planı (konuları günlere dağıtma), yapay zekâ ile doğal dilde görev ekleme (ücretli API gerektirir).
+- **İngilizce:** 1. aşama tamam (bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english)); formlar/pencereler ve koddaki mesajlar sırada.
+- **Henüz yapılmamış fikirler:** Çalışma grupları (birlikte düzenlenen proje panosu), otomatik çalışma planı (konuları günlere dağıtma), yapay zekâ ile doğal dilde görev ekleme (ücretli API gerektirir).
 - **Eski veri alanları:** `courses`, `jobs`, `skills`, `notes`, `links`, `deadlines` gibi bazı alanlar eski sürümlerden kalma; bazıları arayüzde hâlâ kullanılıyor. Silmeden önce kullanıldıkları yerleri arayın.

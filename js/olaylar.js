@@ -692,7 +692,7 @@ if ($("yedekDosya")) $("yedekDosya").onchange = async e => {
   if (!icerik || icerik.uygulama !== "AYVEX" || !icerik.veri) { bilgiGoster("Bu dosya bir AYVEX yedeği değil."); return; }
   const v = veriOnar(icerik.veri, S.mode, S.name);
   if (!gecerli(v)) { bilgiGoster("Yedek dosyasındaki veri bozuk ya da eksik."); return; }
-  const tarih = icerik.tarih ? new Date(icerik.tarih).toLocaleString("tr-TR") : "bilinmiyor";
+  const tarih = icerik.tarih ? new Date(icerik.tarih).toLocaleString(DIL_YEREL) : "bilinmiyor";
   const modUyari = v.mode !== S.mode ? `\n\nDikkat: yedek ${v.mode === "work" ? "Çalışan" : "Öğrenci"} modunda; hesabın bu moda geçecek.` : "";
   const hesap = db.aktif;
   if (!await onayIste({ baslik: "Yedek geri yüklensin mi?", mesaj: `Yedek tarihi: ${tarih}\n\nMevcut tüm verilerin bu yedektekilerle değiştirilecek.${modUyari}`, onay: "Geri yükle", tehlikeli: true })) return;

@@ -16,12 +16,14 @@ const uygulamaKodu = () => uygulamaDosyalari().map(oku).join("");
 const acikPencereler = [];
 function hepsiniKapat() { while (acikPencereler.length) acikPencereler.pop().close(); }
 
-function uygulamaYukle({ mod = "student" } = {}) {
+function uygulamaYukle({ mod = "student", dil = null } = {}) {
   // Dış betikleri çıkar: uygulama kodunu aşağıda kendimiz çalıştıracağız, bulut.js ağ ister.
   const html = oku("index.html").replace(/<script\b[^>]*\bsrc=[^>]*><\/script>/g, "");
   const dom = new JSDOM(html, { url: "https://ayvex.test/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
   acikPencereler.push(w);
+  // Dil tercihi (js/dil.js kod yüklenirken okur)
+  if (dil) w.localStorage.setItem("ayvex-dil", dil);
 
   // jsdom'da olmayan tarayıcı özellikleri için basit yedekler
   const D = w.HTMLDialogElement && w.HTMLDialogElement.prototype;

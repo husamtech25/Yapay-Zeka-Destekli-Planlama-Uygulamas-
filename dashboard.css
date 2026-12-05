@@ -2068,3 +2068,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
   .ist-cubuklar{gap:2px;height:130px}
   .ist-gorev-sayilar{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Dil notu sadece çeviri metni varsa (İngilizcede) görünür */
+#dilNot:empty{display:none}

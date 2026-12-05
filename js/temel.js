@@ -8,11 +8,18 @@ const MODLAR = {
 };
 const sinif = { Ders: "course", Toplantı: "course", Etkinlik: "event", Ödev: "hw", Görev: "hw" };
 const ONCELIK = { low: "Düşük", mid: "Orta", high: "Yüksek" };
-const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-const GUNLER_KISA = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+// Gün ve ay adları seçili dile göre (DIL: js/dil.js)
+const GUNLER = DIL === "en"
+  ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  : ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+const GUNLER_KISA = DIL === "en"
+  ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  : ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 
-const aylar = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-const gunlerKisa = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const aylar = DIL === "en"
+  ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  : ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const gunlerKisa = GUNLER;
 const renkler = ["#2bb8a8","#f0b840","#7c5cf0","#ff6b5b","#2fbf7f","#1d5e72","#d97706","#e8585a"];
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");

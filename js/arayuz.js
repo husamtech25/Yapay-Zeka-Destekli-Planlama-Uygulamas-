@@ -199,17 +199,18 @@ function modUygula() {
   if (!S) return;
   const m = M();
   document.body.dataset.mode = S.mode || "student";
-  const ur = $("userRole"); if (ur) ur.textContent = m.rol;
-  const na = $("navAc"); if (na) na.textContent = m.ac;
+  const is = S.mode === "work";
+  const ur = $("userRole"); if (ur) ur.textContent = ceviri(is ? "mod.calisan" : "mod.ogrenci", null, m.rol);
+  const na = $("navAc"); if (na) na.textContent = ceviri(is ? "mod.ac.calisan" : "mod.ac.ogrenci", null, m.ac);
   const at = $("acTitle"); if (at) at.textContent = m.acBaslik;
   const jt = $("jobsTitle"); if (jt) jt.textContent = m.jobs;
-  const hs = $("helloSub"); if (hs) hs.textContent = m.sub;
+  const hs = $("helloSub"); if (hs) hs.textContent = ceviri("mod.altBaslik", null, m.sub);
   document.querySelectorAll("select[name=type]").forEach(s => {
     s.innerHTML = m.tur.map(t => `<option>${t}</option>`).join("");
   });
   // Moda özel öğeler CSS ile gizleniyor (body[data-mode] + .menu-ogrenci / .menu-is)
   const qEl = $("q");
-  if (qEl) qEl.placeholder = S.mode === "work" ? "Ara... (görev, proje, toplantı)" : "Ara... (etkinlik, ders, görev)";
+  if (qEl) qEl.placeholder = is ? ceviri("ust.araIs", null, "Ara... (görev, proje, toplantı)") : ceviri("ust.araOgrenci", null, "Ara... (etkinlik, ders, görev)");
 }
 
 function avatarUygula() {

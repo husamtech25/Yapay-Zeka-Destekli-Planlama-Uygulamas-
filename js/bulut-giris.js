@@ -201,7 +201,7 @@ async function paylasimSayfasiAc(id) {
       ${liste(p.gorevler || [], g => `<li class="${g.done ? "bitti" : ""}"><span>${g.done ? "✅" : "⬜"}</span> ${esc(g.t)}${g.son ? ` <small>${gunEtiket(g.son)}</small>` : ""}</li>`, "Bu projeye bağlı görev yok.")}
       ${(p.isler || []).length ? `<h2>Sprint işleri</h2>${liste(p.isler, s => `<li><span>${s.durum === "done" ? "✅" : s.durum === "doing" ? "🔄" : "⬜"}</span> ${esc(s.baslik)} <small>${ISDURUM[s.durum] || ""}</small></li>`, "")}` : ""}
       ${(p.toplantilar || []).length ? `<h2>Toplantılar</h2>${liste(p.toplantilar, t => `<li><span>👥</span> ${esc(t.baslik)} <small>${gunEtiket(t.tarih)}${t.saat ? " · " + esc(t.saat) : ""}</small></li>`, "")}` : ""}
-      ${kayit.guncelleme ? `<p class="paylasim-guncel">Son güncelleme: ${kayit.guncelleme.toLocaleString("tr-TR")}</p>` : ""}`;
+      ${kayit.guncelleme ? `<p class="paylasim-guncel">Son güncelleme: ${kayit.guncelleme.toLocaleString(DIL_YEREL)}</p>` : ""}`;
   } catch (err) {
     console.error("[AYVEX] paylaşım okunamadı:", err);
     el.innerHTML = `<h1>Açılamadı</h1><p>Paylaşım yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>`;

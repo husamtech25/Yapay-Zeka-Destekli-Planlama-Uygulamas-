@@ -476,7 +476,7 @@ function ciz() {
   const cal = $("calendar");
   if (cal) {
     // Tek seferde yaz: her gün için ayrı insertAdjacentHTML çağrısı ~40 kez DOM'u yeniden düzenliyordu
-    let h = ["P","S","Ç","P","C","C","P"].map(g => `<span class="dow">${g}</span>`).join("");
+    let h = [1, 2, 3, 4, 5, 6, 0].map(i => GUNLER_KISA[i].charAt(0)).map(g => `<span class="dow">${g}</span>`).join("");
     const bosluk = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
     const gunler = new Date(view.y, view.m + 1, 0).getDate();
     const onceki = new Date(view.y, view.m, 0).getDate();
@@ -495,7 +495,7 @@ function ciz() {
     const bosluk = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
     const gunler = new Date(view.y, view.m + 1, 0).getDate();
     const onceki = new Date(view.y, view.m, 0).getDate();
-    let h = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].map(g => `<div class="dow">${g}</div>`).join("");
+    let h = [1, 2, 3, 4, 5, 6, 0].map(i => GUNLER_KISA[i]).map(g => `<div class="dow">${g}</div>`).join("");
     for (let i = bosluk - 1; i >= 0; i--) h += `<div class="cell dim"><span class="n">${onceki - i}</span></div>`;
     for (let g = 1; g <= gunler; g++) {
       const kk = key(view.y, view.m, g);
