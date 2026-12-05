@@ -134,14 +134,14 @@
 
     <div class="mini-cal" id="miniCal" data-collapsed="false">
       <button type="button" class="mini-cal-toggle" id="miniCalToggle" aria-expanded="true">
-        <span><svg width="14" height="14"><use href="#i-calendar"/></svg> Takvim</span>
+        <span><svg width="14" height="14"><use href="#i-calendar"/></svg> <span data-i18n="s.takvim">Takvim</span></span>
         <svg width="14" height="14" class="chev"><use href="#i-chevron-down"/></svg>
       </button>
       <div class="mini-cal-body">
         <div class="cal-head">
-          <button type="button" id="prev" aria-label="Önceki ay"><svg width="16" height="16"><use href="#i-chevron-left"/></svg></button>
+          <button type="button" id="prev" aria-label="Önceki ay" data-i18n-attr="aria-label:s.onceki_ay"><svg width="16" height="16"><use href="#i-chevron-left"/></svg></button>
           <strong id="calTitle"></strong>
-          <button type="button" id="next" aria-label="Sonraki ay"><svg width="16" height="16"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" id="next" aria-label="Sonraki ay" data-i18n-attr="aria-label:s.sonraki_ay"><svg width="16" height="16"><use href="#i-chevron-right"/></svg></button>
         </div>
         <div class="cal-grid" id="calendar"></div>
       </div>
@@ -151,18 +151,18 @@
   <div class="main">
     <!-- ÜST BAR -->
     <header class="topbar">
-      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menü">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menü" data-i18n-attr="aria-label:s.menu">
         <svg width="22" height="22"><use href="#i-menu"/></svg>
       </button>
-      <button type="button" class="icon-btn back-btn" id="backBtn" aria-label="Geri" hidden>
+      <button type="button" class="icon-btn back-btn" id="backBtn" aria-label="Geri" hidden data-i18n-attr="aria-label:s.geri">
         <svg width="22" height="22"><use href="#i-arrow-left"/></svg>
       </button>
 
       <div class="search-wrap">
         <svg width="18" height="18" class="search-icon"><use href="#i-search"/></svg>
         <input type="search" id="q" placeholder="Ara... (etkinlik, ders, görev)" aria-label="Ara" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-controls="aramaSonuc" aria-expanded="false">
-        <div class="arama-sonuc" id="aramaSonuc" role="listbox" aria-label="Arama sonuçları" hidden></div>
+               role="combobox" aria-autocomplete="list" aria-controls="aramaSonuc" aria-expanded="false" data-i18n-attr="placeholder:s.ara_etkinlik_ders_gorev;aria-label:s.ara">
+        <div class="arama-sonuc" id="aramaSonuc" role="listbox" aria-label="Arama sonuçları" hidden data-i18n-attr="aria-label:s.arama_sonuclari"></div>
       </div>
       <div class="user">
         <button type="button" class="icon-btn mobil-ara-btn" id="mobilAraBtn" aria-label="Ara" data-i18n-attr="aria-label:ust.ara" aria-expanded="false" aria-controls="q">
@@ -172,7 +172,7 @@
           <svg width="20" height="20"><use href="#i-bell"/></svg><i id="bell">0</i>
         </button>
         <button type="button" class="icon-btn" data-dlg="settingsDlg" aria-label="Ayarlar" data-i18n-attr="aria-label:ust.ayarlar"><svg width="20" height="20"><use href="#i-settings"/></svg></button>
-        <button type="button" class="profile" id="userBox" title="Profil">
+        <button type="button" class="profile" id="userBox" title="Profil" data-i18n-attr="title:s.profil">
           <span class="avatar" id="avatar">?</span>
           <span class="profile-info"><strong id="uname"></strong><small id="userRole"></small></span>
         </button>
@@ -201,7 +201,7 @@
             <div class="bugun-statlar" id="bugunStatlar"></div>
             <div class="geciken-serit" data-geciken role="status" hidden></div>
             <div class="bugun-akis-bas">
-              <h2>Bugünün akışı</h2>
+              <h2 data-i18n="s.bugunun_akisi">Bugünün akışı</h2>
               <span class="chip light-chip" id="bugunAkisSayi"></span>
             </div>
             <ul class="bugun-akis" id="bugunAkis"></ul>
@@ -213,16 +213,16 @@
         <section class="home-row home-row-is menu-is">
           <div class="card light oncelik-card">
             <div class="card-head">
-              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-flag"/></svg> Öncelikli İşler</h2>
-              <button type="button" class="chip light-chip" data-view="tasks">Görevler <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
+              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-flag"/></svg> <span data-i18n="s.oncelikli_isler">Öncelikli İşler</span></h2>
+              <button type="button" class="chip light-chip" data-view="tasks"><span data-i18n="s.gorevler">Görevler</span> <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
             </div>
             <ul class="oncelik-liste" id="oncelikListe"></ul>
           </div>
 
           <div class="card light sprint-mini-card">
             <div class="card-head">
-              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-zap"/></svg> Sprint Durumu</h2>
-              <button type="button" class="chip light-chip" data-view="sprint">Pano <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
+              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-zap"/></svg> <span data-i18n="s.sprint_durumu">Sprint Durumu</span></h2>
+              <button type="button" class="chip light-chip" data-view="sprint"><span data-i18n="s.pano">Pano</span> <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
             </div>
             <div id="sprintMini"></div>
           </div>
@@ -232,32 +232,32 @@
         <section class="home-row home-row-ozet">
           <div class="card light haftalik-ozet-card">
             <div class="card-head">
-              <h2>Bu Haftanın Özeti</h2>
+              <h2 data-i18n="s.bu_haftanin_ozeti">Bu Haftanın Özeti</h2>
               <div class="ozet-bas-sag">
                 <span class="chip light-chip" id="ozetAralik"></span>
-                <button type="button" class="chip light-chip" id="aylikRaporBtn">📊 Aylık rapor</button>
+                <button type="button" class="chip light-chip" id="aylikRaporBtn" data-i18n="s.aylik_rapor">📊 Aylık rapor</button>
               </div>
             </div>
             <div class="ozet-sayilar" id="ozetSayilar"></div>
-            <div class="ozet-grafik" id="ozetGrafik" aria-label="Günlere göre tamamlanan görev ve odak dakikası"></div>
+            <div class="ozet-grafik" id="ozetGrafik" aria-label="Günlere göre tamamlanan görev ve odak dakikası" data-i18n-attr="aria-label:s.gunlere_gore_tamamlanan_gorev_ve_oda"></div>
             <p class="ozet-not" id="ozetNot"></p>
           </div>
           <div class="card light geri-sayim-card menu-ogrenci" id="geriSayimKart" hidden>
-            <div class="card-head"><h2>Sıradaki Sınav</h2></div>
+            <div class="card-head"><h2 data-i18n="s.siradaki_sinav">Sıradaki Sınav</h2></div>
             <div class="geri-sayim" id="geriSayim"></div>
           </div>
         </section>
 
         <section class="card light home-row-full">
           <div class="card-head">
-            <h2>Görevler</h2>
-            <button type="button" class="chip light-chip" data-view="tasks">Tümü <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
+            <h2 data-i18n="s.gorevler">Görevler</h2>
+            <button type="button" class="chip light-chip" data-view="tasks"><span data-i18n="s.tumu">Tümü</span> <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
           </div>
           <div class="kanban" id="kanban">
             <div class="kanban-col" data-col="todo">
               <div class="kanban-head">
                 <span class="kanban-dot dot-todo"></span>
-                <h3>Bekleyen</h3>
+                <h3 data-i18n="s.bekleyen">Bekleyen</h3>
                 <span class="kanban-count" id="kanbanTodoCount">0</span>
               </div>
               <ul class="kanban-list" id="kanbanTodo"></ul>
@@ -265,7 +265,7 @@
             <div class="kanban-col" data-col="doing">
               <div class="kanban-head">
                 <span class="kanban-dot dot-doing"></span>
-                <h3>Devam Eden</h3>
+                <h3 data-i18n="s.devam_eden">Devam Eden</h3>
                 <span class="kanban-count" id="kanbanDoingCount">0</span>
               </div>
               <ul class="kanban-list" id="kanbanDoing"></ul>
@@ -273,7 +273,7 @@
             <div class="kanban-col" data-col="done">
               <div class="kanban-head">
                 <span class="kanban-dot dot-done"></span>
-                <h3>Tamamlanan</h3>
+                <h3 data-i18n="s.tamamlanan">Tamamlanan</h3>
                 <span class="kanban-count" id="kanbanDoneCount">0</span>
               </div>
               <ul class="kanban-list" id="kanbanDone"></ul>
@@ -293,13 +293,13 @@
         <section class="home-row home-row-alt">
           <div class="card light pomodoro-card" id="pomodoroCard">
             <div class="card-head">
-              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:4px"><use href="#i-tomato"/></svg> Pomodoro</h2>
-              <button type="button" class="chip light-chip" data-dlg="pomodoroAyarDlg" aria-label="Ayarlar"><svg width="12" height="12"><use href="#i-settings"/></svg></button>
+              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:4px"><use href="#i-tomato"/></svg> <span data-i18n="s.pomodoro">Pomodoro</span></h2>
+              <button type="button" class="chip light-chip" data-dlg="pomodoroAyarDlg" aria-label="Ayarlar" data-i18n-attr="aria-label:s.ayarlar"><svg width="12" height="12"><use href="#i-settings"/></svg></button>
             </div>
             <div class="pomo-tabs">
-              <button type="button" class="pomo-tab on" data-mode="focus">Odak</button>
-              <button type="button" class="pomo-tab" data-mode="short">Kısa Mola</button>
-              <button type="button" class="pomo-tab" data-mode="long">Uzun Mola</button>
+              <button type="button" class="pomo-tab on" data-mode="focus" data-i18n="s.odak">Odak</button>
+              <button type="button" class="pomo-tab" data-mode="short" data-i18n="s.kisa_mola">Kısa Mola</button>
+              <button type="button" class="pomo-tab" data-mode="long" data-i18n="s.uzun_mola">Uzun Mola</button>
             </div>
             <div class="pomo-timer-wrap">
               <svg class="pomo-ring" viewBox="0 0 200 200">
@@ -308,47 +308,47 @@
               </svg>
               <div class="pomo-display">
                 <div class="pomo-time" id="pomoTime">25:00</div>
-                <div class="pomo-mode-label" id="pomoModeLabel">Odak</div>
+                <div class="pomo-mode-label" id="pomoModeLabel" data-i18n="s.odak">Odak</div>
               </div>
             </div>
             <div class="pomo-controls">
               <button type="button" class="pomo-btn pomo-btn-main" id="pomoStart">
                 <svg width="18" height="18"><use href="#i-play"/></svg>
-                <span id="pomoStartLabel">Başlat</span>
+                <span id="pomoStartLabel" data-i18n="s.baslat">Başlat</span>
               </button>
-              <button type="button" class="pomo-btn pomo-btn-ghost" id="pomoReset" aria-label="Sıfırla">
+              <button type="button" class="pomo-btn pomo-btn-ghost" id="pomoReset" aria-label="Sıfırla" data-i18n-attr="aria-label:s.sifirla">
                 <svg width="16" height="16"><use href="#i-refresh"/></svg>
               </button>
-              <button type="button" class="pomo-btn pomo-btn-ghost" id="pomoSkip" aria-label="Atla">
+              <button type="button" class="pomo-btn pomo-btn-ghost" id="pomoSkip" aria-label="Atla" data-i18n-attr="aria-label:s.atla">
                 <svg width="16" height="16"><use href="#i-skip-forward"/></svg>
               </button>
             </div>
             <div class="pomo-bind" id="pomoBind">
               <button type="button" class="pomo-bind-btn" data-open="dlgPomoBind">
                 <svg width="14" height="14"><use href="#i-target"/></svg>
-                <span id="pomoBindLabel">Görev/Ders seç</span>
+                <span id="pomoBindLabel" data-i18n="s.gorev_ders_sec">Görev/Ders seç</span>
               </button>
             </div>
             <div class="pomo-stats">
               <div class="pomo-stat">
                 <span class="pomo-stat-num" id="pomoBugun">0</span>
-                <span class="pomo-stat-label">Bugün</span>
+                <span class="pomo-stat-label" data-i18n="s.bugun">Bugün</span>
               </div>
               <div class="pomo-stat">
                 <span class="pomo-stat-num" id="pomoBugunDk">0</span>
-                <span class="pomo-stat-label">Dakika</span>
+                <span class="pomo-stat-label" data-i18n="s.dakika">Dakika</span>
               </div>
               <div class="pomo-stat">
                 <span class="pomo-stat-num" id="pomoHafta">0</span>
-                <span class="pomo-stat-label">Bu Hafta</span>
+                <span class="pomo-stat-label" data-i18n="s.bu_hafta">Bu Hafta</span>
               </div>
             </div>
           </div>
 
           <div class="card light hedefler-card">
             <div class="card-head">
-              <h2>Haftalık Hedefler</h2>
-              <button type="button" class="icon-add" data-open="dlgHedef" aria-label="Hedef ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+              <h2 data-i18n="s.haftalik_hedefler">Haftalık Hedefler</h2>
+              <button type="button" class="icon-add" data-open="dlgHedef" aria-label="Hedef ekle" data-i18n-attr="aria-label:s.hedef_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
             </div>
             <ul class="hedef-list" id="hedefList"></ul>
           </div>
@@ -357,8 +357,8 @@
         <section class="home-row home-row-full menu-ogrenci">
           <div class="card light mini-ders-card menu-ogrenci">
             <div class="card-head">
-              <h2>Haftalık Ders Programı</h2>
-              <button type="button" class="chip light-chip" data-view="ders">Tümü <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
+              <h2 data-i18n="s.haftalik_ders_programi">Haftalık Ders Programı</h2>
+              <button type="button" class="chip light-chip" data-view="ders"><span data-i18n="s.tumu">Tümü</span> <svg width="12" height="12"><use href="#i-arrow-right"/></svg></button>
             </div>
             <div class="mini-ders-grid" id="miniDersGrid"></div>
           </div>
@@ -375,19 +375,19 @@
               <p class="plan-sub" data-i18n="sayfa.projeAlt">Projelerini, teslim tarihlerini ve ilerlemeyi takip et</p>
             </div>
             <button type="button" class="btn-primary" data-open="dlgProje">
-              <svg width="16" height="16"><use href="#i-plus"/></svg> Proje Ekle
+              <svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="s.proje_ekle">Proje Ekle</span>
             </button>
           </div>
           <div class="ders-stats">
-            <div class="stat"><span class="stat-num" id="prjToplam">0</span><span class="stat-label">Toplam</span></div>
-            <div class="stat"><span class="stat-num" id="prjAktif">0</span><span class="stat-label">Aktif</span></div>
-            <div class="stat"><span class="stat-num stat-pending" id="prjGeciken">0</span><span class="stat-label">Geciken</span></div>
-            <div class="stat"><span class="stat-num stat-done" id="prjTamam">0</span><span class="stat-label">Tamamlanan</span></div>
+            <div class="stat"><span class="stat-num" id="prjToplam">0</span><span class="stat-label" data-i18n="s.toplam">Toplam</span></div>
+            <div class="stat"><span class="stat-num" id="prjAktif">0</span><span class="stat-label" data-i18n="s.aktif">Aktif</span></div>
+            <div class="stat"><span class="stat-num stat-pending" id="prjGeciken">0</span><span class="stat-label" data-i18n="s.geciken">Geciken</span></div>
+            <div class="stat"><span class="stat-num stat-done" id="prjTamam">0</span><span class="stat-label" data-i18n="s.tamamlanan">Tamamlanan</span></div>
           </div>
-          <div class="tasks-filter proje-filtre" role="group" aria-label="Proje filtresi">
-            <button type="button" class="chip light-chip on" data-proje-filtre="acik">Açık</button>
-            <button type="button" class="chip light-chip" data-proje-filtre="tamam">Tamamlanan</button>
-            <button type="button" class="chip light-chip" data-proje-filtre="hepsi">Tümü</button>
+          <div class="tasks-filter proje-filtre" role="group" aria-label="Proje filtresi" data-i18n-attr="aria-label:s.proje_filtresi">
+            <button type="button" class="chip light-chip on" data-proje-filtre="acik" data-i18n="s.acik">Açık</button>
+            <button type="button" class="chip light-chip" data-proje-filtre="tamam" data-i18n="s.tamamlanan">Tamamlanan</button>
+            <button type="button" class="chip light-chip" data-proje-filtre="hepsi" data-i18n="s.tumu">Tümü</button>
           </div>
           <div class="proje-grid" id="projeList"></div>
         </section>
@@ -402,17 +402,17 @@
               <p class="plan-sub" data-i18n="sayfa.sprintAlt">Haftalık sprintini planla, işleri panoda ilerlet</p>
             </div>
             <div class="sprint-head-actions">
-              <button type="button" class="chip light-chip" data-open="dlgSprint"><svg width="14" height="14"><use href="#i-settings"/></svg> Sprint Ayarları</button>
-              <button type="button" class="btn-primary" id="sprintBitir"><svg width="16" height="16"><use href="#i-check"/></svg> Sprinti Bitir</button>
+              <button type="button" class="chip light-chip" data-open="dlgSprint"><svg width="14" height="14"><use href="#i-settings"/></svg> <span data-i18n="s.sprint_ayarlari">Sprint Ayarları</span></button>
+              <button type="button" class="btn-primary" id="sprintBitir"><svg width="16" height="16"><use href="#i-check"/></svg> <span data-i18n="s.sprinti_bitir">Sprinti Bitir</span></button>
             </div>
           </div>
 
           <div class="sprint-ozet" id="sprintOzet"></div>
 
           <div class="plan-tabs" role="tablist">
-            <button type="button" class="plan-tab on" data-plan-tab="sprint"><svg width="14" height="14"><use href="#i-zap"/></svg> Sprint Panosu</button>
-            <button type="button" class="plan-tab" data-plan-tab="haftalik"><svg width="14" height="14"><use href="#i-calendar"/></svg> Haftalık Plan</button>
-            <button type="button" class="plan-tab" data-plan-tab="performans"><svg width="14" height="14"><use href="#i-bar-chart"/></svg> Performans</button>
+            <button type="button" class="plan-tab on" data-plan-tab="sprint"><svg width="14" height="14"><use href="#i-zap"/></svg> <span data-i18n="s.sprint_panosu">Sprint Panosu</span></button>
+            <button type="button" class="plan-tab" data-plan-tab="haftalik"><svg width="14" height="14"><use href="#i-calendar"/></svg> <span data-i18n="s.haftalik_plan">Haftalık Plan</span></button>
+            <button type="button" class="plan-tab" data-plan-tab="performans"><svg width="14" height="14"><use href="#i-bar-chart"/></svg> <span data-i18n="s.performans">Performans</span></button>
           </div>
 
           <div class="plan-panel on" data-plan-panel="sprint">
@@ -425,27 +425,27 @@
               <button type="submit" class="btn-primary"><svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="f.ekle">Ekle</span></button>
             </form>
             <div class="kanban sprint-board">
-              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-todo"></span><h3>Yapılacak</h3><span class="kanban-count" id="spTodoCount">0</span></div><ul class="kanban-list" id="spTodo"></ul></div>
-              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-doing"></span><h3>Devam Eden</h3><span class="kanban-count" id="spDoingCount">0</span></div><ul class="kanban-list" id="spDoing"></ul></div>
-              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-done"></span><h3>Tamamlanan</h3><span class="kanban-count" id="spDoneCount">0</span></div><ul class="kanban-list" id="spDone"></ul></div>
+              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-todo"></span><h3 data-i18n="s.yapilacak">Yapılacak</h3><span class="kanban-count" id="spTodoCount">0</span></div><ul class="kanban-list" id="spTodo"></ul></div>
+              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-doing"></span><h3 data-i18n="s.devam_eden">Devam Eden</h3><span class="kanban-count" id="spDoingCount">0</span></div><ul class="kanban-list" id="spDoing"></ul></div>
+              <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-done"></span><h3 data-i18n="s.tamamlanan">Tamamlanan</h3><span class="kanban-count" id="spDoneCount">0</span></div><ul class="kanban-list" id="spDone"></ul></div>
             </div>
           </div>
 
           <div class="plan-panel" data-plan-panel="haftalik">
             <div class="haftalik-plan-list" id="haftalikPlanList"></div>
-            <button type="button" class="plan-add-btn" data-open="dlgPlanItem"><svg width="16" height="16"><use href="#i-plus"/></svg> Yeni İş Ekle</button>
+            <button type="button" class="plan-add-btn" data-open="dlgPlanItem"><svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="s.yeni_is_ekle">Yeni İş Ekle</span></button>
           </div>
 
           <div class="plan-panel" data-plan-panel="performans">
             <div class="perf-cards">
-              <div class="perf-card"><div class="perf-card-title">Bu hafta</div><div class="perf-card-val" id="perfHaftaGorev">0</div><div class="perf-card-sub">tamamlanan görev</div></div>
-              <div class="perf-card"><div class="perf-card-title">Odak süresi</div><div class="perf-card-val" id="perfHaftaSaat">0</div><div class="perf-card-sub">saat (bu hafta)</div></div>
-              <div class="perf-card"><div class="perf-card-title">Bu ay</div><div class="perf-card-val" id="perfAyGorev">0</div><div class="perf-card-sub">tamamlanan görev</div></div>
-              <div class="perf-card"><div class="perf-card-title">Aktif proje</div><div class="perf-card-val" id="perfProje">0</div><div class="perf-card-sub">devam ediyor</div></div>
+              <div class="perf-card"><div class="perf-card-title" data-i18n="s.bu_hafta_2">Bu hafta</div><div class="perf-card-val" id="perfHaftaGorev">0</div><div class="perf-card-sub" data-i18n="s.tamamlanan_gorev">tamamlanan görev</div></div>
+              <div class="perf-card"><div class="perf-card-title" data-i18n="s.odak_suresi">Odak süresi</div><div class="perf-card-val" id="perfHaftaSaat">0</div><div class="perf-card-sub" data-i18n="s.saat_bu_hafta">saat (bu hafta)</div></div>
+              <div class="perf-card"><div class="perf-card-title" data-i18n="s.bu_ay">Bu ay</div><div class="perf-card-val" id="perfAyGorev">0</div><div class="perf-card-sub" data-i18n="s.tamamlanan_gorev">tamamlanan görev</div></div>
+              <div class="perf-card"><div class="perf-card-title" data-i18n="s.aktif_proje">Aktif proje</div><div class="perf-card-val" id="perfProje">0</div><div class="perf-card-sub" data-i18n="s.devam_ediyor">devam ediyor</div></div>
             </div>
-            <h3 class="perf-section-title">Bu hafta günlere göre tamamlanan görevler</h3>
+            <h3 class="perf-section-title" data-i18n="s.bu_hafta_gunlere_gore_tamamlanan_gor">Bu hafta günlere göre tamamlanan görevler</h3>
             <div class="perf-chart" id="perfChart"></div>
-            <h3 class="perf-section-title" style="margin-top:var(--s5)">Sprint hızı (son sprintler)</h3>
+            <h3 class="perf-section-title" style="margin-top:var(--s5)" data-i18n="s.sprint_hizi_son_sprintler">Sprint hızı (son sprintler)</h3>
             <div class="perf-chart" id="velocityChart"></div>
           </div>
         </section>
@@ -460,25 +460,25 @@
               <p class="plan-sub" data-i18n="sayfa.toplantiAlt">Haftalık toplantılarını gör, yenilerini planla</p>
             </div>
             <button type="button" class="btn-primary" data-open="dlgToplanti">
-              <svg width="16" height="16"><use href="#i-plus"/></svg> Toplantı Ekle
+              <svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="s.toplanti_ekle">Toplantı Ekle</span>
             </button>
           </div>
           <div class="toplanti-head">
             <h2 class="perf-section-title" id="tkHaftaBaslik" style="margin:0"></h2>
             <div class="cal-tools">
-              <button type="button" class="chip light-chip" data-tk-hafta="-1" aria-label="Önceki hafta"><svg width="14" height="14"><use href="#i-chevron-left"/></svg></button>
-              <button type="button" class="chip light-chip" data-tk-hafta="0">Bu hafta</button>
-              <button type="button" class="chip light-chip" data-tk-hafta="1" aria-label="Sonraki hafta"><svg width="14" height="14"><use href="#i-chevron-right"/></svg></button>
+              <button type="button" class="chip light-chip" data-tk-hafta="-1" aria-label="Önceki hafta" data-i18n-attr="aria-label:s.onceki_hafta"><svg width="14" height="14"><use href="#i-chevron-left"/></svg></button>
+              <button type="button" class="chip light-chip" data-tk-hafta="0" data-i18n="s.bu_hafta_2">Bu hafta</button>
+              <button type="button" class="chip light-chip" data-tk-hafta="1" aria-label="Sonraki hafta" data-i18n-attr="aria-label:s.sonraki_hafta"><svg width="14" height="14"><use href="#i-chevron-right"/></svg></button>
             </div>
           </div>
           <div class="tk-hafta-wrap"><div class="tk-hafta" id="tkHafta"></div></div>
           <div class="ac-iki-kolon" style="margin-top:var(--s5)">
             <div>
-              <h3 class="perf-section-title">Yaklaşan</h3>
+              <h3 class="perf-section-title" data-i18n="s.yaklasan">Yaklaşan</h3>
               <ul class="toplanti-list" id="toplantiYaklasan"></ul>
             </div>
             <div>
-              <h3 class="perf-section-title">Geçmiş</h3>
+              <h3 class="perf-section-title" data-i18n="s.gecmis">Geçmiş</h3>
               <ul class="toplanti-list gecmis" id="toplantiGecmis"></ul>
             </div>
           </div>
@@ -494,22 +494,22 @@
               <p class="ders-sub" data-i18n="sayfa.dersAlt">Haftalık ders programını buradan yönet</p>
             </div>
             <button type="button" class="btn-primary" data-open="dlgDers">
-              <svg width="16" height="16"><use href="#i-plus"/></svg> Ders Ekle
+              <svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="s.ders_ekle">Ders Ekle</span>
             </button>
           </div>
 
           <div class="ders-stats">
             <div class="stat">
               <span class="stat-num" id="statDersSayi">0</span>
-              <span class="stat-label">Toplam Ders</span>
+              <span class="stat-label" data-i18n="s.toplam_ders">Toplam Ders</span>
             </div>
             <div class="stat">
               <span class="stat-num stat-pending" id="statDersBugun">0</span>
-              <span class="stat-label">Bugün</span>
+              <span class="stat-label" data-i18n="s.bugun">Bugün</span>
             </div>
             <div class="stat">
               <span class="stat-num stat-done" id="statDersHafta">0</span>
-              <span class="stat-label">Haftalık Süre</span>
+              <span class="stat-label" data-i18n="s.haftalik_sure">Haftalık Süre</span>
             </div>
           </div>
 
@@ -517,7 +517,7 @@
             <div class="haftalik-grid" id="haftalikGrid"></div>
           </div>
 
-          <p class="ders-empty" id="dersEmpty" hidden>Henüz ders yok. Sağ üstteki "Ders Ekle" butonuna bas.</p>
+          <p class="ders-empty" id="dersEmpty" hidden data-i18n="s.henuz_ders_yok_sag_ustteki_ders_ekle">Henüz ders yok. Sağ üstteki "Ders Ekle" butonuna bas.</p>
         </section>
       </div>
 
@@ -530,21 +530,21 @@
               <h1 class="ders-title" data-i18n="sayfa.istatistik">İstatistikler</h1>
               <p class="ders-sub" data-i18n="sayfa.istatistikAlt">Odak süren, görevlerin ve çalışma alışkanlıkların</p>
             </div>
-            <div class="ist-donem" role="group" aria-label="Dönem">
-              <button type="button" data-ist-donem="7" aria-pressed="true">7 gün</button>
-              <button type="button" data-ist-donem="30" aria-pressed="false">30 gün</button>
-              <button type="button" data-ist-donem="90" aria-pressed="false">90 gün</button>
+            <div class="ist-donem" role="group" aria-label="Dönem" data-i18n-attr="aria-label:s.donem">
+              <button type="button" data-ist-donem="7" aria-pressed="true" data-i18n="s.7_gun">7 gün</button>
+              <button type="button" data-ist-donem="30" aria-pressed="false" data-i18n="s.30_gun">30 gün</button>
+              <button type="button" data-ist-donem="90" aria-pressed="false" data-i18n="s.90_gun">90 gün</button>
             </div>
           </div>
           <div class="ist-kpi" id="istKpi"></div>
           <p class="ist-not" id="istKarsilastirma"></p>
           <div class="ist-izgara">
-            <div class="ist-kart ist-genis"><h2>Günlük odak süresi</h2><div id="istOdakGrafik"></div></div>
-            <div class="ist-kart ist-genis"><h2>Tamamlanan görevler</h2><div id="istGorevGrafik"></div></div>
-            <div class="ist-kart"><h2>Haftanın günleri</h2><div id="istHaftaGunu"></div><p class="ist-not" id="istHaftaGunuNot"></p></div>
-            <div class="ist-kart"><h2>Günün saatleri</h2><div id="istSaat"></div><p class="ist-not" id="istSaatNot"></p></div>
-            <div class="ist-kart"><h2>Neye odaklandın?</h2><div id="istKonu"></div></div>
-            <div class="ist-kart"><h2>Görev durumu</h2><div id="istGorevDurum"></div></div>
+            <div class="ist-kart ist-genis"><h2 data-i18n="s.gunluk_odak_suresi">Günlük odak süresi</h2><div id="istOdakGrafik"></div></div>
+            <div class="ist-kart ist-genis"><h2 data-i18n="s.tamamlanan_gorevler">Tamamlanan görevler</h2><div id="istGorevGrafik"></div></div>
+            <div class="ist-kart"><h2 data-i18n="s.haftanin_gunleri">Haftanın günleri</h2><div id="istHaftaGunu"></div><p class="ist-not" id="istHaftaGunuNot"></p></div>
+            <div class="ist-kart"><h2 data-i18n="s.gunun_saatleri">Günün saatleri</h2><div id="istSaat"></div><p class="ist-not" id="istSaatNot"></p></div>
+            <div class="ist-kart"><h2 data-i18n="s.neye_odaklandin">Neye odaklandın?</h2><div id="istKonu"></div></div>
+            <div class="ist-kart"><h2 data-i18n="s.gorev_durumu">Görev durumu</h2><div id="istGorevDurum"></div></div>
           </div>
         </section>
       </div>
@@ -555,7 +555,7 @@
             <h2 id="bigTitle"></h2>
             <div class="cal-tools">
               <button type="button" class="chip light-chip" id="bPrev"><svg width="14" height="14"><use href="#i-chevron-left"/></svg></button>
-              <button type="button" class="chip light-chip" id="bToday">Bugün</button>
+              <button type="button" class="chip light-chip" id="bToday" data-i18n="s.bugun">Bugün</button>
               <button type="button" class="chip light-chip" id="bNext"><svg width="14" height="14"><use href="#i-chevron-right"/></svg></button>
             </div>
           </div>
@@ -564,7 +564,7 @@
         <section class="card dark" id="dayPanel">
           <div class="card-head">
             <h2 id="dayTitle"></h2>
-            <button type="button" class="icon-add" data-open="dlgEvent" data-day="sel" aria-label="Etkinlik ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+            <button type="button" class="icon-add" data-open="dlgEvent" data-day="sel" aria-label="Etkinlik ekle" data-i18n-attr="aria-label:s.etkinlik_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
           </div>
           <ul id="dayList"></ul>
         </section>
@@ -576,22 +576,22 @@
 
           <div class="ac-hero card">
             <div class="ac-hero-left">
-              <div class="ac-hero-label">Dönem Ortalaması</div>
+              <div class="ac-hero-label" data-i18n="s.donem_ortalamasi">Dönem Ortalaması</div>
               <div class="ac-hero-val" id="acOrtalama">—</div>
-              <div class="ac-hero-sub" id="acOrtalamaSub">Henüz not girilmedi</div>
+              <div class="ac-hero-sub" id="acOrtalamaSub" data-i18n="s.henuz_not_girilmedi">Henüz not girilmedi</div>
             </div>
             <div class="ac-hero-right">
               <div class="ac-mini-stat">
                 <span class="ac-mini-num" id="acDersSayi">0</span>
-                <span class="ac-mini-lbl">Ders</span>
+                <span class="ac-mini-lbl" data-i18n="s.ders">Ders</span>
               </div>
               <div class="ac-mini-stat">
                 <span class="ac-mini-num ac-mini-uyari" id="acSınavSayi">0</span>
-                <span class="ac-mini-lbl">Sınav</span>
+                <span class="ac-mini-lbl" data-i18n="s.sinav">Sınav</span>
               </div>
               <div class="ac-mini-stat">
                 <span class="ac-mini-num ac-mini-bekleyen" id="acOdevSayi">0</span>
-                <span class="ac-mini-lbl">Ödev</span>
+                <span class="ac-mini-lbl" data-i18n="s.odev">Ödev</span>
               </div>
             </div>
           </div>
@@ -599,16 +599,16 @@
           <div class="ac-iki-kolon">
             <div class="card light ac-sinav-card">
               <div class="card-head">
-                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-clipboard"/></svg> Yaklaşan Sınavlar</h2>
-                <button type="button" class="icon-add" data-open="dlgSinav" aria-label="Sınav ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-clipboard"/></svg> <span data-i18n="s.yaklasan_sinavlar">Yaklaşan Sınavlar</span></h2>
+                <button type="button" class="icon-add" data-open="dlgSinav" aria-label="Sınav ekle" data-i18n-attr="aria-label:s.sinav_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
               </div>
               <ul class="sinav-list" id="sinavList"></ul>
             </div>
 
             <div class="card light ac-odev-card">
               <div class="card-head">
-                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-file-text"/></svg> Ödevler</h2>
-                <button type="button" class="icon-add" data-open="dlgOdev" aria-label="Ödev ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-file-text"/></svg> <span data-i18n="s.odevler">Ödevler</span></h2>
+                <button type="button" class="icon-add" data-open="dlgOdev" aria-label="Ödev ekle" data-i18n-attr="aria-label:s.odev_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
               </div>
               <ul class="odev-list" id="odevList"></ul>
             </div>
@@ -616,65 +616,65 @@
 
           <div class="card light ac-yks-card">
             <div class="card-head">
-              <h2><svg width="18" height="18" style="display:inline;vertical-align:-3px;margin-right:6px"><use href="#i-graduation"/></svg> YKS Net Takip</h2>
+              <h2><svg width="18" height="18" style="display:inline;vertical-align:-3px;margin-right:6px"><use href="#i-graduation"/></svg> <span data-i18n="s.yks_net_takip">YKS Net Takip</span></h2>
               <button type="button" class="btn-primary small-btn" data-open="dlgYks">
-                <svg width="14" height="14"><use href="#i-plus"/></svg> Deneme Ekle
+                <svg width="14" height="14"><use href="#i-plus"/></svg> <span data-i18n="s.deneme_ekle">Deneme Ekle</span>
               </button>
             </div>
 
             <div class="yks-ozet">
               <div class="yks-kart yks-tyt">
                 <div class="yks-kart-baslik">
-                  <svg width="14" height="14"><use href="#i-book-open"/></svg> TYT
+                  <svg width="14" height="14"><use href="#i-book-open"/></svg> <span data-i18n="s.tyt">TYT</span>
                 </div>
                 <div class="yks-kart-net" id="yksTytNet">—</div>
-                <div class="yks-kart-tarih" id="yksTytTarih">Henüz deneme yok</div>
+                <div class="yks-kart-tarih" id="yksTytTarih" data-i18n="s.henuz_deneme_yok">Henüz deneme yok</div>
               </div>
               <div class="yks-kart yks-ayt">
                 <div class="yks-kart-baslik">
-                  <svg width="14" height="14"><use href="#i-target"/></svg> AYT
+                  <svg width="14" height="14"><use href="#i-target"/></svg> <span data-i18n="s.ayt">AYT</span>
                 </div>
                 <div class="yks-kart-net" id="yksAytNet">—</div>
-                <div class="yks-kart-tarih" id="yksAytTarih">Henüz deneme yok</div>
+                <div class="yks-kart-tarih" id="yksAytTarih" data-i18n="s.henuz_deneme_yok">Henüz deneme yok</div>
               </div>
             </div>
 
-            <h3 class="perf-section-title" style="margin-top:var(--s4)">Gelişim Grafiği</h3>
+            <h3 class="perf-section-title" style="margin-top:var(--s4)" data-i18n="s.gelisim_grafigi">Gelişim Grafiği</h3>
             <div class="yks-grafik" id="yksGrafik"></div>
 
-            <h3 class="perf-section-title" style="margin-top:var(--s4)">Son Denemeler</h3>
+            <h3 class="perf-section-title" style="margin-top:var(--s4)" data-i18n="s.son_denemeler">Son Denemeler</h3>
             <ul class="yks-liste" id="yksListe"></ul>
           </div>
 
           <!-- YKS konu takibi -->
           <div class="card light yks-konu-card">
             <div class="card-head">
-              <h2>📚 YKS Konu Takibi</h2>
-              <div class="yk-sekmeler" role="tablist" aria-label="Sınav">
-                <button type="button" class="chip light-chip" data-yk-sinav="tyt" role="tab">TYT</button>
-                <button type="button" class="chip light-chip" data-yk-sinav="ayt" role="tab">AYT</button>
+              <h2 data-i18n="s.yks_konu_takibi">📚 YKS Konu Takibi</h2>
+              <div class="yk-sekmeler" role="tablist" aria-label="Sınav" data-i18n-attr="aria-label:s.sinav">
+                <button type="button" class="chip light-chip" data-yk-sinav="tyt" role="tab" data-i18n="s.tyt">TYT</button>
+                <button type="button" class="chip light-chip" data-yk-sinav="ayt" role="tab" data-i18n="s.ayt">AYT</button>
               </div>
             </div>
             <div class="yk-ust">
-              <label class="yk-alan" id="ykAlanKutu">Alan
-                <select id="ykAlan" aria-label="AYT alanı">
-                  <option value="say">Sayısal</option>
-                  <option value="ea">Eşit Ağırlık</option>
-                  <option value="soz">Sözel</option>
+              <label class="yk-alan" id="ykAlanKutu"><span data-i18n="s.alan">Alan</span>
+                <select id="ykAlan" aria-label="AYT alanı" data-i18n-attr="aria-label:s.ayt_alani">
+                  <option value="say" data-i18n="s.sayisal">Sayısal</option>
+                  <option value="ea" data-i18n="s.esit_agirlik">Eşit Ağırlık</option>
+                  <option value="soz" data-i18n="s.sozel">Sözel</option>
                 </select>
               </label>
               <div class="yk-genel" id="ykGenel"></div>
             </div>
-            <p class="yk-ipucu">Bir konuya dokundukça durumu değişir: <span class="yk-d yk-bos">Başlanmadı</span> → <span class="yk-d yk-calisiyor">Çalışılıyor</span> → <span class="yk-d yk-bitti">Bitti</span> → <span class="yk-d yk-tekrar">Tekrar gerekli</span></p>
+            <p class="yk-ipucu"><span data-i18n="s.bir_konuya_dokundukca_durumu_degisir">Bir konuya dokundukça durumu değişir:</span> <span class="yk-d yk-bos" data-i18n="s.baslanmadi">Başlanmadı</span> → <span class="yk-d yk-calisiyor" data-i18n="s.calisiliyor">Çalışılıyor</span> → <span class="yk-d yk-bitti" data-i18n="s.bitti">Bitti</span> → <span class="yk-d yk-tekrar" data-i18n="s.tekrar_gerekli">Tekrar gerekli</span></p>
             <div class="yk-tekrar-kutu" id="ykTekrar" hidden></div>
             <div class="yk-dersler" id="ykDersler"></div>
-            <p class="yk-not">Konu listesi genel YKS müfredatına göre hazırlandı; ÖSYM'nin güncel konu listesi farklı olabilir.</p>
+            <p class="yk-not" data-i18n="s.konu_listesi_genel_yks_mufredatina_g">Konu listesi genel YKS müfredatına göre hazırlandı; ÖSYM'nin güncel konu listesi farklı olabilir.</p>
           </div>
 
           <div class="card light">
             <div class="card-head">
-              <h2 id="acTitle">Ders Notları</h2>
-              <button type="button" class="icon-add" data-open="dlgCourse" aria-label="Ders ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+              <h2 id="acTitle" data-i18n="s.ders_notlari">Ders Notları</h2>
+              <button type="button" class="icon-add" data-open="dlgCourse" aria-label="Ders ekle" data-i18n-attr="aria-label:s.ders_ekle_2"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
             </div>
             <ul class="rows" id="courses"></ul>
             <div class="bars" id="bars" style="margin-top:var(--s4)"></div>
@@ -684,20 +684,20 @@
           <!-- Not ortalaması hesaplayıcı (öğrenci modu) -->
           <div class="card light nh-card menu-ogrenci">
             <div class="card-head">
-              <h2>🎯 Not Ortalaması Hesapla</h2>
-              <button type="button" class="chip light-chip" data-act="nh-ekle">+ Ders ekle</button>
+              <h2 data-i18n="s.not_ortalamasi_hesapla">🎯 Not Ortalaması Hesapla</h2>
+              <button type="button" class="chip light-chip" data-act="nh-ekle" data-i18n="s.ders_ekle_3">+ Ders ekle</button>
             </div>
             <div class="nh-ayar">
-              <label>Vize ağırlığı <input type="number" min="0" max="100" step="5" data-act="nh-oran" aria-label="Vize ağırlığı yüzde"> %</label>
-              <span class="nh-ipucu">Final ağırlığı geri kalanıdır. Harf notları yaygın 4'lük sisteme göredir; okulunun tablosu farklı olabilir.</span>
+              <label><span data-i18n="s.vize_agirligi">Vize ağırlığı</span> <input type="number" min="0" max="100" step="5" data-act="nh-oran" aria-label="Vize ağırlığı yüzde" data-i18n-attr="aria-label:s.vize_agirligi_yuzde"> %</label>
+              <span class="nh-ipucu" data-i18n="s.final_agirligi_geri_kalanidir_harf_n">Final ağırlığı geri kalanıdır. Harf notları yaygın 4'lük sisteme göredir; okulunun tablosu farklı olabilir.</span>
             </div>
             <div class="nh-tablo-kap">
               <table class="nh-tablo">
-                <thead><tr><th>Ders</th><th>Kredi</th><th>Vize</th><th>Final</th><th>Not</th><th>Harf</th><th></th></tr></thead>
+                <thead><tr><th data-i18n="s.ders">Ders</th><th data-i18n="s.kredi">Kredi</th><th data-i18n="s.vize">Vize</th><th data-i18n="s.final">Final</th><th data-i18n="s.not">Not</th><th data-i18n="s.harf">Harf</th><th></th></tr></thead>
                 <tbody id="nhSatirlar"></tbody>
               </table>
             </div>
-            <p class="nh-kaydir-ipucu" aria-hidden="true">Tabloyu yana kaydırabilirsin →</p>
+            <p class="nh-kaydir-ipucu" aria-hidden="true" data-i18n="s.tabloyu_yana_kaydirabilirsin">Tabloyu yana kaydırabilirsin →</p>
             <div class="nh-sonuc" id="nhSonuc"></div>
           </div>
 
@@ -710,26 +710,26 @@
 
           <div class="ca-hero card">
             <div class="ca-hero-left">
-              <div class="ca-hero-label">Kariyer Yolculuğu</div>
+              <div class="ca-hero-label" data-i18n="s.kariyer_yolculugu">Kariyer Yolculuğu</div>
               <div class="ca-hero-val" id="caHeroVal">0</div>
-              <div class="ca-hero-sub" id="caHeroSub">Henüz kayıt yok</div>
+              <div class="ca-hero-sub" id="caHeroSub" data-i18n="s.henuz_kayit_yok">Henüz kayıt yok</div>
             </div>
             <div class="ca-hero-right">
               <div class="ca-mini-stat">
                 <span class="ca-mini-num" id="caStat1">0</span>
-                <span class="ca-mini-lbl">Staj</span>
+                <span class="ca-mini-lbl" data-i18n="s.staj">Staj</span>
               </div>
               <div class="ca-mini-stat">
                 <span class="ca-mini-num ca-mini-uyari" id="caStat2">0</span>
-                <span class="ca-mini-lbl">Mülakat</span>
+                <span class="ca-mini-lbl" data-i18n="s.mulakat">Mülakat</span>
               </div>
               <div class="ca-mini-stat">
                 <span class="ca-mini-num ca-mini-bekleyen" id="caStat3">0</span>
-                <span class="ca-mini-lbl">Kabul</span>
+                <span class="ca-mini-lbl" data-i18n="s.kabul">Kabul</span>
               </div>
               <div class="ca-mini-stat">
                 <span class="ca-mini-num ca-mini-yesil" id="caStat4">0</span>
-                <span class="ca-mini-lbl">Beceri</span>
+                <span class="ca-mini-lbl" data-i18n="s.beceri">Beceri</span>
               </div>
             </div>
           </div>
@@ -737,16 +737,16 @@
           <div class="ca-iki-kolon">
             <div class="card light ca-basvuru-card">
               <div class="card-head">
-                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-briefcase"/></svg> Staj / İlk İş Başvuruları</h2>
-                <button type="button" class="icon-add" data-open="dlgBasvuru" aria-label="Başvuru ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-briefcase"/></svg> <span data-i18n="s.staj_ilk_is_basvurulari">Staj / İlk İş Başvuruları</span></h2>
+                <button type="button" class="icon-add" data-open="dlgBasvuru" aria-label="Başvuru ekle" data-i18n-attr="aria-label:s.basvuru_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
               </div>
               <ul class="basvuru-list" id="basvuruList"></ul>
             </div>
 
             <div class="card light ca-kurs-card">
               <div class="card-head">
-                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-award"/></svg> Kurslar & Sertifikalar</h2>
-                <button type="button" class="icon-add" data-open="dlgKurs" aria-label="Kurs ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+                <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-award"/></svg> <span data-i18n="s.kurslar_sertifikalar">Kurslar & Sertifikalar</span></h2>
+                <button type="button" class="icon-add" data-open="dlgKurs" aria-label="Kurs ekle" data-i18n-attr="aria-label:s.kurs_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
               </div>
               <ul class="kurs-list" id="kursList"></ul>
             </div>
@@ -754,16 +754,16 @@
 
           <div class="card light ca-beceri-card">
             <div class="card-head">
-              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-target"/></svg> Beceri Gelişimi</h2>
-              <button type="button" class="icon-add" data-open="dlgSkill" aria-label="Beceri ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-target"/></svg> <span data-i18n="s.beceri_gelisimi">Beceri Gelişimi</span></h2>
+              <button type="button" class="icon-add" data-open="dlgSkill" aria-label="Beceri ekle" data-i18n-attr="aria-label:s.beceri_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
             </div>
             <ul class="skills" id="skills"></ul>
           </div>
 
           <div class="card light ca-hedef-card">
             <div class="card-head">
-              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-flag"/></svg> Kariyer Hedeflerim</h2>
-              <button type="button" class="icon-add" data-open="dlgKariyerHedef" aria-label="Hedef ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
+              <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:6px"><use href="#i-flag"/></svg> <span data-i18n="s.kariyer_hedeflerim">Kariyer Hedeflerim</span></h2>
+              <button type="button" class="icon-add" data-open="dlgKariyerHedef" aria-label="Hedef ekle" data-i18n-attr="aria-label:s.hedef_ekle"><svg width="16" height="16"><use href="#i-plus"/></svg></button>
             </div>
             <ul class="kariyer-hedef-list" id="kariyerHedefList"></ul>
           </div>
@@ -782,15 +782,15 @@
             <div class="tasks-stats" id="tasksStats">
               <div class="stat">
                 <span class="stat-num" id="statTotal">0</span>
-                <span class="stat-label">Toplam</span>
+                <span class="stat-label" data-i18n="s.toplam">Toplam</span>
               </div>
               <div class="stat">
                 <span class="stat-num stat-pending" id="statPending">0</span>
-                <span class="stat-label">Bekleyen</span>
+                <span class="stat-label" data-i18n="s.bekleyen">Bekleyen</span>
               </div>
               <div class="stat">
                 <span class="stat-num stat-done" id="statDone">0</span>
-                <span class="stat-label">Tamamlanan</span>
+                <span class="stat-label" data-i18n="s.tamamlanan">Tamamlanan</span>
               </div>
             </div>
           </div>
@@ -818,21 +818,21 @@
           </form>
 
           <div class="tasks-toolbar">
-            <div class="tasks-filter" role="group" aria-label="Filtre">
-              <button type="button" class="chip light-chip filter-btn on" data-filter="all">Tümü</button>
-              <button type="button" class="chip light-chip filter-btn" data-filter="pending">Bekleyen</button>
-              <button type="button" class="chip light-chip filter-btn" data-filter="done">Tamamlanan</button>
+            <div class="tasks-filter" role="group" aria-label="Filtre" data-i18n-attr="aria-label:s.filtre">
+              <button type="button" class="chip light-chip filter-btn on" data-filter="all" data-i18n="s.tumu">Tümü</button>
+              <button type="button" class="chip light-chip filter-btn" data-filter="pending" data-i18n="s.bekleyen">Bekleyen</button>
+              <button type="button" class="chip light-chip filter-btn" data-filter="done" data-i18n="s.tamamlanan">Tamamlanan</button>
             </div>
             <div class="tasks-actions">
               <button type="button" class="chip light-chip" id="btnClearDone">
-                <svg width="14" height="14"><use href="#i-trash"/></svg> Tamamlananları sil
+                <svg width="14" height="14"><use href="#i-trash"/></svg> <span data-i18n="s.tamamlananlari_sil">Tamamlananları sil</span>
               </button>
             </div>
           </div>
 
           <ul class="tasks-list-full" id="tasksListFull"></ul>
 
-          <p class="tasks-empty" id="tasksEmpty" hidden>Henüz görev yok. Yukarıdaki kutuya yazıp Enter'a bas.</p>
+          <p class="tasks-empty" id="tasksEmpty" hidden data-i18n="s.henuz_gorev_yok_yukaridaki_kutuya_ya">Henüz görev yok. Yukarıdaki kutuya yazıp Enter'a bas.</p>
         </section>
       </div>
     </main>
@@ -869,12 +869,12 @@
   <!-- BİLDİRİM PANELİ -->
   <div class="notif-panel" id="notifPanel" aria-hidden="true">
     <div class="notif-head">
-      <h3>Bildirimler</h3>
-      <button type="button" class="icon-close" id="notifClose" aria-label="Kapat"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+      <h3 data-i18n="s.bildirimler">Bildirimler</h3>
+      <button type="button" class="icon-close" id="notifClose" aria-label="Kapat" data-i18n-attr="aria-label:s.kapat"><svg width="16" height="16"><use href="#i-x"/></svg></button>
     </div>
     <div class="notif-list" id="notifList"></div>
     <div class="notif-foot">
-      <button type="button" class="chip light-chip" id="notifClear">Tümünü temizle</button>
+      <button type="button" class="chip light-chip" id="notifClear" data-i18n="s.tumunu_temizle">Tümünü temizle</button>
     </div>
   </div>
 
@@ -1193,7 +1193,7 @@
   <!-- PAYLAŞILAN PROJE (salt okunur, ?paylasim=… bağlantısıyla açılır) -->
   <section class="paylasim-sayfa" id="paylasimSayfa" hidden>
     <div class="paylasim-icerik" id="paylasimIcerik"></div>
-    <p class="paylasim-alt">AYVEX ile paylaşıldı · <a href="./">Kendi planını oluştur</a></p>
+    <p class="paylasim-alt"><span data-i18n="s.ayvex_ile_paylasildi">AYVEX ile paylaşıldı ·</span> <a href="./" data-i18n="s.kendi_planini_olustur">Kendi planını oluştur</a></p>
   </section>
 
   <!-- MODAL: Toplantı (İş modu) -->
@@ -1593,15 +1593,15 @@
   <!-- HIZLI EKLE: her sayfada sağ altta "+" düğmesi ve menüsü -->
   <div class="hizli-ekle" id="hizliEkle">
     <div class="hizli-menu" id="hizliMenu" hidden>
-      <button type="button" data-open="dlgGorev"><span>✅</span> Görev</button>
-      <button type="button" data-open="dlgEvent"><span>📅</span> Etkinlik</button>
-      <button type="button" class="menu-ogrenci" data-open="dlgSinav"><span>📝</span> Sınav</button>
-      <button type="button" class="menu-ogrenci" data-open="dlgOdev"><span>📚</span> Ödev</button>
-      <button type="button" class="menu-ogrenci" data-open="dlgDers"><span>🎓</span> Ders</button>
-      <button type="button" class="menu-is" data-open="dlgToplanti"><span>👥</span> Toplantı</button>
-      <button type="button" class="menu-is" data-open="dlgProje"><span>📦</span> Proje</button>
+      <button type="button" data-open="dlgGorev"><span>✅</span> <span data-i18n="s.gorev">Görev</span></button>
+      <button type="button" data-open="dlgEvent"><span>📅</span> <span data-i18n="s.etkinlik">Etkinlik</span></button>
+      <button type="button" class="menu-ogrenci" data-open="dlgSinav"><span>📝</span> <span data-i18n="s.sinav">Sınav</span></button>
+      <button type="button" class="menu-ogrenci" data-open="dlgOdev"><span>📚</span> <span data-i18n="s.odev">Ödev</span></button>
+      <button type="button" class="menu-ogrenci" data-open="dlgDers"><span>🎓</span> <span data-i18n="s.ders">Ders</span></button>
+      <button type="button" class="menu-is" data-open="dlgToplanti"><span>👥</span> <span data-i18n="s.toplanti">Toplantı</span></button>
+      <button type="button" class="menu-is" data-open="dlgProje"><span>📦</span> <span data-i18n="s.proje">Proje</span></button>
     </div>
-    <button type="button" class="hizli-btn" id="hizliBtn" aria-label="Hızlı ekle" aria-expanded="false" aria-controls="hizliMenu">
+    <button type="button" class="hizli-btn" id="hizliBtn" aria-label="Hızlı ekle" aria-expanded="false" aria-controls="hizliMenu" data-i18n-attr="aria-label:s.hizli_ekle">
       <svg width="24" height="24"><use href="#i-plus"/></svg>
     </button>
   </div>
@@ -1676,7 +1676,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual" hidden>
     <span id="toastMetin"></span>
-    <button type="button" class="toast-btn" id="toastGeriAl">Geri al</button>
+    <button type="button" class="toast-btn" id="toastGeriAl" data-i18n="s.geri_al">Geri al</button>
   </div>
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
