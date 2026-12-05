@@ -206,7 +206,8 @@ function modUygula() {
   const jt = $("jobsTitle"); if (jt) jt.textContent = m.jobs;
   const hs = $("helloSub"); if (hs) hs.textContent = ceviri("mod.altBaslik", null, m.sub);
   document.querySelectorAll("select[name=type]").forEach(s => {
-    s.innerHTML = m.tur.map(t => `<option>${t}</option>`).join("");
+    // Kaydedilen değer Türkçe tür adı (veri), görünen etiket seçili dilde
+    s.innerHTML = m.tur.map(t => `<option value="${esc(t)}">${esc(ceviri("tur." + t, null, t))}</option>`).join("");
   });
   // Moda özel öğeler CSS ile gizleniyor (body[data-mode] + .menu-ogrenci / .menu-is)
   const qEl = $("q");

@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 128 test, ~7 sn
+npm test                    # 131 test, ~7 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -396,7 +396,9 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 - **Veri olarak saklanan metinler** (ör. etkinlik türü "Ders", "Etkinlik", "Ödev") çevrilmez; görünen etiket ile kayıtlı değer ayrılmalıdır.
 - Dil değişince sayfa yenilenir (sabitler yeni dille yüklenir).
 
-**Çeviri durumu:** 1. aşama tamam: menüler, sayfa başlıkları, üst çubuk, Ayarlar, Profil, tarihler. 2. aşama: formlar ve pencereler (giriş ekranı dahil). 3. aşama: koddaki mesajlar ve hesaplanan metinler ("3 gün kaldı", bildirimler, istatistikler).
+**Çeviri durumu:** 1. aşama (menüler, sayfa başlıkları, üst çubuk, Ayarlar, Profil, tarihler) ve 2. aşama (tüm pencereler, formlar, giriş ekranı, kodun yazdığı pencere başlıkları) tamam. 3. aşama: sayfa içerikleri, koddaki mesajlar ve hesaplanan metinler ("3 gün kaldı", bildirimler, istatistikler).
+
+**Toplu işaretleme:** 2. aşamadaki 287 anahtar Türkçe metinden otomatik üretildi (`f.` ön eki, ör. `f.ders_adi`). Aynı Türkçe metin her yerde aynı anahtarı kullanır. Yeni bir pencere ya da form eklerken anahtarı elle verin; `<option>` öğelerinde her zaman `value` bulunsun (görünen metin çevrilir, kayıtlı değer değişmez).
 ---
 
 ## 15. Tuzaklar: bunlara dikkat
@@ -421,6 +423,6 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.
 - **Güvenlik başlığı:** CSP yok.
-- **İngilizce:** 1. aşama tamam (bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english)); formlar/pencereler ve koddaki mesajlar sırada.
+- **İngilizce:** 1. ve 2. aşama tamam (bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english)); sayfa içerikleri ve koddaki mesajlar sırada.
 - **Henüz yapılmamış fikirler:** Çalışma grupları (birlikte düzenlenen proje panosu), otomatik çalışma planı (konuları günlere dağıtma), yapay zekâ ile doğal dilde görev ekleme (ücretli API gerektirir).
 - **Eski veri alanları:** `courses`, `jobs`, `skills`, `notes`, `links`, `deadlines` gibi bazı alanlar eski sürümlerden kalma; bazıları arayüzde hâlâ kullanılıyor. Silmeden önce kullanıldıkları yerleri arayın.

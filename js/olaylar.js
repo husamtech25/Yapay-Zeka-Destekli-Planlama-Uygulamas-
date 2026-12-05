@@ -282,7 +282,7 @@ document.addEventListener("click", e => {
     }
     idInput.value = d.id;
     const dlgHead = $("dlgYks").querySelector(".dlg-head h2");
-    if (dlgHead) dlgHead.textContent = "YKS Denemesini Düzenle";
+    if (dlgHead) dlgHead.textContent = ceviri("dlg.yks.duzenle", null, "YKS Denemesini Düzenle");
     const silBtn = $("silYks");
     if (silBtn) silBtn.hidden = false;
     guvenliAc($("dlgYks"));
@@ -304,7 +304,7 @@ document.addEventListener("click", e => {
     form.querySelector("[name=saat]").value = s.saat || "";
     form.querySelector("[name=yer]").value = s.yer || "";
     form.querySelector("[name=notlar]").value = s.notlar || "";
-    $("dlgSinavTitle").textContent = "Sınavı Düzenle";
+    $("dlgSinavTitle").textContent = ceviri("dlg.sinav.duzenle", null, "Sınavı Düzenle");
     if ($("silSinav")) $("silSinav").hidden = false;
     guvenliAc($("dlgSinav"));
     return;
@@ -323,7 +323,7 @@ document.addEventListener("click", e => {
     form.querySelector("[name=ders]").value = o.ders || "";
     form.querySelector("[name=tarih]").value = o.tarih || "";
     form.querySelector("[name=aciklama]").value = o.aciklama || "";
-    $("dlgOdevTitle").textContent = "Ödevi Düzenle";
+    $("dlgOdevTitle").textContent = ceviri("dlg.odev.duzenle", null, "Ödevi Düzenle");
     if ($("silOdev")) $("silOdev").hidden = false;
     guvenliAc($("dlgOdev"));
     return;
@@ -347,7 +347,7 @@ document.addEventListener("click", e => {
     form.querySelector("[name=bas]").value = d.bas || "";
     form.querySelector("[name=bit]").value = d.bit || "";
     form.querySelector("[name=notlar]").value = d.notlar || "";
-    $("dlgDersTitle").textContent = "Dersi Düzenle";
+    $("dlgDersTitle").textContent = ceviri("dlg.ders.duzenle", null, "Dersi Düzenle");
     if ($("silDers")) $("silDers").hidden = false;
     if ($("dersEkGunler")) $("dersEkGunler").hidden = true; // ek günler sadece yeni derste
     dersIliskiCiz(d);
@@ -437,26 +437,26 @@ document.addEventListener("click", e => {
       form.reset();
       if (opener.dataset.open === "dlgDers") {
         form.querySelector("[name=id]").value = "";
-        $("dlgDersTitle").textContent = "Ders Ekle";
+        $("dlgDersTitle").textContent = ceviri("f.ders_ekle", null, "Ders Ekle");
         if ($("silDers")) $("silDers").hidden = true;
         if ($("dersEkGunler")) $("dersEkGunler").hidden = false;
         dersIliskiCiz(null);
       }
       if (opener.dataset.open === "dlgSinav") {
         form.querySelector("[name=id]").value = "";
-        $("dlgSinavTitle").textContent = "Sınav Ekle";
+        $("dlgSinavTitle").textContent = ceviri("f.sinav_ekle", null, "Sınav Ekle");
         if ($("silSinav")) $("silSinav").hidden = true;
       }
       if (opener.dataset.open === "dlgOdev") {
         form.querySelector("[name=id]").value = "";
-        $("dlgOdevTitle").textContent = "Ödev Ekle";
+        $("dlgOdevTitle").textContent = ceviri("f.odev_ekle", null, "Ödev Ekle");
         if ($("silOdev")) $("silOdev").hidden = true;
       }
       if (opener.dataset.open === "dlgYks") {
         const idInp = form.querySelector("[name=id]");
         if (idInp) idInp.value = "";
         const dlgHead = $("dlgYks").querySelector(".dlg-head h2");
-        if (dlgHead) dlgHead.textContent = "YKS Denemesi Ekle";
+        if (dlgHead) dlgHead.textContent = ceviri("f.yks_denemesi_ekle", null, "YKS Denemesi Ekle");
         const silBtn = $("silYks");
         if (silBtn) silBtn.hidden = true;
       }
@@ -464,7 +464,7 @@ document.addEventListener("click", e => {
         const c = DUZENLE_DLG[tip];
         if (opener.dataset.open !== c.dlg) continue;
         form.querySelector("[name=id]").value = "";
-        $(c.baslik).textContent = c.ekle;
+        $(c.baslik).textContent = ceviri("dlg." + tip + ".ekle", null, c.ekle);
         $(c.sil).hidden = true;
         const tarihEl = form.querySelector("[name=tarih]");
         if (tip === "basvuru" && tarihEl) tarihEl.value = todayKey;

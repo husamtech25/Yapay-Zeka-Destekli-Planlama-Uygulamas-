@@ -528,7 +528,7 @@ function kayitDuzenleAc(tip, id) {
     }
     el.value = it[a];
   });
-  $(c.baslik).textContent = c.duzenle;
+  $(c.baslik).textContent = ceviri("dlg." + tip + ".duzenle", null, c.duzenle);
   $(c.sil).hidden = false;
   if (tip === "proje") paylasimKutusu(it);
   guvenliAc($(c.dlg));

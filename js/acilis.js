@@ -16,20 +16,22 @@ function girisModu(tur) {
 
 function authCiz() {
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("cur", b.dataset.tab === sekme));
-  if ($("authBaslik")) $("authBaslik").textContent = sekme === "reg" ? "AYVEX'e katıl" : "Tekrar hoş geldin";
+  if ($("authBaslik")) $("authBaslik").textContent = sekme === "reg" ? ceviri("auth.katil", null, "AYVEX'e katıl") : ceviri("f.tekrar_hos_geldin", null, "Tekrar hoş geldin");
   if ($("authAlt")) $("authAlt").textContent = sekme === "reg"
-    ? "Hesabını oluştur, sana uygun modu seç."
-    : "Hesabına giriş yap ve kaldığın yerden devam et.";
+    ? ceviri("auth.katilAlt", null, "Hesabını oluştur, sana uygun modu seç.")
+    : ceviri("f.hesabina_giris_yap_ve_kaldigin_yerde", null, "Hesabına giriş yap ve kaldığın yerden devam et.");
   if ($("regOnly")) $("regOnly").hidden = sekme !== "reg";
-  if ($("authBtn")) $("authBtn").textContent = sekme === "reg" ? "Hesap oluştur" : "Giriş yap";
+  if ($("authBtn")) $("authBtn").textContent = sekme === "reg" ? ceviri("f.hesap_olustur", null, "Hesap oluştur") : ceviri("f.giris_yap", null, "Giriş yap");
   if ($("aPass")) $("aPass").autocomplete = sekme === "reg" ? "new-password" : "current-password";
   // E-posta formu: kayıtta ad, şifre tekrarı, şifre gücü ve mod seçimi; girişte "Şifremi unuttum"
   document.querySelectorAll("#epostaForm .kayit-alan").forEach(el => { el.hidden = sekme !== "reg"; });
   document.querySelectorAll("#epostaForm .giris-alan").forEach(el => { el.hidden = sekme === "reg"; });
-  if ($("epostaBtn")) $("epostaBtn").textContent = sekme === "reg" ? "Hesap oluştur" : "Giriş yap";
+  if ($("epostaBtn")) $("epostaBtn").textContent = sekme === "reg" ? ceviri("f.hesap_olustur", null, "Hesap oluştur") : ceviri("f.giris_yap", null, "Giriş yap");
   if ($("eSifre")) {
     $("eSifre").autocomplete = sekme === "reg" ? "new-password" : "current-password";
-    $("eSifre").placeholder = sekme === "reg" ? "Şifre (en az 8 karakter, büyük/küçük harf ve rakam)" : "Şifre";
+    $("eSifre").placeholder = sekme === "reg"
+      ? ceviri("auth.sifreKural", null, "Şifre (en az 8 karakter, büyük/küçük harf ve rakam)")
+      : ceviri("f.sifre", null, "Şifre");
     if (sekme === "reg") sifreGucCiz($("sifreGuc"), $("eSifre").value);
   }
   // Bulut hesaplarının önbellek kopyaları listede gösterilmez; onlar Google ile açılır

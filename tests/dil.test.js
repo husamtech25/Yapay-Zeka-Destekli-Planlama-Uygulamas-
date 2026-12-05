@@ -28,7 +28,43 @@ test("koddaki her ceviri(\"anahtar\", …) çağrısının İngilizcesi var ve T
   const kod = uygulamaKodu().split("\n").filter(s => !s.trim().startsWith("//")).join("\n");
   const cagrilar = [...kod.matchAll(/ceviri\(\s*(?:[^"()]*\?\s*)?"([\w.]+)"(?:\s*:\s*"([\w.]+)")?/g)].flatMap(m => [m[1], m[2]].filter(Boolean));
   assert.ok(cagrilar.length > 0);
-  assert.deepEqual([...new Set(cagrilar)].filter(k => en[k] == null), []);
+  // "dlg." + tip gibi birleştirilen anahtarların ön eki atlanır (aşağıda ayrıca kontrol ediliyor)
+  assert.deepEqual([...new Set(cagrilar)].filter(k => !k.endsWith(".") && en[k] == null), []);
+});
+
+test("birleştirilerek kurulan anahtarlar: her düzenleme penceresi ve her etkinlik türü çevrilmiş", () => {
+  const { js } = uygulamaYukle({ dil: "en" });
+  const en = JSON.parse(js("JSON.stringify(CEVIRI.en)"));
+  const tipler = JSON.parse(js("JSON.stringify(Object.keys(DUZENLE_DLG))"));
+  const eksik = tipler.flatMap(t => [`dlg.${t}.ekle`, `dlg.${t}.duzenle`]).filter(k => en[k] == null);
+  const turler = JSON.parse(js("JSON.stringify([...new Set(Object.values(MODLAR).flatMap(m => m.tur))])"));
+  eksik.push(...turler.map(t => `tur.${t}`).filter(k => en[k] == null));
+  assert.deepEqual(eksik, []);
+});
+
+test("İngilizce: etkinlik türü seçeneğinde etiket İngilizce, kaydedilen değer Türkçe kalır", () => {
+  const { belge } = uygulamaYukle({ dil: "en" });
+  const secenekler = [...belge.querySelectorAll("select[name=type]")[0].options].map(o => [o.value, o.textContent]);
+  assert.deepEqual(secenekler, [["Ders", "Class"], ["Etkinlik", "Event"], ["Ödev", "Homework"]]);
+});
+
+test("İngilizce: pencereler, formlar ve giriş ekranı çevrilir; kodun yazdığı başlıklar da", () => {
+  const { js, belge, w } = uygulamaYukle({ dil: "en" });
+  const tikla = el => el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+  tikla(belge.querySelector('[data-open="dlgDers"]'));
+  assert.equal(belge.getElementById("dlgDersTitle").textContent, "Add Class");
+  assert.match(belge.querySelector("#dlgDers").textContent, /Class name/);
+  assert.equal(belge.querySelector('#dlgDers [name=ad]').getAttribute("placeholder"), "e.g. Physics");
+  assert.equal(belge.querySelector('#dlgDers [name=gun] option[value="1"]').textContent, "Monday");
+  assert.equal(belge.querySelector('#dlgDers [name=gun] option[value="1"]').value, "1");
+  belge.getElementById("dlgDers").close();
+  js(`S.dersler = [{ id: "d1", ad: "X", kod: "", hoca: "", sinif: "", gun: "1", renk: "blue", bas: "09:00", bit: "10:00", notlar: "" }]; ciz();`);
+  tikla(belge.querySelector('#miniDersGrid [data-id="d1"]'));
+  assert.equal(belge.getElementById("dlgDersTitle").textContent, "Edit Class");
+  // Giriş ekranı
+  assert.match(belge.getElementById("auth").textContent, /Continue with Google/);
+  js(`sekme = "reg"; authCiz();`);
+  assert.equal(belge.getElementById("authBaslik").textContent, "Join AYVEX");
 });
 
 test("İngilizce: menü, ayarlar, sayfa başlıkları ve tarihler İngilizce; html lang=en", () => {

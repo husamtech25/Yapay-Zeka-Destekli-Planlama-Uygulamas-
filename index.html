@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261205.2">
+  <link rel="stylesheet" href="dashboard.css?v=20261205.3">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -280,13 +280,13 @@
             </div>
           </div>
           <form class="kanban-add" data-form="task-quick">
-            <input name="t" placeholder="Yeni görev ekle ve Enter'a bas..." required autocomplete="off" maxlength="200">
-            <select name="p" aria-label="Öncelik">
-              <option value="low">Düşük</option>
-              <option value="mid" selected>Orta</option>
-              <option value="high">Yüksek</option>
+            <input name="t" placeholder="Yeni görev ekle ve Enter'a bas..." required autocomplete="off" maxlength="200" data-i18n-attr="placeholder:f.yeni_gorev_ekle_ve_enter_a_bas">
+            <select name="p" aria-label="Öncelik" data-i18n-attr="aria-label:f.oncelik">
+              <option value="low" data-i18n="f.dusuk">Düşük</option>
+              <option value="mid" selected data-i18n="f.orta">Orta</option>
+              <option value="high" data-i18n="f.yuksek">Yüksek</option>
             </select>
-            <button type="submit" class="btn-primary"><svg width="16" height="16"><use href="#i-plus"/></svg> Ekle</button>
+            <button type="submit" class="btn-primary"><svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="f.ekle">Ekle</span></button>
           </form>
         </section>
 
@@ -417,12 +417,12 @@
 
           <div class="plan-panel on" data-plan-panel="sprint">
             <form class="kanban-add sprint-add" data-form="sprint-is">
-              <input name="baslik" placeholder="Sprint'e iş ekle..." required autocomplete="off">
-              <select name="puan" aria-label="Efor puanı" title="Efor puanı">
-                <option value="1">1 puan</option><option value="2">2 puan</option><option value="3" selected>3 puan</option><option value="5">5 puan</option><option value="8">8 puan</option>
+              <input name="baslik" placeholder="Sprint'e iş ekle..." required autocomplete="off" data-i18n-attr="placeholder:f.sprint_e_is_ekle">
+              <select name="puan" aria-label="Efor puanı" title="Efor puanı" data-i18n-attr="aria-label:f.efor_puani;title:f.efor_puani">
+                <option value="1" data-i18n="f.1_puan">1 puan</option><option value="2" data-i18n="f.2_puan">2 puan</option><option value="3" selected data-i18n="f.3_puan">3 puan</option><option value="5" data-i18n="f.5_puan">5 puan</option><option value="8" data-i18n="f.8_puan">8 puan</option>
               </select>
-              <select name="proje" class="proje-secim" aria-label="Proje"></select>
-              <button type="submit" class="btn-primary"><svg width="16" height="16"><use href="#i-plus"/></svg> Ekle</button>
+              <select name="proje" class="proje-secim" aria-label="Proje" data-i18n-attr="aria-label:f.proje"></select>
+              <button type="submit" class="btn-primary"><svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="f.ekle">Ekle</span></button>
             </form>
             <div class="kanban sprint-board">
               <div class="kanban-col"><div class="kanban-head"><span class="kanban-dot dot-todo"></span><h3>Yapılacak</h3><span class="kanban-count" id="spTodoCount">0</span></div><ul class="kanban-list" id="spTodo"></ul></div>
@@ -798,22 +798,22 @@
           <div class="geciken-serit" data-geciken role="status" hidden></div>
 
           <form class="task-quick-add" data-form="task-quick">
-            <input name="t" placeholder="Yeni görev ekle ve Enter'a bas..." required autocomplete="off" maxlength="200">
-            <input type="date" name="son" class="gorev-son" aria-label="Son tarih (isteğe bağlı)" title="Son tarih (isteğe bağlı)">
-            <select name="tekrar" aria-label="Tekrar" title="Tekrar: tamamlayınca bir sonraki otomatik eklenir">
-              <option value="">Tekrar yok</option>
-              <option value="gunluk">Her gün</option>
-              <option value="haftalik">Her hafta</option>
-              <option value="aylik">Her ay</option>
+            <input name="t" placeholder="Yeni görev ekle ve Enter'a bas..." required autocomplete="off" maxlength="200" data-i18n-attr="placeholder:f.yeni_gorev_ekle_ve_enter_a_bas">
+            <input type="date" name="son" class="gorev-son" aria-label="Son tarih (isteğe bağlı)" title="Son tarih (isteğe bağlı)" data-i18n-attr="aria-label:f.son_tarih_istege_bagli;title:f.son_tarih_istege_bagli">
+            <select name="tekrar" aria-label="Tekrar" title="Tekrar: tamamlayınca bir sonraki otomatik eklenir" data-i18n-attr="aria-label:f.tekrar;title:f.tekrar_tamamlayinca_bir_sonraki_otom">
+              <option value="" data-i18n="f.tekrar_yok">Tekrar yok</option>
+              <option value="gunluk" data-i18n="f.her_gun">Her gün</option>
+              <option value="haftalik" data-i18n="f.her_hafta">Her hafta</option>
+              <option value="aylik" data-i18n="f.her_ay">Her ay</option>
             </select>
-            <select name="p" aria-label="Öncelik">
-              <option value="low">Düşük</option>
-              <option value="mid" selected>Orta</option>
-              <option value="high">Yüksek</option>
+            <select name="p" aria-label="Öncelik" data-i18n-attr="aria-label:f.oncelik">
+              <option value="low" data-i18n="f.dusuk">Düşük</option>
+              <option value="mid" selected data-i18n="f.orta">Orta</option>
+              <option value="high" data-i18n="f.yuksek">Yüksek</option>
             </select>
-            <select name="proje" class="proje-secim menu-is" aria-label="Proje"></select>
+            <select name="proje" class="proje-secim menu-is" aria-label="Proje" data-i18n-attr="aria-label:f.proje"></select>
             <button type="submit" class="btn-primary">
-              <svg width="16" height="16"><use href="#i-plus"/></svg> Ekle
+              <svg width="16" height="16"><use href="#i-plus"/></svg> <span data-i18n="f.ekle">Ekle</span>
             </button>
           </form>
 
@@ -890,13 +890,13 @@
       <button type="button" data-tema-sec="koyu" aria-pressed="false" data-i18n="ayar.temaKoyu">🌙 Koyu</button>
     </div>
     <p class="lbl" data-i18n="ayar.dil">Dil</p>
-    <div class="tema-secim" role="group" aria-label="Dil / Language">
-      <button type="button" data-dil-sec="tr" aria-pressed="true" lang="tr">🇹🇷 Türkçe</button>
-      <button type="button" data-dil-sec="en" aria-pressed="false" lang="en">🇬🇧 English</button>
+    <div class="tema-secim" role="group" aria-label="Dil / Language" data-i18n-attr="aria-label:f.dil_language">
+      <button type="button" data-dil-sec="tr" aria-pressed="true" lang="tr" data-i18n="f.turkce">🇹🇷 Türkçe</button>
+      <button type="button" data-dil-sec="en" aria-pressed="false" lang="en" data-i18n="f.english">🇬🇧 English</button>
     </div>
     <p class="ayar-not" id="dilNot" data-i18n="ayar.dilNot"></p>
     <p class="lbl" data-i18n="ayar.bildirimler">Bildirimler</p>
-    <button type="button" class="reset" id="sistemBildirimBtn">🔔 Cihaz bildirimlerini aç</button>
+    <button type="button" class="reset" id="sistemBildirimBtn" data-i18n="f.cihaz_bildirimlerini_ac">🔔 Cihaz bildirimlerini aç</button>
     <p class="ayar-not" data-i18n="ayar.bildirimNot">Uygulama açıkken ya da arka planda çalışırken yaklaşan görev, sınav ve toplantıları bildirir.</p>
     <label class="ayar-secim"><input type="checkbox" id="dersHatirlat" checked> <span data-i18n="ayar.dersHatirlat">Ders ve toplantılardan 10 dk önce hatırlat</span></label>
     <p class="lbl" data-i18n="ayar.klavye">Klavye</p>
@@ -923,7 +923,7 @@
 
   <!-- MODAL: Profil -->
   <dialog id="profileDlg">
-    <div class="dlg-head"><h2 data-i18n="profil.baslik">Profil</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="profil.baslik">Profil</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <div class="profile-hero">
       <div class="avatar avatar-lg" id="profileAvatar">?</div>
       <div class="profile-hero-info">
@@ -952,240 +952,240 @@
 
   <!-- MODAL: Pomodoro Görev/Ders Bağla -->
   <dialog id="dlgPomoBind">
-    <div class="dlg-head"><h2>Ne için çalışıyorsun?</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
-    <p class="pomo-bind-hint">Bir görev veya ders seç. Seçmezsen serbest modda çalışır.</p>
+    <div class="dlg-head"><h2 data-i18n="f.ne_icin_calisiyorsun">Ne için çalışıyorsun?</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <p class="pomo-bind-hint" data-i18n="f.bir_gorev_veya_ders_sec_secmezsen_se">Bir görev veya ders seç. Seçmezsen serbest modda çalışır.</p>
     <div class="pomo-bind-tabs">
-      <button type="button" class="pomo-bind-tab on" data-bind-tab="gorev">Görevler</button>
-      <button type="button" class="pomo-bind-tab menu-ogrenci" data-bind-tab="ders">Dersler</button>
-      <button type="button" class="pomo-bind-tab menu-is" data-bind-tab="proje">Projeler</button>
+      <button type="button" class="pomo-bind-tab on" data-bind-tab="gorev" data-i18n="f.gorevler">Görevler</button>
+      <button type="button" class="pomo-bind-tab menu-ogrenci" data-bind-tab="ders" data-i18n="f.dersler">Dersler</button>
+      <button type="button" class="pomo-bind-tab menu-is" data-bind-tab="proje" data-i18n="f.projeler">Projeler</button>
     </div>
     <div class="pomo-bind-list" id="pomoBindList"></div>
     <div class="dialog-actions">
-      <button type="button" class="btn-ghost" id="pomoBindFree">Serbest Mod</button>
-      <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
+      <button type="button" class="btn-ghost" id="pomoBindFree" data-i18n="f.serbest_mod">Serbest Mod</button>
+      <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
     </div>
   </dialog>
 
   <!-- MODAL: Pomodoro Ayarlar -->
   <dialog id="pomodoroAyarDlg">
-    <div class="dlg-head"><h2>Pomodoro Ayarları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.pomodoro_ayarlari">Pomodoro Ayarları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="pomo-ayar" class="dialog-form">
       <div class="fld-row">
-        <label class="fld">Odak (dk)<input type="number" name="focus" min="1" max="120" value="25" required></label>
-        <label class="fld">Kısa Mola (dk)<input type="number" name="short" min="1" max="60" value="5" required></label>
+        <label class="fld"><span data-i18n="f.odak_dk">Odak (dk)</span><input type="number" name="focus" min="1" max="120" value="25" required></label>
+        <label class="fld"><span data-i18n="f.kisa_mola_dk">Kısa Mola (dk)</span><input type="number" name="short" min="1" max="60" value="5" required></label>
       </div>
       <div class="fld-row">
-        <label class="fld">Uzun Mola (dk)<input type="number" name="long" min="1" max="120" value="15" required></label>
-        <label class="fld">Uzun Mola Kaç Turda?<input type="number" name="cycle" min="2" max="10" value="4" required></label>
+        <label class="fld"><span data-i18n="f.uzun_mola_dk">Uzun Mola (dk)</span><input type="number" name="long" min="1" max="120" value="15" required></label>
+        <label class="fld"><span data-i18n="f.uzun_mola_kac_turda">Uzun Mola Kaç Turda?</span><input type="number" name="cycle" min="2" max="10" value="4" required></label>
       </div>
       <div class="fld-row">
-        <label class="fld">Ses
+        <label class="fld"><span data-i18n="f.ses">Ses</span>
           <select name="sound">
-            <option value="on" selected>Açık</option>
-            <option value="off">Kapalı</option>
+            <option value="on" selected data-i18n="f.acik">Açık</option>
+            <option value="off" data-i18n="f.kapali">Kapalı</option>
           </select>
         </label>
-        <label class="fld">Otomatik Geçiş
+        <label class="fld"><span data-i18n="f.otomatik_gecis">Otomatik Geçiş</span>
           <select name="auto">
-            <option value="off" selected>Kapalı</option>
-            <option value="on">Açık</option>
+            <option value="off" selected data-i18n="f.kapali">Kapalı</option>
+            <option value="on" data-i18n="f.acik">Açık</option>
           </select>
         </label>
       </div>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" id="pomoResetStats">İstatistikleri sıfırla</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-ghost" id="pomoResetStats" data-i18n="f.istatistikleri_sifirla">İstatistikleri sıfırla</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Ders Ekle / Düzenle -->
   <dialog id="dlgDers">
-    <div class="dlg-head"><h2 id="dlgDersTitle">Ders Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgDersTitle" data-i18n="f.ders_ekle">Ders Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="ders" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Ders Adı<input name="ad" placeholder="Örn: Fizik" required></label>
+      <label class="fld"><span data-i18n="f.ders_adi">Ders Adı</span><input name="ad" placeholder="Örn: Fizik" required data-i18n-attr="placeholder:f.orn_fizik"></label>
       <div class="fld-row">
-        <label class="fld">Ders Kodu<input name="kod" placeholder="Örn: FIZ101"></label>
-        <label class="fld">Hoca<input name="hoca" placeholder="Örn: Dr. Ahmet Y."></label>
+        <label class="fld"><span data-i18n="f.ders_kodu">Ders Kodu</span><input name="kod" placeholder="Örn: FIZ101" data-i18n-attr="placeholder:f.orn_fiz101"></label>
+        <label class="fld"><span data-i18n="f.hoca">Hoca</span><input name="hoca" placeholder="Örn: Dr. Ahmet Y." data-i18n-attr="placeholder:f.orn_dr_ahmet_y"></label>
       </div>
-      <label class="fld">Sınıf / Lokasyon<input name="sinif" placeholder="Örn: A-101"></label>
+      <label class="fld"><span data-i18n="f.sinif_lokasyon">Sınıf / Lokasyon</span><input name="sinif" placeholder="Örn: A-101" data-i18n-attr="placeholder:f.orn_a_101"></label>
       <div class="fld-row">
-        <label class="fld">Gün
+        <label class="fld"><span data-i18n="f.gun">Gün</span>
           <select name="gun">
-            <option value="1">Pazartesi</option>
-            <option value="2">Salı</option>
-            <option value="3">Çarşamba</option>
-            <option value="4">Perşembe</option>
-            <option value="5">Cuma</option>
-            <option value="6">Cumartesi</option>
-            <option value="0">Pazar</option>
+            <option value="1" data-i18n="f.pazartesi">Pazartesi</option>
+            <option value="2" data-i18n="f.sali">Salı</option>
+            <option value="3" data-i18n="f.carsamba">Çarşamba</option>
+            <option value="4" data-i18n="f.persembe">Perşembe</option>
+            <option value="5" data-i18n="f.cuma">Cuma</option>
+            <option value="6" data-i18n="f.cumartesi">Cumartesi</option>
+            <option value="0" data-i18n="f.pazar">Pazar</option>
           </select>
         </label>
-        <label class="fld">Renk
+        <label class="fld"><span data-i18n="f.renk">Renk</span>
           <select name="renk">
-            <option value="blue">Mavi</option>
-            <option value="green">Yeşil</option>
-            <option value="yellow">Sarı</option>
-            <option value="purple">Mor</option>
-            <option value="red">Kırmızı</option>
-            <option value="orange">Turuncu</option>
-            <option value="pink">Pembe</option>
-            <option value="teal">Turkuaz</option>
+            <option value="blue" data-i18n="f.mavi">Mavi</option>
+            <option value="green" data-i18n="f.yesil">Yeşil</option>
+            <option value="yellow" data-i18n="f.sari">Sarı</option>
+            <option value="purple" data-i18n="f.mor">Mor</option>
+            <option value="red" data-i18n="f.kirmizi">Kırmızı</option>
+            <option value="orange" data-i18n="f.turuncu">Turuncu</option>
+            <option value="pink" data-i18n="f.pembe">Pembe</option>
+            <option value="teal" data-i18n="f.turkuaz">Turkuaz</option>
           </select>
         </label>
       </div>
       <div class="fld-row">
-        <label class="fld">Başlangıç<input type="time" name="bas" required></label>
-        <label class="fld">Bitiş<input type="time" name="bit" required></label>
+        <label class="fld"><span data-i18n="f.baslangic">Başlangıç</span><input type="time" name="bas" required></label>
+        <label class="fld"><span data-i18n="f.bitis">Bitiş</span><input type="time" name="bit" required></label>
       </div>
       <fieldset class="ek-gunler" id="dersEkGunler">
-        <legend>Başka günlerde de var mı? (aynı saatte)</legend>
+        <legend data-i18n="f.baska_gunlerde_de_var_mi_ayni_saatte">Başka günlerde de var mı? (aynı saatte)</legend>
         <div class="ek-gun-secim">
-          <label><input type="checkbox" name="ekGun" value="1"><span>Pzt</span></label>
-          <label><input type="checkbox" name="ekGun" value="2"><span>Sal</span></label>
-          <label><input type="checkbox" name="ekGun" value="3"><span>Çar</span></label>
-          <label><input type="checkbox" name="ekGun" value="4"><span>Per</span></label>
-          <label><input type="checkbox" name="ekGun" value="5"><span>Cum</span></label>
-          <label><input type="checkbox" name="ekGun" value="6"><span>Cmt</span></label>
-          <label><input type="checkbox" name="ekGun" value="0"><span>Paz</span></label>
+          <label><input type="checkbox" name="ekGun" value="1"><span data-i18n="f.pzt">Pzt</span></label>
+          <label><input type="checkbox" name="ekGun" value="2"><span data-i18n="f.sal">Sal</span></label>
+          <label><input type="checkbox" name="ekGun" value="3"><span data-i18n="f.car">Çar</span></label>
+          <label><input type="checkbox" name="ekGun" value="4"><span data-i18n="f.per">Per</span></label>
+          <label><input type="checkbox" name="ekGun" value="5"><span data-i18n="f.cum">Cum</span></label>
+          <label><input type="checkbox" name="ekGun" value="6"><span data-i18n="f.cmt">Cmt</span></label>
+          <label><input type="checkbox" name="ekGun" value="0"><span data-i18n="f.paz">Paz</span></label>
         </div>
       </fieldset>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2" placeholder="Örn: Lab var, ödev getir"></textarea></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2" placeholder="Örn: Lab var, ödev getir" data-i18n-attr="placeholder:f.orn_lab_var_odev_getir"></textarea></label>
       <div class="ders-iliski" id="dersIliski" hidden></div>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silDers" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silDers" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Sınav Ekle / Düzenle -->
   <dialog id="dlgSinav">
-    <div class="dlg-head"><h2 id="dlgSinavTitle">Sınav Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgSinavTitle" data-i18n="f.sinav_ekle">Sınav Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="sinav" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Sınav Adı<input name="ad" placeholder="Örn: Fizik Vize" required list="dersAdlari" autocomplete="off"></label>
+      <label class="fld"><span data-i18n="f.sinav_adi">Sınav Adı</span><input name="ad" placeholder="Örn: Fizik Vize" required list="dersAdlari" autocomplete="off" data-i18n-attr="placeholder:f.orn_fizik_vize"></label>
       <div class="fld-row">
-        <label class="fld">Tür
+        <label class="fld"><span data-i18n="f.tur">Tür</span>
           <select name="tur">
-            <option value="Vize">Vize</option>
-            <option value="Final">Final</option>
-            <option value="Quiz">Quiz</option>
-            <option value="Deneme">Deneme</option>
-            <option value="Sözlü">Sözlü</option>
+            <option value="Vize" data-i18n="f.vize">Vize</option>
+            <option value="Final" data-i18n="f.final">Final</option>
+            <option value="Quiz" data-i18n="f.quiz">Quiz</option>
+            <option value="Deneme" data-i18n="f.deneme">Deneme</option>
+            <option value="Sözlü" data-i18n="f.sozlu">Sözlü</option>
           </select>
         </label>
-        <label class="fld">Tarih<input type="date" name="tarih" required></label>
+        <label class="fld"><span data-i18n="f.tarih">Tarih</span><input type="date" name="tarih" required></label>
       </div>
       <div class="fld-row">
-        <label class="fld">Saat<input type="time" name="saat"></label>
-        <label class="fld">Yer<input name="yer" placeholder="Örn: A-101"></label>
+        <label class="fld"><span data-i18n="f.saat">Saat</span><input type="time" name="saat"></label>
+        <label class="fld"><span data-i18n="f.yer">Yer</span><input name="yer" placeholder="Örn: A-101" data-i18n-attr="placeholder:f.orn_a_101"></label>
       </div>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2" placeholder="Konular, getirilecekler..."></textarea></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2" placeholder="Konular, getirilecekler..." data-i18n-attr="placeholder:f.konular_getirilecekler"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silSinav" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silSinav" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Ödev Ekle / Düzenle -->
   <dialog id="dlgOdev">
-    <div class="dlg-head"><h2 id="dlgOdevTitle">Ödev Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgOdevTitle" data-i18n="f.odev_ekle">Ödev Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="odev" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Ödev Adı<input name="ad" placeholder="Örn: Matematik Ödev 3" required></label>
+      <label class="fld"><span data-i18n="f.odev_adi">Ödev Adı</span><input name="ad" placeholder="Örn: Matematik Ödev 3" required data-i18n-attr="placeholder:f.orn_matematik_odev_3"></label>
       <div class="fld-row">
-        <label class="fld">Ders<input name="ders" placeholder="Örn: Matematik" list="dersAdlari" autocomplete="off"></label>
-        <label class="fld">Teslim Tarihi<input type="date" name="tarih" required></label>
+        <label class="fld"><span data-i18n="f.ders">Ders</span><input name="ders" placeholder="Örn: Matematik" list="dersAdlari" autocomplete="off" data-i18n-attr="placeholder:f.orn_matematik"></label>
+        <label class="fld"><span data-i18n="f.teslim_tarihi">Teslim Tarihi</span><input type="date" name="tarih" required></label>
       </div>
-      <label class="fld">Açıklama (opsiyonel)<textarea name="aciklama" rows="2" placeholder="Detaylar..."></textarea></label>
+      <label class="fld"><span data-i18n="f.aciklama_opsiyonel">Açıklama (opsiyonel)</span><textarea name="aciklama" rows="2" placeholder="Detaylar..." data-i18n-attr="placeholder:f.detaylar"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silOdev" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silOdev" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: YKS Deneme Ekle / Düzenle -->
   <dialog id="dlgYks">
-    <div class="dlg-head"><h2>YKS Denemesi Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.yks_denemesi_ekle">YKS Denemesi Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="yks" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Deneme Adı<input name="ad" placeholder="Örn: 3D Türkiye Geneli 5" required></label>
+      <label class="fld"><span data-i18n="f.deneme_adi">Deneme Adı</span><input name="ad" placeholder="Örn: 3D Türkiye Geneli 5" required data-i18n-attr="placeholder:f.orn_3d_turkiye_geneli_5"></label>
       <div class="fld-row">
-        <label class="fld">Tarih<input type="date" name="tarih" required></label>
-        <label class="fld">Alan
+        <label class="fld"><span data-i18n="f.tarih">Tarih</span><input type="date" name="tarih" required></label>
+        <label class="fld"><span data-i18n="f.alan">Alan</span>
           <select name="alan">
-            <option value="sayisal">Sayısal</option>
-            <option value="ea">Eşit Ağırlık</option>
-            <option value="sozel">Sözel</option>
-            <option value="dil">Dil</option>
+            <option value="sayisal" data-i18n="f.sayisal">Sayısal</option>
+            <option value="ea" data-i18n="f.esit_agirlik">Eşit Ağırlık</option>
+            <option value="sozel" data-i18n="f.sozel">Sözel</option>
+            <option value="dil" data-i18n="f.dil">Dil</option>
           </select>
         </label>
       </div>
       <div class="fld-row">
-        <label class="fld">TYT Net<input type="number" name="tyt" min="0" max="120" step="0.25" placeholder="Örn: 85.5"></label>
-        <label class="fld">AYT Net<input type="number" name="ayt" min="0" max="80" step="0.25" placeholder="Örn: 65.0"></label>
+        <label class="fld"><span data-i18n="f.tyt_net">TYT Net</span><input type="number" name="tyt" min="0" max="120" step="0.25" placeholder="Örn: 85.5" data-i18n-attr="placeholder:f.orn_85_5"></label>
+        <label class="fld"><span data-i18n="f.ayt_net">AYT Net</span><input type="number" name="ayt" min="0" max="80" step="0.25" placeholder="Örn: 65.0" data-i18n-attr="placeholder:f.orn_65_0"></label>
       </div>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2" placeholder="Zorlandığın konular..."></textarea></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2" placeholder="Zorlandığın konular..." data-i18n-attr="placeholder:f.zorlandigin_konular"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silYks" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silYks" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Proje (İş modu) -->
   <dialog id="dlgProje">
-    <div class="dlg-head"><h2 id="dlgProjeTitle">Proje Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgProjeTitle" data-i18n="f.proje_ekle">Proje Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="proje" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Proje adı<input name="ad" placeholder="Örn: Mobil uygulama v2" required maxlength="80"></label>
-      <label class="fld">Ekip / Müşteri (opsiyonel)<input name="ekip" placeholder="Örn: Pazarlama ekibi" maxlength="60"></label>
+      <label class="fld"><span data-i18n="f.proje_adi">Proje adı</span><input name="ad" placeholder="Örn: Mobil uygulama v2" required maxlength="80" data-i18n-attr="placeholder:f.orn_mobil_uygulama_v2"></label>
+      <label class="fld"><span data-i18n="f.ekip_musteri_opsiyonel">Ekip / Müşteri (opsiyonel)</span><input name="ekip" placeholder="Örn: Pazarlama ekibi" maxlength="60" data-i18n-attr="placeholder:f.orn_pazarlama_ekibi"></label>
       <div class="fld-row">
-        <label class="fld">Durum
+        <label class="fld"><span data-i18n="f.durum">Durum</span>
           <select name="durum">
-            <option value="planlama">Planlama</option>
-            <option value="aktif" selected>Aktif</option>
-            <option value="beklemede">Beklemede</option>
-            <option value="tamam">Tamamlandı</option>
+            <option value="planlama" data-i18n="f.planlama">Planlama</option>
+            <option value="aktif" selected data-i18n="f.aktif">Aktif</option>
+            <option value="beklemede" data-i18n="f.beklemede">Beklemede</option>
+            <option value="tamam" data-i18n="f.tamamlandi">Tamamlandı</option>
           </select>
         </label>
-        <label class="fld">Öncelik
+        <label class="fld"><span data-i18n="f.oncelik">Öncelik</span>
           <select name="oncelik">
-            <option value="low">Düşük</option>
-            <option value="mid" selected>Orta</option>
-            <option value="high">Yüksek</option>
+            <option value="low" data-i18n="f.dusuk">Düşük</option>
+            <option value="mid" selected data-i18n="f.orta">Orta</option>
+            <option value="high" data-i18n="f.yuksek">Yüksek</option>
           </select>
         </label>
       </div>
       <div class="fld-row">
-        <label class="fld">Başlangıç<input type="date" name="bas"></label>
-        <label class="fld">Teslim tarihi<input type="date" name="bitis"></label>
+        <label class="fld"><span data-i18n="f.baslangic">Başlangıç</span><input type="date" name="bas"></label>
+        <label class="fld"><span data-i18n="f.teslim_tarihi_2">Teslim tarihi</span><input type="date" name="bitis"></label>
       </div>
-      <label class="fld">Manuel ilerleme (%)<input type="number" name="ilerleme" min="0" max="100" value="0">
-        <small class="fld-hint">Projeye bağlı görev veya sprint işi varsa ilerleme onlardan otomatik hesaplanır.</small>
+      <label class="fld"><span data-i18n="f.manuel_ilerleme">Manuel ilerleme (%)</span><input type="number" name="ilerleme" min="0" max="100" value="0">
+        <small class="fld-hint" data-i18n="f.projeye_bagli_gorev_veya_sprint_isi">Projeye bağlı görev veya sprint işi varsa ilerleme onlardan otomatik hesaplanır.</small>
       </label>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2"></textarea></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silProje" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" id="paylasProje" data-act="paylas-proje">🔗 Paylaş</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silProje" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" id="paylasProje" data-act="paylas-proje" data-i18n="f.paylas">🔗 Paylaş</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
       <div class="paylasim-kutu" id="paylasimKutu" hidden>
-        <p><b>Salt okunur bağlantı:</b> Bağlantıyı alan herkes projenin adını, durumunu, ilerlemesini, görevlerini ve toplantılarını görebilir (notlar paylaşılmaz). Projeyi değiştirdikçe güncellenir.</p>
+        <p><b data-i18n="f.salt_okunur_baglanti">Salt okunur bağlantı:</b> <span data-i18n="f.baglantiyi_alan_herkes_projenin_adin">Bağlantıyı alan herkes projenin adını, durumunu, ilerlemesini, görevlerini ve toplantılarını görebilir (notlar paylaşılmaz). Projeyi değiştirdikçe güncellenir.</span></p>
         <div class="paylasim-satir">
-          <input type="text" id="paylasimLink" readonly aria-label="Paylaşım bağlantısı">
-          <button type="button" class="btn-primary" id="paylasimKopyala">Kopyala</button>
+          <input type="text" id="paylasimLink" readonly aria-label="Paylaşım bağlantısı" data-i18n-attr="aria-label:f.paylasim_baglantisi">
+          <button type="button" class="btn-primary" id="paylasimKopyala" data-i18n="f.kopyala">Kopyala</button>
         </div>
-        <button type="button" class="link-btn" id="paylasimDurdur">Paylaşımı durdur</button>
+        <button type="button" class="link-btn" id="paylasimDurdur" data-i18n="f.paylasimi_durdur">Paylaşımı durdur</button>
       </div>
     </form>
   </dialog>
@@ -1198,263 +1198,263 @@
 
   <!-- MODAL: Toplantı (İş modu) -->
   <dialog id="dlgToplanti">
-    <div class="dlg-head"><h2 id="dlgToplantiTitle">Toplantı Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgToplantiTitle" data-i18n="f.toplanti_ekle">Toplantı Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="toplanti" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Başlık<input name="baslik" placeholder="Örn: Haftalık ekip toplantısı" required maxlength="80"></label>
+      <label class="fld"><span data-i18n="f.baslik">Başlık</span><input name="baslik" placeholder="Örn: Haftalık ekip toplantısı" required maxlength="80" data-i18n-attr="placeholder:f.orn_haftalik_ekip_toplantisi"></label>
       <div class="fld-row">
-        <label class="fld">Tarih<input type="date" name="tarih" required></label>
-        <label class="fld">Saat<input type="time" name="saat" required></label>
+        <label class="fld"><span data-i18n="f.tarih">Tarih</span><input type="date" name="tarih" required></label>
+        <label class="fld"><span data-i18n="f.saat">Saat</span><input type="time" name="saat" required></label>
       </div>
       <div class="fld-row">
-        <label class="fld">Süre (dk)<input type="number" name="sure" min="5" max="600" step="5" value="30"></label>
-        <label class="fld">Proje<select name="proje" class="proje-secim"></select></label>
+        <label class="fld"><span data-i18n="f.sure_dk">Süre (dk)</span><input type="number" name="sure" min="5" max="600" step="5" value="30"></label>
+        <label class="fld"><span data-i18n="f.proje">Proje</span><select name="proje" class="proje-secim"></select></label>
       </div>
-      <label class="fld">Katılımcılar (opsiyonel)<input name="katilimcilar" placeholder="Örn: Ayşe, Mehmet"></label>
-      <label class="fld">Toplantı linki (opsiyonel)<input name="link" placeholder="https://meet..."></label>
-      <label class="fld">Gündem / Notlar (opsiyonel)<textarea name="notlar" rows="2"></textarea></label>
+      <label class="fld"><span data-i18n="f.katilimcilar_opsiyonel">Katılımcılar (opsiyonel)</span><input name="katilimcilar" placeholder="Örn: Ayşe, Mehmet" data-i18n-attr="placeholder:f.orn_ayse_mehmet"></label>
+      <label class="fld"><span data-i18n="f.toplanti_linki_opsiyonel">Toplantı linki (opsiyonel)</span><input name="link" placeholder="https://meet..." data-i18n-attr="placeholder:f.https_meet"></label>
+      <label class="fld"><span data-i18n="f.gundem_notlar_opsiyonel">Gündem / Notlar (opsiyonel)</span><textarea name="notlar" rows="2"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silToplanti" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silToplanti" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Sprint ayarları (İş modu) -->
   <dialog id="dlgSprint">
-    <div class="dlg-head"><h2>Sprint Ayarları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.sprint_ayarlari">Sprint Ayarları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="sprint" class="dialog-form">
-      <label class="fld">Sprint adı<input name="ad" required maxlength="40"></label>
+      <label class="fld"><span data-i18n="f.sprint_adi">Sprint adı</span><input name="ad" required maxlength="40"></label>
       <div class="fld-row">
-        <label class="fld">Başlangıç<input type="date" name="bas" required></label>
-        <label class="fld">Bitiş<input type="date" name="bit" required></label>
+        <label class="fld"><span data-i18n="f.baslangic">Başlangıç</span><input type="date" name="bas" required></label>
+        <label class="fld"><span data-i18n="f.bitis">Bitiş</span><input type="date" name="bit" required></label>
       </div>
-      <label class="fld">Sprint hedefi (opsiyonel)<input name="hedef" placeholder="Örn: Ödeme ekranını yayına al" maxlength="120"></label>
-      <label class="fld">Kapasite (puan)<input type="number" name="kapasite" min="1" max="200" value="20"></label>
+      <label class="fld"><span data-i18n="f.sprint_hedefi_opsiyonel">Sprint hedefi (opsiyonel)</span><input name="hedef" placeholder="Örn: Ödeme ekranını yayına al" maxlength="120" data-i18n-attr="placeholder:f.orn_odeme_ekranini_yayina_al"></label>
+      <label class="fld"><span data-i18n="f.kapasite_puan">Kapasite (puan)</span><input type="number" name="kapasite" min="1" max="200" value="20"></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Haftalık plan işi (İş modu) -->
   <dialog id="dlgPlanItem">
-    <div class="dlg-head"><h2 id="dlgPlanItemTitle">Haftalık Plana Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgPlanItemTitle" data-i18n="f.haftalik_plana_ekle">Haftalık Plana Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="plan-item" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Başlık<input name="baslik" placeholder="Örn: Rapor hazırlığı" required maxlength="80"></label>
+      <label class="fld"><span data-i18n="f.baslik">Başlık</span><input name="baslik" placeholder="Örn: Rapor hazırlığı" required maxlength="80" data-i18n-attr="placeholder:f.orn_rapor_hazirligi"></label>
       <div class="fld-row">
-        <label class="fld">Gün
+        <label class="fld"><span data-i18n="f.gun">Gün</span>
           <select name="gun">
-            <option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option>
-            <option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option>
+            <option value="1" data-i18n="f.pazartesi">Pazartesi</option><option value="2" data-i18n="f.sali">Salı</option><option value="3" data-i18n="f.carsamba">Çarşamba</option>
+            <option value="4" data-i18n="f.persembe">Perşembe</option><option value="5" data-i18n="f.cuma">Cuma</option><option value="6" data-i18n="f.cumartesi">Cumartesi</option><option value="0" data-i18n="f.pazar">Pazar</option>
           </select>
         </label>
-        <label class="fld">Saat<input type="time" name="saat" value="09:00" required></label>
+        <label class="fld"><span data-i18n="f.saat">Saat</span><input type="time" name="saat" value="09:00" required></label>
       </div>
-      <label class="fld">Kategori
+      <label class="fld"><span data-i18n="f.kategori">Kategori</span>
         <select name="kategori">
-          <option value="gorev">Görev</option>
-          <option value="toplanti">Toplantı</option>
-          <option value="odak">Odak çalışması</option>
-          <option value="mola">Mola</option>
-          <option value="diger">Diğer</option>
+          <option value="gorev" data-i18n="f.gorev">Görev</option>
+          <option value="toplanti" data-i18n="f.toplanti">Toplantı</option>
+          <option value="odak" data-i18n="f.odak_calismasi">Odak çalışması</option>
+          <option value="mola" data-i18n="f.mola">Mola</option>
+          <option value="diger" data-i18n="f.diger">Diğer</option>
         </select>
       </label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silPlanItem" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silPlanItem" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Staj/İş Başvurusu -->
   <dialog id="dlgBasvuru">
-    <div class="dlg-head"><h2 id="dlgBasvuruTitle">Başvuru Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgBasvuruTitle" data-i18n="f.basvuru_ekle">Başvuru Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="basvuru" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Şirket<input name="sirket" placeholder="Örn: TÜBİTAK" required></label>
-      <label class="fld">Pozisyon<input name="pozisyon" placeholder="Örn: Yazılım Stajyeri" required></label>
+      <label class="fld"><span data-i18n="f.sirket">Şirket</span><input name="sirket" placeholder="Örn: TÜBİTAK" required data-i18n-attr="placeholder:f.orn_tubitak"></label>
+      <label class="fld"><span data-i18n="f.pozisyon">Pozisyon</span><input name="pozisyon" placeholder="Örn: Yazılım Stajyeri" required data-i18n-attr="placeholder:f.orn_yazilim_stajyeri"></label>
       <div class="fld-row">
-        <label class="fld">Tür
+        <label class="fld"><span data-i18n="f.tur">Tür</span>
           <select name="tur">
-            <option value="staj">Staj</option>
-            <option value="ilkis">İlk İş</option>
-            <option value="parttime">Yarı Zamanlı</option>
-            <option value="gonullu">Gönüllü</option>
+            <option value="staj" data-i18n="f.staj">Staj</option>
+            <option value="ilkis" data-i18n="f.ilk_is">İlk İş</option>
+            <option value="parttime" data-i18n="f.yari_zamanli">Yarı Zamanlı</option>
+            <option value="gonullu" data-i18n="f.gonullu">Gönüllü</option>
           </select>
         </label>
-        <label class="fld">Başvuru Tarihi<input type="date" name="tarih"></label>
+        <label class="fld"><span data-i18n="f.basvuru_tarihi">Başvuru Tarihi</span><input type="date" name="tarih"></label>
       </div>
       <div class="fld-row">
-        <label class="fld">Durum
+        <label class="fld"><span data-i18n="f.durum">Durum</span>
           <select name="durum">
-            <option value="beklemede">Beklemede</option>
-            <option value="mulakat">Mülakat</option>
-            <option value="kabul">Kabul</option>
-            <option value="red">Red</option>
+            <option value="beklemede" data-i18n="f.beklemede">Beklemede</option>
+            <option value="mulakat" data-i18n="f.mulakat">Mülakat</option>
+            <option value="kabul" data-i18n="f.kabul">Kabul</option>
+            <option value="red" data-i18n="f.red">Red</option>
           </select>
         </label>
-        <label class="fld">Son Tarih<input type="date" name="sontarih"></label>
+        <label class="fld"><span data-i18n="f.son_tarih">Son Tarih</span><input type="date" name="sontarih"></label>
       </div>
-      <label class="fld">Link (opsiyonel)<input name="link" placeholder="https://..."></label>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2" placeholder="Görüşme notları..."></textarea></label>
+      <label class="fld"><span data-i18n="f.link_opsiyonel">Link (opsiyonel)</span><input name="link" placeholder="https://..." data-i18n-attr="placeholder:f.https"></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2" placeholder="Görüşme notları..." data-i18n-attr="placeholder:f.gorusme_notlari"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silBasvuru" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silBasvuru" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Kurs/Sertifika -->
   <dialog id="dlgKurs">
-    <div class="dlg-head"><h2 id="dlgKursTitle">Kurs Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgKursTitle" data-i18n="f.kurs_ekle">Kurs Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="kurs" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Kurs / Sertifika Adı<input name="ad" placeholder="Örn: Python Bootcamp" required></label>
+      <label class="fld"><span data-i18n="f.kurs_sertifika_adi">Kurs / Sertifika Adı</span><input name="ad" placeholder="Örn: Python Bootcamp" required data-i18n-attr="placeholder:f.orn_python_bootcamp"></label>
       <div class="fld-row">
-        <label class="fld">Platform
+        <label class="fld"><span data-i18n="f.platform">Platform</span>
           <select name="platform">
-            <option value="udemy">Udemy</option>
-            <option value="coursera">Coursera</option>
-            <option value="btk">BTK Akademi</option>
-            <option value="youtube">YouTube</option>
-            <option value="okul">Okul</option>
-            <option value="diger">Diğer</option>
+            <option value="udemy" data-i18n="f.udemy">Udemy</option>
+            <option value="coursera" data-i18n="f.coursera">Coursera</option>
+            <option value="btk" data-i18n="f.btk_akademi">BTK Akademi</option>
+            <option value="youtube" data-i18n="f.youtube">YouTube</option>
+            <option value="okul" data-i18n="f.okul">Okul</option>
+            <option value="diger" data-i18n="f.diger">Diğer</option>
           </select>
         </label>
-        <label class="fld">Tamamlanma (%)<input type="number" name="yuzde" min="0" max="100" value="0"></label>
+        <label class="fld"><span data-i18n="f.tamamlanma">Tamamlanma (%)</span><input type="number" name="yuzde" min="0" max="100" value="0"></label>
       </div>
-      <label class="fld">Link (opsiyonel)<input name="link" placeholder="https://..."></label>
-      <label class="fld">Notlar (opsiyonel)<textarea name="notlar" rows="2"></textarea></label>
+      <label class="fld"><span data-i18n="f.link_opsiyonel">Link (opsiyonel)</span><input name="link" placeholder="https://..." data-i18n-attr="placeholder:f.https"></label>
+      <label class="fld"><span data-i18n="f.notlar_opsiyonel">Notlar (opsiyonel)</span><textarea name="notlar" rows="2"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silKurs" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silKurs" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Kariyer Hedefi -->
   <dialog id="dlgKariyerHedef">
-    <div class="dlg-head"><h2 id="dlgKariyerHedefTitle">Kariyer Hedefi Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgKariyerHedefTitle" data-i18n="f.kariyer_hedefi_ekle">Kariyer Hedefi Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="kariyer-hedef" class="dialog-form">
       <input type="hidden" name="id" value="">
-      <label class="fld">Hedef<input name="baslik" placeholder="Örn: 3 ayda Python öğren" required></label>
+      <label class="fld"><span data-i18n="f.hedef">Hedef</span><input name="baslik" placeholder="Örn: 3 ayda Python öğren" required data-i18n-attr="placeholder:f.orn_3_ayda_python_ogren"></label>
       <div class="fld-row">
-        <label class="fld">Kategori
+        <label class="fld"><span data-i18n="f.kategori">Kategori</span>
           <select name="kategori">
-            <option value="beceri">Beceri</option>
-            <option value="basvuru">Başvuru</option>
-            <option value="network">Network</option>
-            <option value="egitim">Eğitim</option>
-            <option value="diger">Diğer</option>
+            <option value="beceri" data-i18n="f.beceri">Beceri</option>
+            <option value="basvuru" data-i18n="f.basvuru">Başvuru</option>
+            <option value="network" data-i18n="f.network">Network</option>
+            <option value="egitim" data-i18n="f.egitim">Eğitim</option>
+            <option value="diger" data-i18n="f.diger">Diğer</option>
           </select>
         </label>
-        <label class="fld">Hedef Tarih<input type="date" name="tarih"></label>
+        <label class="fld"><span data-i18n="f.hedef_tarih">Hedef Tarih</span><input type="date" name="tarih"></label>
       </div>
-      <label class="fld">Notlar<textarea name="notlar" rows="2"></textarea></label>
+      <label class="fld"><span data-i18n="f.notlar">Notlar</span><textarea name="notlar" rows="2"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-danger" id="silKariyerHedef" hidden>🗑️ Sil</button>
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-danger" id="silKariyerHedef" hidden data-i18n="f.sil">🗑️ Sil</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Beceri -->
   <dialog id="dlgSkill">
-    <div class="dlg-head"><h2>Beceri Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.beceri_ekle">Beceri Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="skill" class="dialog-form">
-      <label class="fld">Beceri<input name="n" placeholder="Örn: Python" required></label>
+      <label class="fld"><span data-i18n="f.beceri">Beceri</span><input name="n" placeholder="Örn: Python" required data-i18n-attr="placeholder:f.orn_python"></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Hedef Ekle -->
   <dialog id="dlgHedef">
-    <div class="dlg-head"><h2>Hedef Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.hedef_ekle">Hedef Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="hedef" class="dialog-form">
-      <label class="fld">Hedef<input name="baslik" placeholder="Örn: Haftada 3 kitap oku" required></label>
+      <label class="fld"><span data-i18n="f.hedef">Hedef</span><input name="baslik" placeholder="Örn: Haftada 3 kitap oku" required data-i18n-attr="placeholder:f.orn_haftada_3_kitap_oku"></label>
       <div class="fld-row">
-        <label class="fld">Hedef miktar<input type="number" name="hedef" min="1" value="10" required></label>
-        <label class="fld">Birim<input name="birim" placeholder="sayfa, kez, saat" value="kez"></label>
+        <label class="fld"><span data-i18n="f.hedef_miktar">Hedef miktar</span><input type="number" name="hedef" min="1" value="10" required></label>
+        <label class="fld"><span data-i18n="f.birim">Birim</span><input name="birim" placeholder="sayfa, kez, saat" value="kez" data-i18n-attr="placeholder:f.sayfa_kez_saat"></label>
       </div>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Etkinlik Ekle -->
   <dialog id="dlgEvent">
-    <div class="dlg-head"><h2>Etkinlik Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.etkinlik_ekle">Etkinlik Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="ev" data-day="today" class="dialog-form">
-      <label class="fld">Başlık<input name="t" placeholder="Örn: Fizik dersi" required></label>
+      <label class="fld"><span data-i18n="f.baslik">Başlık</span><input name="t" placeholder="Örn: Fizik dersi" required data-i18n-attr="placeholder:f.orn_fizik_dersi"></label>
       <div class="fld-row">
-        <label class="fld">Tarih<input type="date" name="gun" required></label>
-        <label class="fld">Saat<input type="time" name="time" required></label>
+        <label class="fld"><span data-i18n="f.tarih">Tarih</span><input type="date" name="gun" required></label>
+        <label class="fld"><span data-i18n="f.saat">Saat</span><input type="time" name="time" required></label>
       </div>
-      <label class="fld">Tür<select name="type"></select></label>
+      <label class="fld"><span data-i18n="f.tur">Tür</span><select name="type"></select></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Not Ekle -->
   <dialog id="dlgNote">
-    <div class="dlg-head"><h2>Not Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.not_ekle">Not Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="note" class="dialog-form">
-      <label class="fld">Başlık<input name="title" placeholder="Örn: Alışveriş listesi" required></label>
-      <label class="fld">İçerik<textarea name="text" placeholder="Notunu buraya yaz..." rows="4" required></textarea></label>
-      <label class="fld">Renk
+      <label class="fld"><span data-i18n="f.baslik">Başlık</span><input name="title" placeholder="Örn: Alışveriş listesi" required data-i18n-attr="placeholder:f.orn_alisveris_listesi"></label>
+      <label class="fld"><span data-i18n="f.icerik">İçerik</span><textarea name="text" placeholder="Notunu buraya yaz..." rows="4" required data-i18n-attr="placeholder:f.notunu_buraya_yaz"></textarea></label>
+      <label class="fld"><span data-i18n="f.renk">Renk</span>
         <select name="color">
-          <option value="yellow">Sarı</option>
-          <option value="teal">Turkuaz</option>
-          <option value="purple">Mor</option>
-          <option value="coral">Mercan</option>
-          <option value="green">Yeşil</option>
+          <option value="yellow" data-i18n="f.sari">Sarı</option>
+          <option value="teal" data-i18n="f.turkuaz">Turkuaz</option>
+          <option value="purple" data-i18n="f.mor">Mor</option>
+          <option value="coral" data-i18n="f.mercan">Mercan</option>
+          <option value="green" data-i18n="f.yesil">Yeşil</option>
         </select>
       </label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Ders Notu -->
   <dialog id="dlgCourse">
-    <div class="dlg-head"><h2>Ders / Proje Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.ders_proje_ekle">Ders / Proje Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="course" class="dialog-form">
-      <label class="fld">Ad<input name="n" required></label>
-      <label class="fld">Not / İlerleme (0-100)<input type="number" name="g" min="0" max="100" required></label>
+      <label class="fld"><span data-i18n="f.ad">Ad</span><input name="n" required></label>
+      <label class="fld"><span data-i18n="f.not_ilerleme_0_100">Not / İlerleme (0-100)</span><input type="number" name="g" min="0" max="100" required></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Teslim -->
   <dialog id="dlgDeadline">
-    <div class="dlg-head"><h2>Teslim Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.teslim_ekle">Teslim Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="deadline" class="dialog-form">
-      <label class="fld">Başlık<input name="t" required></label>
-      <label class="fld">Tarih<input type="date" name="d" required></label>
+      <label class="fld"><span data-i18n="f.baslik">Başlık</span><input name="t" required></label>
+      <label class="fld"><span data-i18n="f.tarih">Tarih</span><input type="date" name="d" required></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
@@ -1463,130 +1463,130 @@
   <section id="auth" class="onboard" data-tur="student">
     <div class="onboard-shell">
       <!-- Tanıtım paneli: renk ve içerik seçilen moda göre değişir -->
-      <aside class="onboard-brand" aria-label="AYVEX tanıtım">
-        <div class="brand-logo brand-logo-full" role="img" aria-label="AYVEX logosu"></div>
+      <aside class="onboard-brand" aria-label="AYVEX tanıtım" data-i18n-attr="aria-label:f.ayvex_tanitim">
+        <div class="brand-logo brand-logo-full" role="img" aria-label="AYVEX logosu" data-i18n-attr="aria-label:f.ayvex_logosu"></div>
 
-        <div class="ob-mod-secim" role="group" aria-label="Mod önizlemesi">
-          <button type="button" data-ob-tur="student" class="on">Öğrenci</button>
-          <button type="button" data-ob-tur="work">Çalışan</button>
+        <div class="ob-mod-secim" role="group" aria-label="Mod önizlemesi" data-i18n-attr="aria-label:f.mod_onizlemesi">
+          <button type="button" data-ob-tur="student" class="on" data-i18n="f.ogrenci">Öğrenci</button>
+          <button type="button" data-ob-tur="work" data-i18n="f.calisan">Çalışan</button>
         </div>
 
         <div class="ob-icerik ob-student">
-          <h2 class="ob-slogan">Derslerin, sınavların ve hedeflerin tek yerde.</h2>
+          <h2 class="ob-slogan" data-i18n="f.derslerin_sinavlarin_ve_hedeflerin_t">Derslerin, sınavların ve hedeflerin tek yerde.</h2>
           <ul class="ob-ozellik">
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-graduation"/></svg></span><div><b>Ders programı</b><small>Haftalık programını tek bakışta gör</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-clipboard"/></svg></span><div><b>Sınav ve ödev takibi</b><small>Yaklaşan teslimler için zamanında hatırlatma</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-trending-up"/></svg></span><div><b>YKS net takibi</b><small>Deneme sonuçlarınla gelişimini izle</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-tomato"/></svg></span><div><b>Pomodoro ile odak</b><small>Çalışma süreni ölç, istatistiklerini gör</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-graduation"/></svg></span><div><b data-i18n="f.ders_programi">Ders programı</b><small data-i18n="f.haftalik_programini_tek_bakista_gor">Haftalık programını tek bakışta gör</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-clipboard"/></svg></span><div><b data-i18n="f.sinav_ve_odev_takibi">Sınav ve ödev takibi</b><small data-i18n="f.yaklasan_teslimler_icin_zamaninda_ha">Yaklaşan teslimler için zamanında hatırlatma</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-trending-up"/></svg></span><div><b data-i18n="f.yks_net_takibi">YKS net takibi</b><small data-i18n="f.deneme_sonuclarinla_gelisimini_izle">Deneme sonuçlarınla gelişimini izle</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-tomato"/></svg></span><div><b data-i18n="f.pomodoro_ile_odak">Pomodoro ile odak</b><small data-i18n="f.calisma_sureni_olc_istatistiklerini">Çalışma süreni ölç, istatistiklerini gör</small></div></li>
           </ul>
         </div>
 
         <div class="ob-icerik ob-work">
-          <h2 class="ob-slogan">Projelerin, sprintlerin ve toplantıların tek yerde.</h2>
+          <h2 class="ob-slogan" data-i18n="f.projelerin_sprintlerin_ve_toplantila">Projelerin, sprintlerin ve toplantıların tek yerde.</h2>
           <ul class="ob-ozellik">
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-briefcase"/></svg></span><div><b>Proje takibi</b><small>İlerleme bağlı görevlerden otomatik hesaplanır</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-zap"/></svg></span><div><b>Sprint panosu</b><small>Puanlı işler, kapasite ve sprint hızı</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-users"/></svg></span><div><b>Toplantı takvimi</b><small>Haftalık görünüm ve hatırlatmalar</small></div></li>
-            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-flag"/></svg></span><div><b>Öncelikli işler</b><small>Bugün neye odaklanman gerektiği tek listede</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-briefcase"/></svg></span><div><b data-i18n="f.proje_takibi">Proje takibi</b><small data-i18n="f.ilerleme_bagli_gorevlerden_otomatik">İlerleme bağlı görevlerden otomatik hesaplanır</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-zap"/></svg></span><div><b data-i18n="f.sprint_panosu">Sprint panosu</b><small data-i18n="f.puanli_isler_kapasite_ve_sprint_hizi">Puanlı işler, kapasite ve sprint hızı</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-users"/></svg></span><div><b data-i18n="f.toplanti_takvimi">Toplantı takvimi</b><small data-i18n="f.haftalik_gorunum_ve_hatirlatmalar">Haftalık görünüm ve hatırlatmalar</small></div></li>
+            <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-flag"/></svg></span><div><b data-i18n="f.oncelikli_isler">Öncelikli işler</b><small data-i18n="f.bugun_neye_odaklanman_gerektigi_tek">Bugün neye odaklanman gerektiği tek listede</small></div></li>
           </ul>
         </div>
       </aside>
 
     <div class="onboard-box">
-      <h1 id="authBaslik">Tekrar hoş geldin</h1>
-      <p class="sub" id="authAlt">Hesabına giriş yap ve kaldığın yerden devam et.</p>
+      <h1 id="authBaslik" data-i18n="f.tekrar_hos_geldin">Tekrar hoş geldin</h1>
+      <p class="sub" id="authAlt" data-i18n="f.hesabina_giris_yap_ve_kaldigin_yerde">Hesabına giriş yap ve kaldığın yerden devam et.</p>
 
       <button type="button" class="google-btn" id="googleGiris">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-        <span>Google ile devam et</span>
+        <span data-i18n="f.google_ile_devam_et">Google ile devam et</span>
       </button>
-      <p class="google-not">Verilerin tüm cihazlarında eşitlenir ve sadece sen erişebilirsin.</p>
+      <p class="google-not" data-i18n="f.verilerin_tum_cihazlarinda_esitlenir">Verilerin tüm cihazlarında eşitlenir ve sadece sen erişebilirsin.</p>
       <p class="warn" id="authMsgUst" role="alert"></p>
 
       <!-- E-posta ve şifre ile giriş (Firebase Authentication) -->
       <div id="epostaBolum">
-        <div class="ayrac"><span>veya e-posta ile</span></div>
+        <div class="ayrac"><span data-i18n="f.veya_e_posta_ile">veya e-posta ile</span></div>
         <div class="tabs">
-          <button type="button" data-tab="login" class="cur">Giriş yap</button>
-          <button type="button" data-tab="reg">Hesap oluştur</button>
+          <button type="button" data-tab="login" class="cur" data-i18n="f.giris_yap">Giriş yap</button>
+          <button type="button" data-tab="reg" data-i18n="f.hesap_olustur">Hesap oluştur</button>
         </div>
         <form id="epostaForm" novalidate>
-          <input id="eAd" class="name-in kayit-alan" placeholder="Adın" autocomplete="name" maxlength="30" aria-label="Adın" hidden>
-          <input id="eEposta" class="name-in" type="email" placeholder="E-posta adresin" autocomplete="email" aria-label="E-posta" required>
-          <input id="eSifre" class="name-in" type="password" placeholder="Şifre" autocomplete="current-password" aria-label="Şifre" required>
+          <input id="eAd" class="name-in kayit-alan" placeholder="Adın" autocomplete="name" maxlength="30" aria-label="Adın" hidden data-i18n-attr="placeholder:f.adin;aria-label:f.adin">
+          <input id="eEposta" class="name-in" type="email" placeholder="E-posta adresin" autocomplete="email" aria-label="E-posta" required data-i18n-attr="placeholder:f.e_posta_adresin;aria-label:f.e_posta">
+          <input id="eSifre" class="name-in" type="password" placeholder="Şifre" autocomplete="current-password" aria-label="Şifre" required data-i18n-attr="placeholder:f.sifre;aria-label:f.sifre">
           <div class="sifre-guc kayit-alan" id="sifreGuc" aria-live="polite" hidden></div>
-          <input id="eSifre2" class="name-in kayit-alan" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password" aria-label="Şifre tekrar" hidden>
-          <div class="type-pick kayit-alan" role="radiogroup" aria-label="Hesap türü" hidden>
-            <label><input type="radio" name="eTur" value="student" checked><span><b>Öğrenci</b><small>Dersler, sınavlar, staj</small></span></label>
-            <label><input type="radio" name="eTur" value="work"><span><b>Çalışan</b><small>Projeler, toplantılar</small></span></label>
+          <input id="eSifre2" class="name-in kayit-alan" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password" aria-label="Şifre tekrar" hidden data-i18n-attr="placeholder:f.sifre_tekrar;aria-label:f.sifre_tekrar_2">
+          <div class="type-pick kayit-alan" role="radiogroup" aria-label="Hesap türü" hidden data-i18n-attr="aria-label:f.hesap_turu">
+            <label><input type="radio" name="eTur" value="student" checked><span><b data-i18n="f.ogrenci">Öğrenci</b><small data-i18n="f.dersler_sinavlar_staj">Dersler, sınavlar, staj</small></span></label>
+            <label><input type="radio" name="eTur" value="work"><span><b data-i18n="f.calisan">Çalışan</b><small data-i18n="f.projeler_toplantilar">Projeler, toplantılar</small></span></label>
           </div>
           <p class="warn" id="epostaMsg" role="alert"></p>
-          <button type="submit" class="close" id="epostaBtn">Giriş yap</button>
-          <button type="button" class="link-btn giris-alan" id="sifremiUnuttum">Şifremi unuttum</button>
+          <button type="submit" class="close" id="epostaBtn" data-i18n="f.giris_yap">Giriş yap</button>
+          <button type="button" class="link-btn giris-alan" id="sifremiUnuttum" data-i18n="f.sifremi_unuttum">Şifremi unuttum</button>
         </form>
       </div>
 
       <!-- E-posta hesabı doğrulanana kadar gösterilir -->
       <div class="dogrula-kutu" id="dogrulaKutu" hidden>
-        <h2>E-postanı doğrula</h2>
+        <h2 data-i18n="f.e_postani_dogrula">E-postanı doğrula</h2>
         <p id="dogrulaMetin"></p>
         <p class="warn" id="dogrulaMsg" role="status"></p>
         <div class="dogrula-dugmeler">
-          <button type="button" class="close" id="dogruladimBtn">Doğruladım, devam et</button>
-          <button type="button" class="reset" id="tekrarGonderBtn">Doğrulama e-postasını tekrar gönder</button>
-          <button type="button" class="link-btn" id="dogrulaCikisBtn">Farklı hesapla giriş yap</button>
+          <button type="button" class="close" id="dogruladimBtn" data-i18n="f.dogruladim_devam_et">Doğruladım, devam et</button>
+          <button type="button" class="reset" id="tekrarGonderBtn" data-i18n="f.dogrulama_e_postasini_tekrar_gonder">Doğrulama e-postasını tekrar gönder</button>
+          <button type="button" class="link-btn" id="dogrulaCikisBtn" data-i18n="f.farkli_hesapla_giris_yap">Farklı hesapla giriş yap</button>
         </div>
       </div>
 
 
       <div id="yerelGiris">
-      <div class="ayrac"><span>veya bu cihazda yerel hesapla</span></div>
+      <div class="ayrac"><span data-i18n="f.veya_bu_cihazda_yerel_hesapla">veya bu cihazda yerel hesapla</span></div>
 
       <div class="tabs">
-        <button type="button" data-tab="login" class="cur">Giriş yap</button>
-        <button type="button" data-tab="reg">Hesap oluştur</button>
+        <button type="button" data-tab="login" class="cur" data-i18n="f.giris_yap">Giriş yap</button>
+        <button type="button" data-tab="reg" data-i18n="f.hesap_olustur">Hesap oluştur</button>
       </div>
       <form id="authForm">
-        <input id="aUser" class="name-in" placeholder="Kullanıcı adı" autocomplete="username" aria-label="Kullanıcı adı" required>
-        <input id="aPass" class="name-in" type="password" placeholder="Şifre (en az 4 karakter)" autocomplete="current-password" aria-label="Şifre" required>
-        <div id="regOnly" class="type-pick" role="radiogroup" aria-label="Hesap türü" hidden>
-          <label><input type="radio" name="tur" value="student" checked><span><b>Öğrenci</b><small>Dersler, sınavlar, staj</small></span></label>
-          <label><input type="radio" name="tur" value="work"><span><b>Çalışan</b><small>Projeler, toplantılar</small></span></label>
+        <input id="aUser" class="name-in" placeholder="Kullanıcı adı" autocomplete="username" aria-label="Kullanıcı adı" required data-i18n-attr="placeholder:f.kullanici_adi;aria-label:f.kullanici_adi">
+        <input id="aPass" class="name-in" type="password" placeholder="Şifre (en az 4 karakter)" autocomplete="current-password" aria-label="Şifre" required data-i18n-attr="placeholder:f.sifre_en_az_4_karakter;aria-label:f.sifre">
+        <div id="regOnly" class="type-pick" role="radiogroup" aria-label="Hesap türü" hidden data-i18n-attr="aria-label:f.hesap_turu">
+          <label><input type="radio" name="tur" value="student" checked><span><b data-i18n="f.ogrenci">Öğrenci</b><small data-i18n="f.dersler_sinavlar_staj">Dersler, sınavlar, staj</small></span></label>
+          <label><input type="radio" name="tur" value="work"><span><b data-i18n="f.calisan">Çalışan</b><small data-i18n="f.projeler_toplantilar">Projeler, toplantılar</small></span></label>
         </div>
         <p class="warn" id="authMsg" role="alert"></p>
-        <button type="submit" class="close" id="authBtn">Giriş yap</button>
+        <button type="submit" class="close" id="authBtn" data-i18n="f.giris_yap">Giriş yap</button>
       </form>
       <div id="accList"></div>
       </div>
-      <p class="note">Google ile girişte verilerin Firebase'de (Frankfurt) saklanır ve sadece hesabından erişilebilir.</p>
+      <p class="note" data-i18n="f.google_ile_giriste_verilerin_firebas">Google ile girişte verilerin Firebase'de (Frankfurt) saklanır ve sadece hesabından erişilebilir.</p>
     </div>
     </div>
   </section>
 
   <!-- MODAL: Şifre değiştirme / hesap silme için şifre doğrulama (e-posta hesapları) -->
   <dialog id="dlgSifre">
-    <div class="dlg-head"><h2 id="dlgSifreBaslik">Şifremi değiştir</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="dlgSifreBaslik" data-i18n="f.sifremi_degistir">Şifremi değiştir</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form id="sifreForm" class="dialog-form" novalidate>
       <p class="aktar-aciklama" id="dlgSifreAciklama"></p>
-      <label class="fld">Mevcut şifren<input type="password" id="sMevcut" autocomplete="current-password" required></label>
-      <label class="fld sifre-yeni">Yeni şifre<input type="password" id="sYeni" autocomplete="new-password"></label>
+      <label class="fld"><span data-i18n="f.mevcut_sifren">Mevcut şifren</span><input type="password" id="sMevcut" autocomplete="current-password" required></label>
+      <label class="fld sifre-yeni"><span data-i18n="f.yeni_sifre">Yeni şifre</span><input type="password" id="sYeni" autocomplete="new-password"></label>
       <div class="sifre-guc sifre-yeni" id="sifreGuc2" aria-live="polite"></div>
-      <label class="fld sifre-yeni">Yeni şifre (tekrar)<input type="password" id="sYeni2" autocomplete="new-password"></label>
+      <label class="fld sifre-yeni"><span data-i18n="f.yeni_sifre_tekrar">Yeni şifre (tekrar)</span><input type="password" id="sYeni2" autocomplete="new-password"></label>
       <p class="warn" id="sifreMsg" role="alert"></p>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary" id="sifreOnayBtn">Kaydet</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" id="sifreOnayBtn" data-i18n="f.kaydet">Kaydet</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: İlk Google girişinde yerel veriyi buluta aktarma -->
   <dialog id="dlgAktar">
-    <div class="dlg-head"><h2>Buluta hoş geldin</h2></div>
+    <div class="dlg-head"><h2 data-i18n="f.buluta_hos_geldin">Buluta hoş geldin</h2></div>
     <p class="aktar-aciklama" id="aktarAciklama"></p>
     <div class="aktar-liste" id="aktarListe"></div>
     <div class="dialog-actions">
-      <button type="button" class="btn-ghost" data-aktar-iptal>Vazgeç</button>
+      <button type="button" class="btn-ghost" data-aktar-iptal data-i18n="f.vazgec">Vazgeç</button>
     </div>
   </dialog>
 
@@ -1608,27 +1608,27 @@
 
   <!-- MODAL: Hızlı görev -->
   <dialog id="dlgGorev">
-    <div class="dlg-head"><h2>Görev Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 data-i18n="f.gorev_ekle">Görev Ekle</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <form data-form="task" class="dialog-form">
-      <label class="fld">Görev<input name="t" required maxlength="200" autocomplete="off" placeholder="Örn: Fizik ödevini bitir"></label>
+      <label class="fld"><span data-i18n="f.gorev">Görev</span><input name="t" required maxlength="200" autocomplete="off" placeholder="Örn: Fizik ödevini bitir" data-i18n-attr="placeholder:f.orn_fizik_odevini_bitir"></label>
       <div class="fld-row">
-        <label class="fld">Son tarih (isteğe bağlı)<input type="date" name="son"></label>
-        <label class="fld">Öncelik<select name="p"><option value="low">Düşük</option><option value="mid" selected>Orta</option><option value="high">Yüksek</option></select></label>
+        <label class="fld"><span data-i18n="f.son_tarih_istege_bagli">Son tarih (isteğe bağlı)</span><input type="date" name="son"></label>
+        <label class="fld"><span data-i18n="f.oncelik">Öncelik</span><select name="p"><option value="low" data-i18n="f.dusuk">Düşük</option><option value="mid" selected data-i18n="f.orta">Orta</option><option value="high" data-i18n="f.yuksek">Yüksek</option></select></label>
       </div>
-      <label class="fld">Tekrar<select name="tekrar"><option value="">Tekrar yok</option><option value="gunluk">Her gün</option><option value="haftalik">Her hafta</option><option value="aylik">Her ay</option></select></label>
+      <label class="fld"><span data-i18n="f.tekrar">Tekrar</span><select name="tekrar"><option value="" data-i18n="f.tekrar_yok">Tekrar yok</option><option value="gunluk" data-i18n="f.her_gun">Her gün</option><option value="haftalik" data-i18n="f.her_hafta">Her hafta</option><option value="aylik" data-i18n="f.her_ay">Her ay</option></select></label>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" data-dialog-close>İptal</button>
-        <button type="submit" class="btn-primary">Ekle</button>
+        <button type="button" class="btn-ghost" data-dialog-close data-i18n="f.iptal">İptal</button>
+        <button type="submit" class="btn-primary" data-i18n="f.ekle">Ekle</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL: Aylık rapor -->
   <dialog id="dlgRapor">
-    <div class="dlg-head"><h2 id="raporBaslik">Aylık Rapor</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="raporBaslik" data-i18n="f.aylik_rapor">Aylık Rapor</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <div class="rapor-gezinme">
-      <button type="button" class="chip light-chip" data-rapor-ay="-1" aria-label="Önceki ay">‹ Önceki</button>
-      <button type="button" class="chip light-chip" data-rapor-ay="1" aria-label="Sonraki ay">Sonraki ›</button>
+      <button type="button" class="chip light-chip" data-rapor-ay="-1" aria-label="Önceki ay" data-i18n="f.onceki" data-i18n-attr="aria-label:f.onceki_ay">‹ Önceki</button>
+      <button type="button" class="chip light-chip" data-rapor-ay="1" aria-label="Sonraki ay" data-i18n="f.sonraki" data-i18n-attr="aria-label:f.sonraki_ay">Sonraki ›</button>
     </div>
     <div class="rapor-icerik" id="raporIcerik"></div>
   </dialog>
@@ -1636,12 +1636,12 @@
   <!-- Silme sonrası "Geri al" bildirimi -->
   <!-- MODAL: Otomatik yedekler (Ayarlar > Yedekleme) -->
   <dialog id="dlgYedekler" class="yedek-dlg" aria-labelledby="yedeklerBaslik">
-    <div class="dlg-head"><h2 id="yedeklerBaslik">Otomatik yedekler</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
-    <p class="ayar-not">Bu cihazda saklanır. Bir yedeğe dönünce şu anki halin de önce yedeklenir; istersen ona da geri dönebilirsin.</p>
+    <div class="dlg-head"><h2 id="yedeklerBaslik" data-i18n="f.otomatik_yedekler">Otomatik yedekler</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <p class="ayar-not" data-i18n="f.bu_cihazda_saklanir_bir_yedege_donun">Bu cihazda saklanır. Bir yedeğe dönünce şu anki halin de önce yedeklenir; istersen ona da geri dönebilirsin.</p>
     <ul class="yedek-liste" id="yedekListe"></ul>
     <div class="dialog-actions">
-      <button type="button" class="btn-ghost" id="yedekSimdi">Şimdi yedekle</button>
-      <button type="button" class="btn-primary" data-dialog-close>Kapat</button>
+      <button type="button" class="btn-ghost" id="yedekSimdi" data-i18n="f.simdi_yedekle">Şimdi yedekle</button>
+      <button type="button" class="btn-primary" data-dialog-close data-i18n="f.kapat">Kapat</button>
     </div>
   </dialog>
 
@@ -1650,26 +1650,26 @@
 
   <!-- MODAL: Klavye kısayolları (? tuşu ya da Ayarlar > Klavye kısayolları) -->
   <dialog id="dlgKisayol" class="kisayol-dlg" aria-labelledby="kisayolBaslik">
-    <div class="dlg-head"><h2 id="kisayolBaslik">Klavye kısayolları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-head"><h2 id="kisayolBaslik" data-i18n="f.klavye_kisayollari">Klavye kısayolları</h2><button type="button" class="icon-close" data-dialog-close aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
     <ul class="kisayol-liste">
-      <li><kbd>N</kbd> Yeni görev</li>
-      <li><kbd>/</kbd> Ara</li>
-      <li><kbd>?</kbd> Bu liste</li>
-      <li><kbd>Esc</kbd> Pencereyi kapat</li>
+      <li><kbd data-i18n="f.n">N</kbd> <span data-i18n="f.yeni_gorev">Yeni görev</span></li>
+      <li><kbd>/</kbd> <span data-i18n="f.ara">Ara</span></li>
+      <li><kbd>?</kbd> <span data-i18n="f.bu_liste">Bu liste</span></li>
+      <li><kbd data-i18n="f.esc">Esc</kbd> <span data-i18n="f.pencereyi_kapat">Pencereyi kapat</span></li>
     </ul>
-    <p class="lbl">Sayfalar</p>
+    <p class="lbl" data-i18n="f.sayfalar">Sayfalar</p>
     <ul class="kisayol-liste" id="kisayolSayfalar"></ul>
-    <p class="ayar-not">Görev adına "yarın", "cuma", "3 gün sonra", "haftaya pazartesi" ya da "5 Aralık" yazarsan son tarih olarak kullanılır.</p>
+    <p class="ayar-not" data-i18n="f.gorev_adina_yarin_cuma_3_gun_sonra_h">Görev adına "yarın", "cuma", "3 gün sonra", "haftaya pazartesi" ya da "5 Aralık" yazarsan son tarih olarak kullanılır.</p>
   </dialog>
 
   <!-- MODAL: Onay (tarayıcının confirm() kutusu yerine; bazı ortamlarda o kutu engelleniyor) -->
   <dialog id="dlgOnay" class="onay-dlg" aria-labelledby="onayBaslik" aria-describedby="onayMesaj">
     <div class="onay-icerik">
-      <h2 id="onayBaslik">Emin misin?</h2>
+      <h2 id="onayBaslik" data-i18n="f.emin_misin">Emin misin?</h2>
       <p id="onayMesaj" class="onay-mesaj"></p>
       <div class="dialog-actions">
-        <button type="button" class="btn-ghost" id="onayIptal">Vazgeç</button>
-        <button type="button" class="btn-primary" id="onayEvet">Devam et</button>
+        <button type="button" class="btn-ghost" id="onayIptal" data-i18n="f.vazgec">Vazgeç</button>
+        <button type="button" class="btn-primary" id="onayEvet" data-i18n="f.devam_et">Devam et</button>
       </div>
     </div>
   </dialog>
@@ -1681,19 +1681,19 @@
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
        Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
-  <script src="js/dil.js?v=20261205.2" defer></script>
-  <script src="js/temel.js?v=20261205.2" defer></script>
-  <script src="js/bulut-giris.js?v=20261205.2" defer></script>
-  <script src="js/arayuz.js?v=20261205.2" defer></script>
-  <script src="js/pomodoro.js?v=20261205.2" defer></script>
-  <script src="js/ogrenci.js?v=20261205.2" defer></script>
-  <script src="js/is-modu.js?v=20261205.2" defer></script>
-  <script src="js/gorevler.js?v=20261205.2" defer></script>
-  <script src="js/ekranlar.js?v=20261205.2" defer></script>
-  <script src="js/kolayliklar.js?v=20261205.2" defer></script>
-  <script src="js/istatistik.js?v=20261205.2" defer></script>
-  <script src="js/olaylar.js?v=20261205.2" defer></script>
-  <script src="js/acilis.js?v=20261205.2" defer></script>
-  <script type="module" src="bulut.js?v=20261205.2"></script>
+  <script src="js/dil.js?v=20261205.3" defer></script>
+  <script src="js/temel.js?v=20261205.3" defer></script>
+  <script src="js/bulut-giris.js?v=20261205.3" defer></script>
+  <script src="js/arayuz.js?v=20261205.3" defer></script>
+  <script src="js/pomodoro.js?v=20261205.3" defer></script>
+  <script src="js/ogrenci.js?v=20261205.3" defer></script>
+  <script src="js/is-modu.js?v=20261205.3" defer></script>
+  <script src="js/gorevler.js?v=20261205.3" defer></script>
+  <script src="js/ekranlar.js?v=20261205.3" defer></script>
+  <script src="js/kolayliklar.js?v=20261205.3" defer></script>
+  <script src="js/istatistik.js?v=20261205.3" defer></script>
+  <script src="js/olaylar.js?v=20261205.3" defer></script>
+  <script src="js/acilis.js?v=20261205.3" defer></script>
+  <script type="module" src="bulut.js?v=20261205.3"></script>
 </body>
 </html>
