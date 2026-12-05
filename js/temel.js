@@ -271,6 +271,11 @@ function veriOnar(v, tur, ad) {
     sayi(g, "sayi", 0, 1e4, 0);
     sayi(g, "dk", 0, 1e5, 0);
   });
+  // Pomodoro tur kayıtları (istatistikler): geçerli zaman, sayı dk, bilinen bağ türü; en fazla 400
+  v.pomo.oturumlar = (Array.isArray(v.pomo.oturumlar) ? v.pomo.oturumlar : [])
+    .filter(o => o && typeof o === "object" && zamanMi(o.z) && +o.dk > 0 && +o.dk <= 240)
+    .map(o => ({ z: String(o.z), dk: +o.dk, ...(["gorev", "ders", "proje"].includes(o.tip) && guvenliId(o.id) ? { tip: o.tip, id: o.id } : {}) }))
+    .slice(-400);
   // Haftalık hedefin haftası bozuksa boş say: çizimde bu haftaya atanır ve ilerleme silinmez
   v.hedefler.forEach(h => { if (h.hafta != null && !tarihMi(h.hafta)) h.hafta = ""; });
   // Sprint: tarihler geçerli olmalı (yoksa "NaN gün kaldı"); geçmiş kayıtlarda ad ve puanlar

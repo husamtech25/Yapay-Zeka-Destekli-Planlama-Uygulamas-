@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 114 test, ~6 sn
+npm test                    # 121 test, ~7 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -111,7 +111,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | Dosya | Satır | Görevi |
 |---|---|---|
 | `index.html` | ~1.580 | Tüm sayfalar (`.view`), pencereler (`<dialog>`), giriş ekranı, SVG simge tanımları. `<head>`'de iki küçük satır içi betik: eski adreslerden yönlendirme ve temanın çizimden önce uygulanması. |
-| `js/*.js` | ~5.650 (11 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 11 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
+| `js/*.js` | ~5.850 (12 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 12 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
 | `dashboard.css` | ~1.850 | Stiller. Renk değişkenleri en üstte; sonradan eklenen özelliklerin stilleri dosyanın sonuna bloklar halinde eklendi. |
 | `bulut.js` | ~315 | Firebase Auth + Firestore. Firestore kütüphanesi tembel yüklenir (bkz. [6](#6-giriş-ve-bulut-senkronizasyonu)). |
 | `sw.js` | ~70 | Service worker. |
@@ -153,7 +153,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | `yksKonu`, `yksAlan` | nesne, metin | YKS konu durumları: `{ "tyt\|Matematik\|Kümeler": "calisiyor"\|"bitti"\|"tekrar" }`; AYT alanı `say`/`ea`/`soz`. |
 | `projeler`, `sprint`, `sprintIsleri`, `sprintGecmis`, `toplantilar`, `planItems` | | İş modu verileri. Projelerde `paylasimId` varsa proje paylaşılmıştır. |
 | `hedefler`, `courses`, `deadlines`, `jobs`, `skills`, `notes`, `links`, `basvurular`, `kurslar`, `kariyerHedefler` | dizi | Diğer kartların verileri (bazıları eski sürümlerden kalma). |
-| `pomo` | nesne | Pomodoro ayarları + `stats: { "YYYY-MM-DD": { sayi, dk } }` + `bind` (bağlı görev/ders). |
+| `pomo` | nesne | Pomodoro ayarları + `stats: { "YYYY-MM-DD": { sayi, dk } }` + `bind` (bağlı görev/ders) + `oturumlar: [{ z: bitiş ISO, dk, tip?, id? }]` (son 400 tur; istatistiklerde günün saatleri ve neye odaklanıldığı için). |
 | `notifications` | dizi | Uygulama içi bildirimler (en fazla 50). |
 
 ### 5.3 `veriOnar()`: veriye asla güvenme
@@ -234,7 +234,7 @@ Olaylar tek tek düğmelere değil, `document`'a bağlanır (event delegation). 
 
 ### 7.4 Dosyalar ve bölümler
 
-Kod `js/` altında 11 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
+Kod `js/` altında 12 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
 
 | Dosya | İçerik (`// ===== BÖLÜM =====` başlıkları) |
 |---|---|
@@ -247,6 +247,7 @@ Kod `js/` altında 11 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | `gorevler.js` | GÖREVLER (tekrar, alt görevler, Kanban) |
 | `ekranlar.js` | Not ortalaması, YKS, seri, Bugün ekranı, aylık rapor, hızlı ekle, haftalık özet, sınav geri sayımı, `ciz()` |
 | `kolayliklar.js` | Otomatik yedek, genel arama, ders bağlantıları, geciken şeridi, hatırlatıcı, görev adından tarih, klavye kısayolları |
+| `istatistik.js` | İSTATİSTİKLER sayfası (`istatistikCiz`, kütüphanesiz çubuk grafikler) |
 | `olaylar.js` | Tıklama ve form olayları, ay gezinme, tema, yedekle/geri yükle, takvime aktar |
 | `acilis.js` | Giriş / çıkış ve açılış bloğu (`basla()`). **Her zaman en sonda.** |
 
@@ -283,6 +284,7 @@ Kod `js/` altında 11 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
 | Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
 | Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
+| İstatistikler | `#v-istatistik` (menüde iki modda da) | İSTATİSTİKLER: `istatistikCiz` (sadece sayfa açıkken, `ciz()` içinden), `istDonemVerisi`, `istOturumlar`; dönem tercihi `localStorage` `ayvex-ist-donem` | `.ist-*` |
 | Otomatik yedekler | Ayarlar `#yedeklerBtn`, `#dlgYedekler` | OTOMATİK YEDEK: `otomatikYedekAl` (kaydet → `otomatikYedekPlanla`, en fazla saatte bir), senkron öncesi `kaldirilacakKayitSayisi`, geri yükleme `veriyiGeriYukle` (elle yedekten yüklemeyle ortak; önce şimdiki hali yedekler) | `.yedek-*`, `.yo-*` |
 | Genel arama (üst çubuk) | `#q` (combobox), `#aramaSonuc` | GENEL ARAMA: `aramaSonuclari` (görev, ders, sınav, ödev, etkinlik; iş modunda proje, toplantı, sprint işi, plan), `aramaPaneliCiz`, `aramaSec` (sonucu açar, aramayı temizler). `q` ayrıca açık sayfadaki listeleri süzer. | `.arama-sonuc`, `.as-*` |
 | Profil resmi | `#profileDlg`: `#profilResimDosya`, `#profilResimGoogle`, `#profilResimKaldir` | `resimKucult` (canvas, kare kırpma), `avatarKutuCiz`, `profilResimBekleyen` (Kaydet'e kadar bekler), `googleFotografi` (`bulut.js` `kullaniciBilgi.foto`) | `.avatar-resim`, `.resimli` |

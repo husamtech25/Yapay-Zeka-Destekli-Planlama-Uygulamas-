@@ -562,6 +562,8 @@ function ciz() {
   pomoRender();
   gorevlerCiz();
   haftalikGridCiz();
+  // İstatistikler sadece o sayfa açıkken hesaplanır (90 günlük grafikler her çizimde gereksiz)
+  if (aktifView === "istatistik") istatistikCiz();
   planHaftalikCiz();
   planPerformansCiz();
   planToplantilarCiz();

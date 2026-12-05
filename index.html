@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261204.8">
+  <link rel="stylesheet" href="dashboard.css?v=20261205.1">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -128,6 +128,7 @@
       <a href="#" data-view="cal"><svg width="18" height="18"><use href="#i-calendar"/></svg> Takvim</a>
       <a href="#" data-view="tasks"><svg width="18" height="18"><use href="#i-check-circle"/></svg> Görevler</a>
       <a href="#" data-view="ders" class="menu-ogrenci"><svg width="18" height="18"><use href="#i-graduation"/></svg> Ders Programı</a>
+      <a href="#" data-view="istatistik"><svg width="18" height="18"><use href="#i-bar-chart"/></svg> İstatistikler</a>
       <a href="#" data-logout><svg width="18" height="18"><use href="#i-logout"/></svg> Çıkış Yap</a>
     </nav>
 
@@ -521,6 +522,33 @@
       </div>
 
       <!-- BÜYÜK TAKVİM -->
+      <!-- İSTATİSTİKLER (iki modda da) -->
+      <div class="view" id="v-istatistik">
+        <section class="card light ist-sayfa">
+          <div class="ist-bas">
+            <div>
+              <h1 class="ders-title">İstatistikler</h1>
+              <p class="ders-sub">Odak süren, görevlerin ve çalışma alışkanlıkların</p>
+            </div>
+            <div class="ist-donem" role="group" aria-label="Dönem">
+              <button type="button" data-ist-donem="7" aria-pressed="true">7 gün</button>
+              <button type="button" data-ist-donem="30" aria-pressed="false">30 gün</button>
+              <button type="button" data-ist-donem="90" aria-pressed="false">90 gün</button>
+            </div>
+          </div>
+          <div class="ist-kpi" id="istKpi"></div>
+          <p class="ist-not" id="istKarsilastirma"></p>
+          <div class="ist-izgara">
+            <div class="ist-kart ist-genis"><h2>Günlük odak süresi</h2><div id="istOdakGrafik"></div></div>
+            <div class="ist-kart ist-genis"><h2>Tamamlanan görevler</h2><div id="istGorevGrafik"></div></div>
+            <div class="ist-kart"><h2>Haftanın günleri</h2><div id="istHaftaGunu"></div><p class="ist-not" id="istHaftaGunuNot"></p></div>
+            <div class="ist-kart"><h2>Günün saatleri</h2><div id="istSaat"></div><p class="ist-not" id="istSaatNot"></p></div>
+            <div class="ist-kart"><h2>Neye odaklandın?</h2><div id="istKonu"></div></div>
+            <div class="ist-kart"><h2>Görev durumu</h2><div id="istGorevDurum"></div></div>
+          </div>
+        </section>
+      </div>
+
       <div class="view" id="v-cal">
         <section class="card light bigcal">
           <div class="card-head">
@@ -1647,17 +1675,18 @@
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
        Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
-  <script src="js/temel.js?v=20261204.8" defer></script>
-  <script src="js/bulut-giris.js?v=20261204.8" defer></script>
-  <script src="js/arayuz.js?v=20261204.8" defer></script>
-  <script src="js/pomodoro.js?v=20261204.8" defer></script>
-  <script src="js/ogrenci.js?v=20261204.8" defer></script>
-  <script src="js/is-modu.js?v=20261204.8" defer></script>
-  <script src="js/gorevler.js?v=20261204.8" defer></script>
-  <script src="js/ekranlar.js?v=20261204.8" defer></script>
-  <script src="js/kolayliklar.js?v=20261204.8" defer></script>
-  <script src="js/olaylar.js?v=20261204.8" defer></script>
-  <script src="js/acilis.js?v=20261204.8" defer></script>
-  <script type="module" src="bulut.js?v=20261204.8"></script>
+  <script src="js/temel.js?v=20261205.1" defer></script>
+  <script src="js/bulut-giris.js?v=20261205.1" defer></script>
+  <script src="js/arayuz.js?v=20261205.1" defer></script>
+  <script src="js/pomodoro.js?v=20261205.1" defer></script>
+  <script src="js/ogrenci.js?v=20261205.1" defer></script>
+  <script src="js/is-modu.js?v=20261205.1" defer></script>
+  <script src="js/gorevler.js?v=20261205.1" defer></script>
+  <script src="js/ekranlar.js?v=20261205.1" defer></script>
+  <script src="js/kolayliklar.js?v=20261205.1" defer></script>
+  <script src="js/istatistik.js?v=20261205.1" defer></script>
+  <script src="js/olaylar.js?v=20261205.1" defer></script>
+  <script src="js/acilis.js?v=20261205.1" defer></script>
+  <script type="module" src="bulut.js?v=20261205.1"></script>
 </body>
 </html>

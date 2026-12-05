@@ -85,6 +85,11 @@ function pomoKaydet(tamamlananMod) {
     const dk = Math.max(1, Math.round((+pomo.toplam || 0) / 60)) || (+pomoAyarlari().focus || 25);
     b.dk += dk;
     S.pomo.stats[gun] = b;
+    // İstatistikler için tur kaydı: ne zaman bitti, kaç dk, neye bağlıydı (son 400 tur)
+    const bag = S.pomo.bind && ["gorev", "ders", "proje"].includes(S.pomo.bind.tip) ? S.pomo.bind : null;
+    if (!Array.isArray(S.pomo.oturumlar)) S.pomo.oturumlar = [];
+    S.pomo.oturumlar.push({ z: new Date().toISOString(), dk, ...(bag ? { tip: bag.tip, id: bag.id } : {}) });
+    if (S.pomo.oturumlar.length > 400) S.pomo.oturumlar.splice(0, S.pomo.oturumlar.length - 400);
     // Pomodoro bir göreve bağlıysa, odak süresini o göreve de yaz (görev başına toplam çalışma)
     if (S.pomo.bind && S.pomo.bind.tip === "gorev") {
       const g = (S.tasks || []).find(t => t.id === S.pomo.bind.id);
