@@ -39,7 +39,7 @@ function pomoSure(mod) {
 function pomoSureyiBagaGoreAyarla() {
   const dk = pomoDersDk();
   if (pomo.calisiyor) {
-    if (dk) bilgiGoster(`Sayaç çalışıyor: ${dersSureMetni(dk)} bir sonraki odak turunda uygulanacak.`);
+    if (dk) bilgiGoster(`${ceviri("m.sayac_calisiyor", null, "Sayaç çalışıyor:")} ${dersSureMetni(dk)} ${ceviri("m.bir_sonraki_odak_turunda_uygulanacak", null, "bir sonraki odak turunda uygulanacak.")}`);
     return;
   }
   // Molada ders seçildiyse odağa geç; aksi halde sadece odak süresini güncelle
@@ -50,7 +50,7 @@ function pomoSureyiBagaGoreAyarla() {
     pomoRender();
   }
 }
-function pomoModEtiket(mod) { return mod === "focus" ? "Odak" : mod === "short" ? "Kısa Mola" : "Uzun Mola"; }
+function pomoModEtiket(mod) { return mod === "focus" ? ceviri("m.odak", null, "Odak") : mod === "short" ? ceviri("m.kisa_mola", null, "Kısa Mola") : ceviri("m.uzun_mola", null, "Uzun Mola"); }
 function pomoBugun() {
   if (!S || !S.pomo || !S.pomo.stats) return { sayi: 0, dk: 0 };
   return S.pomo.stats[todayKey] || { sayi: 0, dk: 0 };
@@ -96,7 +96,7 @@ function pomoKaydet(tamamlananMod) {
       if (g) { g.odakDk = (+g.odakDk || 0) + dk; g.pomo = (+g.pomo || 0) + 1; }
     }
     pomo.tur += 1;
-    bildirimEkle("success", "Pomodoro tamamlandı 🍅", `Bir odak turu bitti. Toplam: ${b.sayi}`, "pomo-" + gun + "-" + b.sayi);
+    bildirimEkle("success", ceviri("m.pomodoro_tamamlandi", null, "Pomodoro tamamlandı 🍅"), `${ceviri("m.bir_odak_turu_bitti_toplam", null, "Bir odak turu bitti. Toplam:")} ${b.sayi}`, "pomo-" + gun + "-" + b.sayi);
   }
   kaydet();
 }
@@ -128,8 +128,8 @@ function pomoRender() {
   const startBtn = $("pomoStart");
   if (startBtn) {
     startBtn.innerHTML = pomo.calisiyor
-      ? `<svg width="18" height="18"><use href="#i-pause"/></svg><span id="pomoStartLabel">Duraklat</span>`
-      : `<svg width="18" height="18"><use href="#i-play"/></svg><span id="pomoStartLabel">Başlat</span>`;
+      ? `<svg width="18" height="18"><use href="#i-pause"/></svg><span id="pomoStartLabel">${ceviri("m.duraklat", null, "Duraklat")}</span>`
+      : `<svg width="18" height="18"><use href="#i-play"/></svg><span id="pomoStartLabel">${ceviri("m.baslat", null, "Başlat")}</span>`;
   }
   pomoStatsGuncelle();
   pomoBindRender();
@@ -218,14 +218,14 @@ function pomoBindRender() {
     if (!ad2) {
       // Bağlı kayıt silinmiş (ör. başka cihazdan): seçimi bırak, "Seçili" yazısı asılı kalmasın
       S.pomo.bind = null;
-      label.textContent = "Görev/Ders seç";
+      label.textContent = ceviri("m.gorev_ders_sec", null, "Görev/Ders seç");
       btn.classList.remove("active");
       return;
     }
     label.textContent = ad2;
     btn.classList.add("active");
   } else {
-    label.textContent = "Görev/Ders seç";
+    label.textContent = ceviri("m.gorev_ders_sec", null, "Görev/Ders seç");
     btn.classList.remove("active");
   }
 }
@@ -244,19 +244,19 @@ function pomoBindAc() {
     const items = S.projeler.filter(p => p.durum !== "tamam");
     list.innerHTML = items.length
       ? items.map(p => `<button type="button" class="pomo-bind-item ders" data-pomo-bind="proje" data-id="${p.id}"><span class="pbi-dot"></span><span>${esc(p.ad)}</span></button>`).join("")
-      : `<p class="pomo-bind-empty">Açık proje yok.</p>`;
+      : `<p class="pomo-bind-empty">${ceviri("m.acik_proje_yok", null, "Açık proje yok.")}</p>`;
     return;
   }
   if (tip === "gorev") {
     const items = (S.tasks || []).filter(t => !t.done);
     list.innerHTML = items.length
       ? items.map(t => `<button type="button" class="pomo-bind-item" data-pomo-bind="gorev" data-id="${t.id}"><span class="pbi-dot"></span><span>${esc(t.t)}</span></button>`).join("")
-      : `<p class="pomo-bind-empty">Bekleyen görev yok.</p>`;
+      : `<p class="pomo-bind-empty">${ceviri("m.bekleyen_gorev_yok", null, "Bekleyen görev yok.")}</p>`;
   } else {
     const items = (S.dersler || []);
     list.innerHTML = items.length
       ? items.slice().sort((a, b) => ((+a.gun + 6) % 7) - ((+b.gun + 6) % 7) || dersSirala(a, b)).map(d => `<button type="button" class="pomo-bind-item ders" data-pomo-bind="ders" data-id="${d.id}"><span class="pbi-dot"></span><span>${esc(d.ad)}${d.kod ? ` · ${esc(d.kod)}` : ""}<small class="pbi-sure">${GUNLER_KISA[+d.gun] || ""} ${esc(d.bas)}–${esc(d.bit)} · ${dersSureMetni(dersSuresi(d))}</small></span></button>`).join("")
-      : `<p class="pomo-bind-empty">Henüz ders yok.</p>`;
+      : `<p class="pomo-bind-empty">${ceviri("m.henuz_ders_yok", null, "Henüz ders yok.")}</p>`;
   }
 }
 

@@ -30,13 +30,13 @@ function acOrtalamaCiz() {
   if (!S || (!ortEl && !altEl)) return;
   const nh = nhOrtalama();
   const courses = S.courses || [];
-  let deger = "—", alt = "Henüz not girilmedi";
+  let deger = "—", alt = ceviri("m.henuz_not_girilmedi", null, "Henüz not girilmedi");
   if (nh.sayi) {
     deger = nh.gpa.toFixed(2);
-    alt = `4'lük · ${nh.sayi} ders, ${nh.krediTop} kredi`;
+    alt = ceviri("m.ort_4luk", { n: nh.sayi, kredi: nh.krediTop }, "4'lük · {n} ders, {kredi} kredi");
   } else if (courses.length) {
     deger = (courses.reduce((t, c) => t + (+c.g || 0), 0) / courses.length).toFixed(1);
-    alt = `100'lük · ${courses.length} ders üzerinden`;
+    alt = ceviri("m.ort_100luk", { n: courses.length }, "100'lük · {n} ders üzerinden");
   }
   if (ortEl) ortEl.textContent = deger;
   if (altEl) altEl.textContent = alt;
@@ -58,25 +58,25 @@ function nhSonucCiz() {
   });
   acOrtalamaCiz(); // Akademik sayfanın üstündeki "Dönem Ortalaması" da yazarken güncellensin
   el.innerHTML = sayi
-    ? `<div><span>Dönem ortalaması</span><b>${(puanTop / krediTop).toFixed(2)}</b><small>/ 4.00</small></div>
-       <div><span>Hesaba katılan</span><b>${sayi}</b><small>ders · ${krediTop} kredi</small></div>`
-    : `<p class="nh-bos">Ders ekleyip kredi ve final notunu girince ortalaman burada hesaplanır.</p>`;
+    ? `<div><span>${ceviri("m.donem_ortalamasi", null, "Dönem ortalaması")}</span><b>${(puanTop / krediTop).toFixed(2)}</b><small>/ 4.00</small></div>
+       <div><span>${ceviri("m.hesaba_katilan", null, "Hesaba katılan")}</span><b>${sayi}</b><small>${ceviri("m.nh_ders_kredi", { kredi: krediTop }, "ders · {kredi} kredi")}</small></div>`
+    : `<p class="nh-bos">${ceviri("m.nh_bos", null, "Ders ekleyip kredi ve final notunu girince ortalaman burada hesaplanır.")}</p>`;
 }
 function notHesapCiz() {
   const govde = $("nhSatirlar");
   if (!govde || !S) return;
   const oranEl = document.querySelector('[data-act="nh-oran"]');
   if (oranEl && document.activeElement !== oranEl) oranEl.value = S.vizeOrani ?? 40;
-  const sayiAlani = (n, alan, ust) => `<input type="number" inputmode="decimal" min="0" max="${ust}" value="${n[alan] === "" ? "" : n[alan]}" data-act="nh" data-id="${n.id}" data-alan="${alan}" aria-label="${alan}">`;
+  const sayiAlani = (n, alan, ust) => `<input type="number" inputmode="decimal" min="0" max="${ust}" value="${n[alan] === "" ? "" : n[alan]}" data-act="nh" data-id="${n.id}" data-alan="${alan}" aria-label="${esc(ceviri("nhalan." + alan, null, alan))}">`;
   govde.innerHTML = (S.notHesap || []).map(n => `<tr data-id="${n.id}">
-      <td><input type="text" maxlength="40" value="${esc(n.ad)}" placeholder="Ders adı" data-act="nh" data-id="${n.id}" data-alan="ad" aria-label="Ders adı"></td>
+      <td><input type="text" maxlength="40" value="${esc(n.ad)}" placeholder="${esc(ceviri("m.ders_adi", null, "Ders adı"))}" data-act="nh" data-id="${n.id}" data-alan="ad" aria-label="${esc(ceviri("m.ders_adi", null, "Ders adı"))}"></td>
       <td>${sayiAlani(n, "kredi", 30)}</td>
       <td>${sayiAlani(n, "vize", 100)}</td>
       <td>${sayiAlani(n, "final", 100)}</td>
       <td class="nh-not">–</td>
       <td class="nh-harf">–</td>
-      <td><button type="button" class="task-del" data-act="nh-sil" data-id="${n.id}" aria-label="Dersi sil"><svg width="14" height="14"><use href="#i-trash"/></svg></button></td>
-    </tr>`).join("") || `<tr><td colspan="7" class="nh-bos">Henüz ders yok. "+ Ders ekle" ile başla.</td></tr>`;
+      <td><button type="button" class="task-del" data-act="nh-sil" data-id="${n.id}" aria-label="${esc(ceviri("m.dersi_sil", null, "Dersi sil"))}"><svg width="14" height="14"><use href="#i-trash"/></svg></button></td>
+    </tr>`).join("") || `<tr><td colspan="7" class="nh-bos">${ceviri("m.nh_ders_yok", null, 'Henüz ders yok. "+ Ders ekle" ile başla.')}</td></tr>`;
   nhSonucCiz();
 }
 // Yazarken tabloyu yeniden çizme (odak kaybolmasın); sadece veriyi ve sonuçları güncelle
@@ -148,7 +148,7 @@ const YK_ALAN_DERSLER = {
   soz: ["Edebiyat", "Tarih", "Coğrafya", "Felsefe Grubu"],
 };
 const YK_SIRA = ["", "calisiyor", "bitti", "tekrar"];
-const YK_ETIKET = { "": "Başlanmadı", calisiyor: "Çalışılıyor", bitti: "Bitti", tekrar: "Tekrar gerekli" };
+const YK_ETIKET = { "": ceviri("m.baslanmadi", null, "Başlanmadı"), calisiyor: ceviri("m.calisiliyor", null, "Çalışılıyor"), bitti: ceviri("m.bitti", null, "Bitti"), tekrar: ceviri("m.tekrar_gerekli", null, "Tekrar gerekli") };
 let ykSinav = "tyt";
 const ykAcikDersler = new Set();
 const ykAnahtar = (sinav, ders, konu) => `${sinav}|${ders}|${konu}`;
@@ -175,11 +175,11 @@ function yksKonuCiz() {
     YKS_KONULAR[ykSinav][d].forEach(k => { if ((S.yksKonu || {})[ykAnahtar(ykSinav, d, k)] === "tekrar") tekrarListe.push({ d, k }); });
   });
   const genelYuzde = toplam ? Math.round(puan / toplam * 100) : 0;
-  if ($("ykGenel")) $("ykGenel").innerHTML = `<div class="yk-genel-bar"><span style="width:${genelYuzde}%"></span></div><b>%${genelYuzde}</b><small>${ykSinav.toUpperCase()} genel ilerleme</small>`;
+  if ($("ykGenel")) $("ykGenel").innerHTML = `<div class="yk-genel-bar"><span style="width:${genelYuzde}%"></span></div><b>%${genelYuzde}</b><small>${ykSinav.toUpperCase()} ${ceviri("m.genel_ilerleme", null, "genel ilerleme")}</small>`;
   const tk = $("ykTekrar");
   if (tk) {
     tk.hidden = !tekrarListe.length;
-    tk.innerHTML = tekrarListe.length ? `<b>🔁 Tekrar gereken ${tekrarListe.length} konu:</b> ${tekrarListe.slice(0, 8).map(x => `<span>${esc(x.k)} <small>${esc(x.d)}</small></span>`).join("")}${tekrarListe.length > 8 ? `<span>+${tekrarListe.length - 8} daha</span>` : ""}` : "";
+    tk.innerHTML = tekrarListe.length ? `<b>${ceviri("m.yk_tekrar_gereken", { n: tekrarListe.length }, "🔁 Tekrar gereken {n} konu:")}</b> ${tekrarListe.slice(0, 8).map(x => `<span>${esc(x.k)} <small>${esc(x.d)}</small></span>`).join("")}${tekrarListe.length > 8 ? `<span>+${tekrarListe.length - 8} ${ceviri("m.daha", null, "daha")}</span>` : ""}` : "";
   }
   el.innerHTML = dersler.map(d => {
     const i = ykIlerleme(ykSinav, d);
@@ -189,12 +189,12 @@ function yksKonuCiz() {
       <button type="button" class="yk-ders-bas" data-yk-ders="${esc(d)}" aria-expanded="${acik}">
         <span class="yk-ders-ad">${esc(d)}</span>
         <span class="yk-ders-bar"><span style="width:${yuzde}%"></span></span>
-        <span class="yk-ders-sayi">${i.bitti}/${i.toplam}${i.tekrar ? ` <em>· ${i.tekrar} tekrar</em>` : ""}</span>
+        <span class="yk-ders-sayi">${i.bitti}/${i.toplam}${i.tekrar ? ` <em>· ${i.tekrar} ${ceviri("m.tekrar_birim", null, "tekrar")}</em>` : ""}</span>
         <span class="yk-ok" aria-hidden="true">›</span>
       </button>
       ${acik ? `<div class="yk-konular">${YKS_KONULAR[ykSinav][d].map(k => {
         const durum = (S.yksKonu || {})[ykAnahtar(ykSinav, d, k)] || "";
-        return `<button type="button" class="yk-konu yk-${durum || "bos"}" data-yk-konu="${esc(k)}" data-yk-d="${esc(d)}" title="${YK_ETIKET[durum]}: dokununca değişir" aria-label="${esc(k)}: ${YK_ETIKET[durum]}">${esc(k)}</button>`;
+        return `<button type="button" class="yk-konu yk-${durum || "bos"}" data-yk-konu="${esc(k)}" data-yk-d="${esc(d)}" title="${esc(ceviri("m.yk_dokun_degisir", { durum: YK_ETIKET[durum] }, "{durum}: dokununca değişir"))}" aria-label="${esc(k)}: ${YK_ETIKET[durum]}">${esc(k)}</button>`;
       }).join("")}</div>` : ""}
     </div>`;
   }).join("");
@@ -255,15 +255,15 @@ function bugunAkisi() {
   const ekle = o => ogeler.push(o);
   if (S.mode === "student") {
     bugunDersler().forEach(d => ekle({ saat: d.bas, bitis: d.bit, ikon: "🎓", baslik: d.ad, alt: [d.sinif, d.hoca].filter(Boolean).join(" · "), tur: "ders" }));
-    (S.sinavlar || []).filter(s => s.tarih === todayKey).forEach(s => ekle({ saat: s.saat || "", ikon: "📝", baslik: s.ad, alt: s.tur + (s.yer ? " · " + s.yer : ""), tur: "sinav", vurgu: true }));
-    (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).forEach(o => ekle({ saat: "", ikon: "📚", baslik: o.ad, alt: (o.ders ? o.ders + " · " : "") + "bugün teslim", tur: "odev", vurgu: true }));
+    (S.sinavlar || []).filter(s => s.tarih === todayKey).forEach(s => ekle({ saat: s.saat || "", ikon: "📝", baslik: s.ad, alt: sinavTurAdi(s.tur) + (s.yer ? " · " + s.yer : ""), tur: "sinav", vurgu: true }));
+    (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).forEach(o => ekle({ saat: "", ikon: "📚", baslik: o.ad, alt: (o.ders ? o.ders + " · " : "") + ceviri("m.bugun_teslim_2", null, "bugün teslim"), tur: "odev", vurgu: true }));
   } else {
-    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", ikon: "👥", baslik: t.baslik, alt: t.sure ? t.sure + " dk" : "", tur: "toplanti" }));
+    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", ikon: "👥", baslik: t.baslik, alt: t.sure ? t.sure + " " + ceviri("m.dk_birim", null, "dk") : "", tur: "toplanti" }));
     (S.planItems || []).filter(p => +p.gun === bugunGunNo).forEach(p => ekle({ saat: p.saat || "", ikon: "🗂️", baslik: p.baslik, alt: planKategoriEtiket(p.kategori), tur: "plan" }));
   }
-  (S.events[todayKey] || []).forEach(e => ekle({ saat: e.time && e.time !== "00:00" ? e.time : "", ikon: "📅", baslik: e.t, alt: e.type, tur: "etkinlik" }));
+  (S.events[todayKey] || []).forEach(e => ekle({ saat: e.time && e.time !== "00:00" ? e.time : "", ikon: "📅", baslik: e.t, alt: ceviri("tur." + e.type, null, e.type), tur: "etkinlik" }));
   (S.tasks || []).filter(t => !t.done && t.son && t.son <= todayKey).forEach(t => ekle({
-    saat: "", ikon: "", baslik: t.t, alt: t.son < todayKey ? `Gecikti · ${gunEtiket(t.son)}` : "Son gün bugün",
+    saat: "", ikon: "", baslik: t.t, alt: t.son < todayKey ? `${ceviri("m.gecikti_3", null, "Gecikti ·")} ${gunEtiket(t.son)}` : ceviri("m.son_gun_bugun_2", null, "Son gün bugün"),
     tur: "gorev", gorev: t, gecikti: t.son < todayKey,
   }));
   // Saatliler saat sırasıyla önce (dakikaya çevrilerek: "9:00" metin olarak "10:00"dan sonra gelirdi),
@@ -279,8 +279,8 @@ function bugunCiz() {
   const chip = $("seriChip");
   if (chip) {
     chip.hidden = seri === 0;
-    chip.textContent = `🔥 ${seri} gün seri`;
-    chip.title = `En uzun serin: ${enUzun} gün` + (bugunAktif ? "" : " · Seriyi sürdürmek için bugün bir görev tamamla ya da bir Pomodoro yap");
+    chip.textContent = ceviri("m.seri_chip", { n: seri }, "🔥 {n} gün seri");
+    chip.title = ceviri("m.seri_en_uzun", { n: enUzun }, "En uzun serin: {n} gün") + (bugunAktif ? "" : ceviri("m.seriyi_surdurmek_icin_bugun_bir_gore", null, " · Seriyi sürdürmek için bugün bir görev tamamla ya da bir Pomodoro yap"));
     chip.classList.toggle("bekliyor", !bugunAktif);
   }
   const akis = bugunAkisi();
@@ -289,13 +289,13 @@ function bugunCiz() {
   const bekleyen = (S.tasks || []).filter(t => !t.done).length;
   const stat = (sayi, etiket, ikon, view) => `<button type="button" class="bugun-stat" ${view ? `data-view="${view}"` : ""}><span class="bs-ikon">${ikon}</span><b>${sayi}</b><span>${etiket}</span></button>`;
   if ($("bugunStatlar")) $("bugunStatlar").innerHTML =
-    stat(akis.length, "bugünün akışı", "🗓️", "") +
-    stat(tamamBugun, "bugün tamamlanan", "✅", "tasks") +
-    stat(odakDk ? odakDk + " dk" : "0 dk", "bugün odak", "⏱️", "") +
-    stat(bekleyen, "bekleyen görev", "📋", "tasks");
-  if ($("bugunAkisSayi")) $("bugunAkisSayi").textContent = akis.length ? `${akis.length} öğe` : "Boş";
+    stat(akis.length, ceviri("m.bugunun_akisi", null, "bugünün akışı"), "🗓️", "") +
+    stat(tamamBugun, ceviri("m.bugun_tamamlanan", null, "bugün tamamlanan"), "✅", "tasks") +
+    stat((odakDk || 0) + " " + ceviri("m.dk_birim", null, "dk"), ceviri("m.bugun_odak", null, "bugün odak"), "⏱️", "") +
+    stat(bekleyen, ceviri("m.bekleyen_gorev", null, "bekleyen görev"), "📋", "tasks");
+  if ($("bugunAkisSayi")) $("bugunAkisSayi").textContent = akis.length ? ceviri("m.akis_oge", { n: akis.length }, "{n} öğe") : ceviri("m.bos_2", null, "Boş");
   if (!akis.length) {
-    akisEl.innerHTML = `<li class="bugun-bos"><span>🎉</span><div><b>Bugün için planlanmış bir şey yok.</b><small>Sağ alttaki + ile görev, etkinlik ya da ${S.mode === "work" ? "toplantı" : "sınav"} ekleyebilirsin.</small></div></li>`;
+    akisEl.innerHTML = `<li class="bugun-bos"><span>🎉</span><div><b>${ceviri("m.bugun_plan_yok", null, "Bugün için planlanmış bir şey yok.")}</b><small>${S.mode === "work" ? ceviri("m.bugun_bos_ipucu_is", null, "Sağ alttaki + ile görev, etkinlik ya da toplantı ekleyebilirsin.") : ceviri("m.bugun_bos_ipucu_ogr", null, "Sağ alttaki + ile görev, etkinlik ya da sınav ekleyebilirsin.")}</small></div></li>`;
     return;
   }
   const simdi = new Date(); const simdiDk = simdi.getHours() * 60 + simdi.getMinutes();
@@ -303,13 +303,13 @@ function bugunCiz() {
     const gecti = o.saat && (o.bitis ? saatDk(o.bitis) : saatDk(o.saat) + 60) < simdiDk;
     const suAn = o.saat && o.bitis && saatDk(o.saat) <= simdiDk && simdiDk < saatDk(o.bitis);
     const sol = o.tur === "gorev"
-      ? `<input type="checkbox" data-act="task-toggle" data-id="${o.gorev.id}" aria-label="Tamamla: ${esc(o.baslik)}">`
+      ? `<input type="checkbox" data-act="task-toggle" data-id="${o.gorev.id}" aria-label="${esc(ceviri("m.tamamla_x", { ad: o.baslik }, "Tamamla: {ad}"))}">`
       : `<span class="ba-ikon">${o.ikon}</span>`;
     return `<li class="bugun-oge tur-${o.tur} ${o.vurgu ? "vurgu" : ""} ${o.gecikti ? "gecikti" : ""} ${gecti ? "gecti" : ""} ${suAn ? "su-an" : ""}">
       <span class="ba-saat">${o.saat ? esc(o.saat) + (o.bitis ? `<small>${esc(o.bitis)}</small>` : "") : "—"}</span>
       ${sol}
       <div class="ba-metin"><b>${esc(o.baslik)}</b>${o.alt ? `<small>${esc(o.alt)}</small>` : ""}</div>
-      ${suAn ? `<span class="ba-etiket">Şu an</span>` : ""}
+      ${suAn ? `<span class="ba-etiket">${ceviri("m.su_an_2", null, "Şu an")}</span>` : ""}
     </li>`;
   }).join("");
 }
@@ -338,27 +338,27 @@ function aylikRaporCiz() {
   // Haftanın günlerine göre dağılım (Pzt..Paz)
   const haftaGunu = [0, 0, 0, 0, 0, 0, 0];
   gunler.forEach((k, i) => { haftaGunu[(tarihOku(k).getDay() + 6) % 7] += puan[i]; });
-  const enCokHaftaGunu = haftaGunu.some(v => v > 0) ? ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"][haftaGunu.indexOf(Math.max(...haftaGunu))] : "—";
+  const enCokHaftaGunu = haftaGunu.some(v => v > 0) ? GUNLER[(haftaGunu.indexOf(Math.max(...haftaGunu)) + 1) % 7] : "—";
   const sinavSayi = (S.sinavlar || []).filter(s => s.tarih.startsWith(buAy)).length;
-  const fark = (a, b) => b === 0 ? (a ? "yeni" : "") : `${a >= b ? "▲" : "▼"} %${Math.round(Math.abs(a - b) / b * 100)}`;
-  const saat = dk => dk >= 60 ? `${Math.floor(dk / 60)} sa ${dk % 60 ? (dk % 60) + " dk" : ""}`.trim() : `${dk} dk`;
-  if ($("raporBaslik")) $("raporBaslik").textContent = `${aylar[m]} ${y} Raporu`;
+  const fark = (a, b) => b === 0 ? (a ? ceviri("m.rapor_yeni", null, "yeni") : "") : `${a >= b ? "▲" : "▼"} %${Math.round(Math.abs(a - b) / b * 100)}`;
+  const saat = dk => dk >= 60 ? `${Math.floor(dk / 60)} ${ceviri("m.sa_birim", null, "sa")} ${dk % 60 ? (dk % 60) + " " + ceviri("m.dk_birim", null, "dk") : ""}`.trim() : `${dk} ${ceviri("m.dk_birim", null, "dk")}`;
+  if ($("raporBaslik")) $("raporBaslik").textContent = `${aylar[m]} ${y} ${ceviri("m.raporu", null, "Raporu")}`;
   const enCok = Math.max(...puan, 1);
   el.innerHTML = `
     <div class="rapor-kartlar">
-      <div><span>Tamamlanan görev</span><b>${bu.length}</b><small class="${bu.length >= once.length ? "artis" : "azalis"}">${fark(bu.length, once.length)}</small></div>
-      <div><span>Odak süresi</span><b>${saat(odakBu)}</b><small class="${odakBu >= odakOnce ? "artis" : "azalis"}">${fark(odakBu, odakOnce)}</small></div>
-      <div><span>Aktif gün</span><b>${aktifSayi}<em>/${gunSayisi}</em></b></div>
-      <div><span>${S.mode === "work" ? "Toplantı" : "Sınav"}</span><b>${S.mode === "work" ? (S.toplantilar || []).filter(t => t.tarih.startsWith(buAy)).length : sinavSayi}</b></div>
+      <div><span>${ceviri("m.tamamlanan_gorev", null, "Tamamlanan görev")}</span><b>${bu.length}</b><small class="${bu.length >= once.length ? "artis" : "azalis"}">${fark(bu.length, once.length)}</small></div>
+      <div><span>${ceviri("m.odak_suresi", null, "Odak süresi")}</span><b>${saat(odakBu)}</b><small class="${odakBu >= odakOnce ? "artis" : "azalis"}">${fark(odakBu, odakOnce)}</small></div>
+      <div><span>${ceviri("m.aktif_gun", null, "Aktif gün")}</span><b>${aktifSayi}<em>/${gunSayisi}</em></b></div>
+      <div><span>${S.mode === "work" ? ceviri("m.toplanti_2", null, "Toplantı") : ceviri("m.sinav_2", null, "Sınav")}</span><b>${S.mode === "work" ? (S.toplantilar || []).filter(t => t.tarih.startsWith(buAy)).length : sinavSayi}</b></div>
     </div>
-    <div class="rapor-grafik" aria-label="Günlere göre etkinlik">
-      ${gunler.map((k, i) => `<span title="${i + 1} ${aylar[m]}: ${gunGorev[i]} görev, ${gunOdak[i]} dk odak" style="height:${puan[i] ? Math.max(6, Math.round(puan[i] / enCok * 100)) : 2}%" class="${k === todayKey ? "bugun" : ""}"></span>`).join("")}
+    <div class="rapor-grafik" aria-label="${esc(ceviri("m.gunlere_gore_etkinlik", null, "Günlere göre etkinlik"))}">
+      ${gunler.map((k, i) => `<span title="${esc(ceviri("m.gun_ozet_title", { gun: `${i + 1} ${aylar[m]}`, gorev: gunGorev[i], dk: gunOdak[i] }, "{gun}: {gorev} görev, {dk} dk odak"))}" style="height:${puan[i] ? Math.max(6, Math.round(puan[i] / enCok * 100)) : 2}%" class="${k === todayKey ? "bugun" : ""}"></span>`).join("")}
     </div>
     <ul class="rapor-notlar">
-      <li>📈 En verimli gün: <b>${enIyi >= 0 ? `${enIyi + 1} ${aylar[m]}` : "—"}</b>${enIyi >= 0 ? ` (${gunGorev[enIyi]} görev, ${gunOdak[enIyi]} dk odak)` : ""}</li>
-      <li>📆 En çok çalıştığın gün: <b>${enCokHaftaGunu}</b></li>
-      <li>🔥 En uzun serin: <b>${seriHesapla().enUzun} gün</b></li>
-      ${bu.length || odakBu ? "" : "<li>Bu ay için henüz kayıt yok. Görev tamamladıkça ve Pomodoro yaptıkça rapor dolacak.</li>"}
+      <li>${ceviri("m.rapor_en_verimli", null, "📈 En verimli gün:")} <b>${enIyi >= 0 ? `${enIyi + 1} ${aylar[m]}` : "—"}</b>${enIyi >= 0 ? " " + ceviri("m.gorev_dk_parantez", { gorev: gunGorev[enIyi], dk: gunOdak[enIyi] }, "({gorev} görev, {dk} dk odak)") : ""}</li>
+      <li>${ceviri("m.en_cok_calistigin_gun", null, "📆 En çok çalıştığın gün:")} <b>${enCokHaftaGunu}</b></li>
+      <li>${ceviri("m.en_uzun_serin", null, "🔥 En uzun serin:")} <b>${seriHesapla().enUzun} ${ceviri("m.gun_2", null, "gün")}</b></li>
+      ${bu.length || odakBu ? "" : `<li>${ceviri("m.rapor_bos", null, "Bu ay için henüz kayıt yok. Görev tamamladıkça ve Pomodoro yaptıkça rapor dolacak.")}</li>`}
     </ul>`;
   document.querySelector('[data-rapor-ay="1"]').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
 }
@@ -407,18 +407,18 @@ function haftalikOzetCiz() {
   const gecikmis = (S.tasks || []).filter(t => !t.done && t.son && gunFarki(t.son) < 0).length;
   const ilk = tarihOku(gunler[0]), son = tarihOku(gunler[6]);
   if ($("ozetAralik")) $("ozetAralik").textContent = `${ilk.getDate()} ${aylar[ilk.getMonth()].slice(0, 3)} – ${son.getDate()} ${aylar[son.getMonth()].slice(0, 3)}`;
-  const saatMetni = dk => dk >= 60 ? `${Math.floor(dk / 60)} sa ${dk % 60 ? (dk % 60) + " dk" : ""}`.trim() : `${dk} dk`;
+  const saatMetni = dk => dk >= 60 ? `${Math.floor(dk / 60)} ${ceviri("m.sa_birim", null, "sa")} ${dk % 60 ? (dk % 60) + " " + ceviri("m.dk_birim", null, "dk") : ""}`.trim() : `${dk} ${ceviri("m.dk_birim", null, "dk")}`;
   el.innerHTML = `
-    <div class="ozet-sayi"><b>${toplamGorev}</b><span>tamamlanan görev</span></div>
-    <div class="ozet-sayi"><b>${saatMetni(toplamDk)}</b><span>odak süresi</span></div>
-    <div class="ozet-sayi ${gecikmis ? "uyari" : ""}"><b>${gecikmis}</b><span>gecikmiş görev</span></div>`;
+    <div class="ozet-sayi"><b>${toplamGorev}</b><span>${ceviri("m.tamamlanan_gorev_2", null, "tamamlanan görev")}</span></div>
+    <div class="ozet-sayi"><b>${saatMetni(toplamDk)}</b><span>${ceviri("m.odak_suresi_2", null, "odak süresi")}</span></div>
+    <div class="ozet-sayi ${gecikmis ? "uyari" : ""}"><b>${gecikmis}</b><span>${ceviri("m.gecikmis_gorev", null, "gecikmiş görev")}</span></div>`;
   // Günlük çubuk grafik: yükseklik o günün "puanı" (1 görev = 25 dk odak sayılır)
   const puan = gunler.map((_, i) => gorevSay[i] * 25 + odakDk[i]);
   const enCok = Math.max(...puan, 1);
   if ($("ozetGrafik")) $("ozetGrafik").innerHTML = gunler.map((k, i) => {
     const gelecek = k > todayKey;
     const yuzde = Math.round(puan[i] / enCok * 100);
-    return `<div class="ozet-gun ${k === todayKey ? "bugun" : ""} ${gelecek ? "gelecek" : ""}" title="${GUNLER_KISA[tarihOku(k).getDay()]}: ${gorevSay[i]} görev, ${odakDk[i]} dk odak">
+    return `<div class="ozet-gun ${k === todayKey ? "bugun" : ""} ${gelecek ? "gelecek" : ""}" title="${esc(ceviri("m.gun_ozet_title", { gun: GUNLER_KISA[tarihOku(k).getDay()], gorev: gorevSay[i], dk: odakDk[i] }, "{gun}: {gorev} görev, {dk} dk odak"))}">
       <div class="ozet-cubuk"><span style="height:${puan[i] ? Math.max(6, yuzde) : 0}%"></span></div>
       <small>${GUNLER_KISA[tarihOku(k).getDay()]}</small>
     </div>`;
@@ -426,9 +426,9 @@ function haftalikOzetCiz() {
   let not = "";
   if (puan.some(p => p > 0)) {
     const enIyi = puan.indexOf(Math.max(...puan));
-    not = `En verimli günün: <b>${GUNLER_KISA[tarihOku(gunler[enIyi]).getDay()]}</b> (${gorevSay[enIyi]} görev, ${odakDk[enIyi]} dk odak).`;
+    not = `${ceviri("m.en_verimli_gunun", null, "En verimli günün:")} <b>${GUNLER_KISA[tarihOku(gunler[enIyi]).getDay()]}</b> ${ceviri("m.gorev_dk_parantez", { gorev: gorevSay[enIyi], dk: odakDk[enIyi] }, "({gorev} görev, {dk} dk odak)")}.`;
   } else {
-    not = "Bu hafta henüz tamamlanan görev ya da Pomodoro yok. Küçük bir görevle başla!";
+    not = ceviri("m.bu_hafta_henuz_tamamlanan_gorev_ya_d", null, "Bu hafta henüz tamamlanan görev ya da Pomodoro yok. Küçük bir görevle başla!");
   }
   if ($("ozetNot")) $("ozetNot").innerHTML = not;
 }
@@ -442,12 +442,12 @@ function geriSayimCiz() {
   kart.hidden = !sinav;
   if (!sinav) return;
   const fark = gunFarki(sinav.tarih);
-  const sayi = fark === 0 ? "Bugün" : fark === 1 ? "Yarın" : fark;
+  const sayi = fark === 0 ? ceviri("m.bugun", null, "Bugün") : fark === 1 ? ceviri("m.yarin", null, "Yarın") : fark;
   el.innerHTML = `
-    <div class="gs-sayi ${fark <= 3 ? "yakin" : ""}">${sayi}${fark > 1 ? "<small>gün kaldı</small>" : ""}</div>
+    <div class="gs-sayi ${fark <= 3 ? "yakin" : ""}">${sayi}${fark > 1 ? `<small>${ceviri("m.gun_kaldi_kisa", null, "gün kaldı")}</small>` : ""}</div>
     <div class="gs-bilgi">
       <b>${esc(sinav.ad)}</b>
-      <span>${esc(sinav.tur || "Sınav")} · ${gunEtiket(sinav.tarih)}${sinav.saat ? " · " + esc(sinav.saat) : ""}${sinav.yer ? " · " + esc(sinav.yer) : ""}</span>
+      <span>${esc(sinavTurAdi(sinav.tur) || ceviri("m.sinav_2", null, "Sınav"))} · ${gunEtiket(sinav.tarih)}${sinav.saat ? " · " + esc(sinav.saat) : ""}${sinav.yer ? " · " + esc(sinav.yer) : ""}</span>
     </div>`;
 }
 
@@ -502,7 +502,7 @@ function ciz() {
       const ev = gunEvents(kk);
       h += `<button type="button" class="cell ${kk === todayKey ? "today" : ""} ${kk === sel ? "sel" : ""} ${ev.length ? "has" : ""}" data-act="big" data-date="${kk}"><span class="n">${g}</span>` +
         ev.slice(0, 3).map(e => `<span class="ce ${sinif[e.type] || "event"}">${esc(e.time)} ${esc(e.t)}</span>`).join("") +
-        (ev.length > 3 ? `<small>+${ev.length - 3} daha</small>` : "") + `</button>`;
+        (ev.length > 3 ? `<small>+${ev.length - 3} ${ceviri("m.daha", null, "daha")}</small>` : "") + `</button>`;
     }
     for (let i = (bosluk + gunler) % 7; i && i < 7; i++) h += `<div class="cell dim"></div>`;
     bigGrid.innerHTML = h;
@@ -515,39 +515,39 @@ function ciz() {
   if ($("bars")) {
     $("bars").innerHTML = S.courses.length
       ? S.courses.map((c, i) => `<span title="${esc(c.n)}: ${c.g}" style="background:${renkler[i % renkler.length]};height:${Math.max(c.g, 3)}%"></span>`).join("")
-      : `<div class="bars-empty">Ekleyince grafik burada görünür.</div>`;
+      : `<div class="bars-empty">${ceviri("m.ekleyince_grafik_burada_gorunur", null, "Ekleyince grafik burada görünür.")}</div>`;
   }
   const ort = S.courses.length ? S.courses.reduce((t, c) => t + c.g, 0) / S.courses.length : 0;
   if ($("gpa")) {
-    $("gpa").textContent = !S.courses.length ? "Henüz kayıt yok"
-      : S.mode === "work" ? `Ortalama ilerleme: %${ort.toFixed(0)}`
-      : `Ortalama: ${ort.toFixed(0)} / 100  (GP: ${(ort / 25).toFixed(2)})`;
+    $("gpa").textContent = !S.courses.length ? ceviri("m.henuz_kayit_yok", null, "Henüz kayıt yok")
+      : S.mode === "work" ? `${ceviri("m.ortalama_ilerleme", null, "Ortalama ilerleme: %")}${ort.toFixed(0)}`
+      : `${ceviri("m.ortalama_2", null, "Ortalama:")} ${ort.toFixed(0)} ${ceviri("m.100_gp", null, "/ 100  (GP:")} ${(ort / 25).toFixed(2)})`;
   }
   notHesapCiz();
   if ($("courses")) {
     $("courses").innerHTML = S.courses.map(c =>
       `<li>${ad("courses", c.id, "n", c.n)}<input type="number" min="0" max="100" value="${c.g}" data-act="grade" data-id="${c.id}">${delBtn("courses", c.id)}</li>`
-    ).join("") || `<li class="empty">Henüz kayıt yok.</li>`;
+    ).join("") || `<li class="empty">${ceviri("m.henuz_kayit_yok_2", null, "Henüz kayıt yok.")}</li>`;
   }
   if ($("deadlines")) {
     $("deadlines").innerHTML = [...S.deadlines].sort((a, b) => a.d.localeCompare(b.d)).map(d =>
       `<li>${ad("deadlines", d.id, "t", d.t)}<span>${gunEtiket(d.d)}</span>${delBtn("deadlines", d.id)}</li>`
-    ).join("") || `<li class="empty">Teslim yok.</li>`;
+    ).join("") || `<li class="empty">${ceviri("m.teslim_yok", null, "Teslim yok.")}</li>`;
   }
 
   const durumlar = ["Beklemede", "Mülakat", "Kabul", "Red"];
   if ($("jobs")) {
     $("jobs").innerHTML = S.jobs.filter(j => eslesir(j.n)).map(j =>
       `<li>${ad("jobs", j.id, "n", j.n)}` +
-      (j.st ? `<select data-act="status" data-id="${j.id}">${durumlar.map(s => `<option ${s === j.st ? "selected" : ""}>${s}</option>`).join("")}</select>`
-            : `<button type="button" class="apply" data-act="apply" data-id="${j.id}">Başvur</button>`) +
+      (j.st ? `<select data-act="status" data-id="${j.id}">${durumlar.map(s => `<option value="${s}" ${s === j.st ? "selected" : ""}>${esc(ceviri("isdurum." + s, null, s))}</option>`).join("")}</select>`
+            : `<button type="button" class="apply" data-act="apply" data-id="${j.id}">${ceviri("m.basvur", null, "Başvur")}</button>`) +
       delBtn("jobs", j.id) + `</li>`
-    ).join("") || `<li class="empty">Henüz kayıt yok.</li>`;
+    ).join("") || `<li class="empty">${ceviri("m.henuz_kayit_yok_2", null, "Henüz kayıt yok.")}</li>`;
   }
   if ($("skills")) {
     $("skills").innerHTML = S.skills.map((s, i) =>
       `<li>${ad("skills", s.id, "n", s.n)}<input type="range" min="0" max="100" value="${s.p}" data-act="skill" data-id="${s.id}" style="accent-color:${renkler[(i + 4) % renkler.length]}"><span class="pct">%${s.p}</span>${delBtn("skills", s.id)}</li>`
-    ).join("") || `<li class="empty">Henüz beceri yok.</li>`;
+    ).join("") || `<li class="empty">${ceviri("m.henuz_beceri_yok", null, "Henüz beceri yok.")}</li>`;
   }
 
   bildirimRozetiGuncelle();

@@ -1,9 +1,9 @@
 // ================= SİLME → GERİ AL =================
 const SILME_ADI = {
-  tasks: "Görev", events: "Etkinlik", courses: "Kayıt", deadlines: "Teslim", jobs: "İş ilanı", skills: "Beceri",
-  hedefler: "Hedef", planItems: "Plan işi", toplantilar: "Toplantı", sprintIsleri: "Sprint işi",
-  kariyerHedefler: "Kariyer hedefi", yksDenemeleri: "Deneme", projeler: "Proje",
-  dersler: "Ders", sinavlar: "Sınav", odevler: "Ödev", basvurular: "Başvuru", kurslar: "Kurs",
+  tasks: ceviri("m.gorev_2", null, "Görev"), events: ceviri("m.etkinlik", null, "Etkinlik"), courses: ceviri("m.kayit", null, "Kayıt"), deadlines: ceviri("m.silme_teslim", null, "Teslim"), jobs: ceviri("m.is_ilani", null, "İş ilanı"), skills: ceviri("m.beceri", null, "Beceri"),
+  hedefler: ceviri("m.hedef", null, "Hedef"), planItems: ceviri("m.plan_isi", null, "Plan işi"), toplantilar: ceviri("m.toplanti_2", null, "Toplantı"), sprintIsleri: ceviri("m.sprint_isi_2", null, "Sprint işi"),
+  kariyerHedefler: ceviri("m.kariyer_hedefi", null, "Kariyer hedefi"), yksDenemeleri: ceviri("m.deneme", null, "Deneme"), projeler: ceviri("m.proje", null, "Proje"),
+  dersler: ceviri("m.ders", null, "Ders"), sinavlar: ceviri("m.sinav_2", null, "Sınav"), odevler: ceviri("m.odev_2", null, "Ödev"), basvurular: ceviri("m.basvuru_2", null, "Başvuru"), kurslar: ceviri("m.kurs", null, "Kurs"),
 };
 let geriAlZamani = null;
 let geriAlVerisi = null;
@@ -76,7 +76,7 @@ function kayitSilGeriAl(list, id) {
   const yedek = silmeYedegi(list, id);
   if (!yedek) return false;
   sil(list, id);
-  geriAlGoster(SILME_ADI[list] ? `${SILME_ADI[list]} silindi` : "Silindi", yedek, yedek.kayit);
+  geriAlGoster(SILME_ADI[list] ? ceviri("m.x_silindi", { ad: SILME_ADI[list] }, "{ad} silindi") : ceviri("m.silindi", null, "Silindi"), yedek, yedek.kayit);
   return true;
 }
 
@@ -85,7 +85,7 @@ function kayitSilGeriAl(list, id) {
 // kurulu uygulama) engellenip hemen "hayır" döndüğü için silme/sıfırlama sessizce çalışmıyordu.
 // Kullanım: if (await onayIste({ baslik, mesaj, onay: "Sil", tehlikeli: true })) { ... }
 let onayCoz = null;
-function onayIste({ baslik = "Emin misin?", mesaj = "", onay = "Devam et", tehlikeli = false } = {}) {
+function onayIste({ baslik = ceviri("m.emin_misin", null, "Emin misin?"), mesaj = "", onay = ceviri("m.devam_et", null, "Devam et"), tehlikeli = false } = {}) {
   const d = $("dlgOnay");
   if (!d) return Promise.resolve(false);
   if (onayCoz) onayCoz(false); // açık kalmış eski bir soru varsa "hayır" say
@@ -113,7 +113,7 @@ if ($("dlgOnay")) $("dlgOnay").addEventListener("close", () => { if (onayCoz) on
 // Boş görev gönderilince tarayıcının kendi uyarısına ek olarak açık bir mesaj göster
 document.addEventListener("invalid", e => {
   const f = e.target.closest && e.target.closest('form[data-form="task"], form[data-form="task-quick"]');
-  if (f && e.target.name === "t") bilgiGoster("Görev adı boş olamaz.");
+  if (f && e.target.name === "t") bilgiGoster(ceviri("m.gorev_adi_bos_olamaz", null, "Görev adı boş olamaz."));
 }, true);
 function geriAl() {
   const g = geriAlVerisi;
@@ -159,9 +159,9 @@ document.addEventListener("keydown", e => {
 });
 
 const delBtn = (list, id) =>
-  `<button type="button" class="x" data-act="del" data-list="${list}" data-id="${id}" aria-label="Sil"><svg width="14" height="14"><use href="#i-x"/></svg></button>`;
+  `<button type="button" class="x" data-act="del" data-list="${list}" data-id="${id}" aria-label="${esc(ceviri("m.sil_etiket", null, "Sil"))}"><svg width="14" height="14"><use href="#i-x"/></svg></button>`;
 const ad = (list, id, field, text) =>
-  `<span data-rename data-list="${list}" data-id="${id}" data-field="${field}" title="Çift tıkla: düzenle">${esc(text)}</span>`;
+  `<span data-rename data-list="${list}" data-id="${id}" data-field="${field}" title="${esc(ceviri("m.cift_tikla_duzenle", null, "Çift tıkla: düzenle"))}">${esc(text)}</span>`;
 const gunEvents = k => ((S && S.events[k]) || []).slice().sort((a, b) => a.time.localeCompare(b.time));
 
 // ============ MOBİL MENÜ ============
@@ -238,7 +238,7 @@ function acProfil() {
   pa.dataset.pending = i;
   profilResimDugmeleri();
   const pn = $("profileName"); if (pn) pn.textContent = S.name;
-  const pr = $("profileRole"); if (pr) pr.textContent = M().rol;
+  const pr = $("profileRole"); if (pr) pr.textContent = ceviri(S.mode === "work" ? "mod.calisan" : "mod.ogrenci", null, M().rol);
   const pni = $("profileNameInput"); if (pni) pni.value = S.name;
   const ag = $("avatarGrid");
   if (ag) ag.innerHTML = AVATARLAR.map((a, idx) =>
@@ -276,13 +276,13 @@ function profilResimGoster(resim, mesaj = "") {
 }
 async function profilResimYukle(kaynak) {
   const not = $("profilResimNot");
-  if (not) not.textContent = "Resim hazırlanıyor…";
+  if (not) not.textContent = ceviri("m.resim_hazirlaniyor", null, "Resim hazırlanıyor…");
   try {
-    profilResimGoster(await resimKucult(kaynak), "Kaydet'e basınca profil resmin olacak.");
+    profilResimGoster(await resimKucult(kaynak), ceviri("m.kaydet_e_basinca_profil_resmin_olaca", null, "Kaydet'e basınca profil resmin olacak."));
   } catch (e) {
     if (not) not.textContent = typeof kaynak === "string"
-      ? "Google fotoğrafı alınamadı. Resmi dosya olarak yükleyebilirsin."
-      : "Bu dosya okunamadı. JPG, PNG ya da WebP bir resim seç.";
+      ? ceviri("m.google_fotografi_alinamadi_resmi_dos", null, "Google fotoğrafı alınamadı. Resmi dosya olarak yükleyebilirsin.")
+      : ceviri("m.bu_dosya_okunamadi_jpg_png_ya_da_web", null, "Bu dosya okunamadı. JPG, PNG ya da WebP bir resim seç.");
   }
 }
 document.addEventListener("change", e => {
@@ -290,12 +290,12 @@ document.addEventListener("change", e => {
   const dosya = e.target.files && e.target.files[0];
   e.target.value = ""; // aynı dosya tekrar seçilebilsin
   if (!dosya) return;
-  if (!/^image\//.test(dosya.type)) { $("profilResimNot").textContent = "Lütfen bir resim dosyası seç (JPG, PNG, WebP)."; return; }
-  if (dosya.size > 20 * 1024 * 1024) { $("profilResimNot").textContent = "Dosya çok büyük (en fazla 20 MB)."; return; }
+  if (!/^image\//.test(dosya.type)) { $("profilResimNot").textContent = ceviri("m.lutfen_bir_resim_dosyasi_sec_jpg_png", null, "Lütfen bir resim dosyası seç (JPG, PNG, WebP)."); return; }
+  if (dosya.size > 20 * 1024 * 1024) { $("profilResimNot").textContent = ceviri("m.dosya_cok_buyuk_en_fazla_20_mb", null, "Dosya çok büyük (en fazla 20 MB)."); return; }
   profilResimYukle(dosya);
 });
 document.addEventListener("click", e => {
-  if (e.target.closest("#profilResimKaldir")) { e.preventDefault(); profilResimGoster("", "Kaydet'e basınca resim kaldırılacak."); return; }
+  if (e.target.closest("#profilResimKaldir")) { e.preventDefault(); profilResimGoster("", ceviri("m.kaydet_e_basinca_resim_kaldirilacak", null, "Kaydet'e basınca resim kaldırılacak.")); return; }
   if (e.target.closest("#profilResimGoogle")) {
     e.preventDefault();
     const foto = googleFotografi();
@@ -307,14 +307,14 @@ document.addEventListener("click", e => {
 // ================= KARŞILAMA VE ROZET =================
 function karsilamaMetni() {
   const saat = new Date().getHours();
-  if (saat >= 5 && saat < 12) return { metin: "Günaydın", emoji: "☀️" };
-  if (saat >= 12 && saat < 17) return { metin: "İyi öğlenler", emoji: "🌤️" };
-  if (saat >= 17 && saat < 22) return { metin: "İyi akşamlar", emoji: "🌆" };
-  return { metin: "İyi geceler", emoji: "🌙" };
+  if (saat >= 5 && saat < 12) return { metin: ceviri("m.gunaydin", null, "Günaydın"), emoji: "☀️" };
+  if (saat >= 12 && saat < 17) return { metin: ceviri("m.iyi_oglenler", null, "İyi öğlenler"), emoji: "🌤️" };
+  if (saat >= 17 && saat < 22) return { metin: ceviri("m.iyi_aksamlar", null, "İyi akşamlar"), emoji: "🌆" };
+  return { metin: ceviri("m.iyi_geceler", null, "İyi geceler"), emoji: "🌙" };
 }
 
 function bugunRozet() {
-  if (!S) return { emoji: "✨", baslik: "Güzel Bir Gün", desc: "Bugün güzel şeyler yapabilirsin.", stil: "rozet-standart" };
+  if (!S) return { emoji: "✨", baslik: ceviri("m.guzel_bir_gun", null, "Güzel Bir Gün"), desc: ceviri("m.bugun_guzel_seyler_yapabilirsin", null, "Bugün güzel şeyler yapabilirsin."), stil: "rozet-standart" };
   const saat = new Date().getHours();
   const bugunGorev = (S.tasks || []).filter(t => t.done && gorevBitisGunu(t) === todayKey).length;
   const bugunPomo = (S.pomo && S.pomo.stats && S.pomo.stats[todayKey]) ? S.pomo.stats[todayKey].sayi : 0;
@@ -323,17 +323,17 @@ function bugunRozet() {
   const bugunToplanti = (S.toplantilar || []).filter(t => t.tarih === todayKey).length;
   const bugunSinav = (S.sinavlar || []).filter(s => s.tarih === todayKey).length;
 
-  if (saat >= 5 && saat < 8) return { emoji: "🌅", baslik: "Erken Kuş", desc: "Sabahın erken saatlerinde başladın!", stil: "rozet-saat" };
-  if (saat >= 22 || saat < 2) return { emoji: "🌙", baslik: "Gece Kuşu", desc: "Gece geç saatlerde çalışıyorsun.", stil: "rozet-saat" };
-  if (bugunSinav > 0) return { emoji: "📝", baslik: "Sınav Günü", desc: `Bugün ${bugunSinav} sınavın var!`, stil: "rozet-odul" };
-  if (bugunGorev >= 5) return { emoji: "🏆", baslik: "Görev Avcısı", desc: `Bugün ${bugunGorev} görev tamamladın!`, stil: "rozet-odul" };
-  if (bugunPomo >= 4) return { emoji: "⚡", baslik: "Süper Odak", desc: `Bugün ${bugunPomo} pomodoro tamamladın!`, stil: "rozet-odul" };
-  if (bugunGorev >= 3) return { emoji: "🐝", baslik: "Üretken Arı", desc: `Bugün ${bugunGorev} görev tamamladın.`, stil: "rozet-odul" };
-  if (bugunPomo >= 2) return { emoji: "🎯", baslik: "Odaklanmış", desc: `Bugün ${bugunPomo} pomodoro tamamladın.`, stil: "rozet-odul" };
-  if (bugunDers >= 3) return { emoji: "📚", baslik: "Kitap Kurdu", desc: `Bugün ${bugunDers} dersin var.`, stil: "rozet-odul" };
-  if (bugunPlan >= 1) return { emoji: "📋", baslik: "Planlı", desc: `Bugün ${bugunPlan} planlı işin var.`, stil: "rozet-odul" };
-  if (bugunToplanti >= 1) return { emoji: "👥", baslik: "Toplantıcı", desc: `Bugün ${bugunToplanti} toplantın var.`, stil: "rozet-odul" };
-  return { emoji: "✨", baslik: "Güzel Bir Gün", desc: "Bugün güzel şeyler yapabilirsin.", stil: "rozet-standart" };
+  if (saat >= 5 && saat < 8) return { emoji: "🌅", baslik: ceviri("m.erken_kus", null, "Erken Kuş"), desc: ceviri("m.sabahin_erken_saatlerinde_basladin", null, "Sabahın erken saatlerinde başladın!"), stil: "rozet-saat" };
+  if (saat >= 22 || saat < 2) return { emoji: "🌙", baslik: ceviri("m.gece_kusu", null, "Gece Kuşu"), desc: ceviri("m.gece_gec_saatlerde_calisiyorsun", null, "Gece geç saatlerde çalışıyorsun."), stil: "rozet-saat" };
+  if (bugunSinav > 0) return { emoji: "📝", baslik: ceviri("m.sinav_gunu", null, "Sınav Günü"), desc: ceviri("m.rozet_sinav", { n: bugunSinav }, "Bugün {n} sınavın var!"), stil: "rozet-odul" };
+  if (bugunGorev >= 5) return { emoji: "🏆", baslik: ceviri("m.gorev_avcisi", null, "Görev Avcısı"), desc: ceviri("m.rozet_gorev5", { n: bugunGorev }, "Bugün {n} görev tamamladın!"), stil: "rozet-odul" };
+  if (bugunPomo >= 4) return { emoji: "⚡", baslik: ceviri("m.super_odak", null, "Süper Odak"), desc: ceviri("m.rozet_pomo4", { n: bugunPomo }, "Bugün {n} pomodoro tamamladın!"), stil: "rozet-odul" };
+  if (bugunGorev >= 3) return { emoji: "🐝", baslik: ceviri("m.uretken_ari", null, "Üretken Arı"), desc: ceviri("m.rozet_gorev3", { n: bugunGorev }, "Bugün {n} görev tamamladın."), stil: "rozet-odul" };
+  if (bugunPomo >= 2) return { emoji: "🎯", baslik: ceviri("m.odaklanmis", null, "Odaklanmış"), desc: ceviri("m.rozet_pomo2", { n: bugunPomo }, "Bugün {n} pomodoro tamamladın."), stil: "rozet-odul" };
+  if (bugunDers >= 3) return { emoji: "📚", baslik: ceviri("m.kitap_kurdu", null, "Kitap Kurdu"), desc: ceviri("m.rozet_ders", { n: bugunDers }, "Bugün {n} dersin var."), stil: "rozet-odul" };
+  if (bugunPlan >= 1) return { emoji: "📋", baslik: ceviri("m.planli", null, "Planlı"), desc: ceviri("m.rozet_plan", { n: bugunPlan }, "Bugün {n} planlı işin var."), stil: "rozet-odul" };
+  if (bugunToplanti >= 1) return { emoji: "👥", baslik: ceviri("m.toplantici", null, "Toplantıcı"), desc: ceviri("m.rozet_toplanti", { n: bugunToplanti }, "Bugün {n} toplantın var."), stil: "rozet-odul" };
+  return { emoji: "✨", baslik: ceviri("m.guzel_bir_gun", null, "Güzel Bir Gün"), desc: ceviri("m.bugun_guzel_seyler_yapabilirsin", null, "Bugün güzel şeyler yapabilirsin."), stil: "rozet-standart" };
 }
 
 function rozetCiz() {
@@ -390,10 +390,10 @@ function sistemBildirimiGoster(baslik, mesaj, etiket) {
 function sistemBildirimDugmesi() {
   const b = $("sistemBildirimBtn");
   if (!b) return;
-  if (!("Notification" in window)) { b.textContent = "🔕 Bu tarayıcı bildirimleri desteklemiyor"; b.disabled = true; return; }
-  if (Notification.permission === "denied") { b.textContent = "🔕 Bildirimler tarayıcı ayarlarından engellenmiş"; b.disabled = true; return; }
+  if (!("Notification" in window)) { b.textContent = ceviri("m.bu_tarayici_bildirimleri_desteklemiy", null, "🔕 Bu tarayıcı bildirimleri desteklemiyor"); b.disabled = true; return; }
+  if (Notification.permission === "denied") { b.textContent = ceviri("m.bildirimler_tarayici_ayarlarindan_en", null, "🔕 Bildirimler tarayıcı ayarlarından engellenmiş"); b.disabled = true; return; }
   b.disabled = false;
-  b.textContent = sistemBildirimiAcik() ? "🔔 Cihaz bildirimleri açık (kapatmak için dokun)" : "🔔 Cihaz bildirimlerini aç";
+  b.textContent = sistemBildirimiAcik() ? ceviri("m.cihaz_bildirimleri_acik_kapatmak_ici", null, "🔔 Cihaz bildirimleri açık (kapatmak için dokun)") : ceviri("m.cihaz_bildirimlerini_ac", null, "🔔 Cihaz bildirimlerini aç");
 }
 document.addEventListener("click", async e => {
   if (!e.target.closest || !e.target.closest("#sistemBildirimBtn")) return;
@@ -403,7 +403,7 @@ document.addEventListener("click", async e => {
     const izin = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (izin === "granted") {
       try { localStorage.setItem("ayvex-sistem-bildirim", "acik"); } catch (err) {}
-      sistemBildirimiGoster("Bildirimler açıldı", "Yaklaşan görev, sınav ve toplantılar için haber vereceğiz.", "ayvex-test");
+      sistemBildirimiGoster(ceviri("m.bildirimler_acildi", null, "Bildirimler açıldı"), ceviri("m.yaklasan_gorev_sinav_ve_toplantilar", null, "Yaklaşan görev, sınav ve toplantılar için haber vereceğiz."), "ayvex-test");
     }
   }
   sistemBildirimDugmesi();
@@ -416,47 +416,47 @@ function otomatikBildirimler() {
   [todayKey, yarinKey].forEach(gun => {
     const evler = S.events[gun] || [];
     evler.forEach(ev => {
-      const zamanMetni = gun === todayKey ? "Bugün" : "Yarın";
-      bildirimEkle(gun === todayKey ? "warn" : "info", `${zamanMetni}: ${ev.t}`, `${ev.time} · ${ev.type}`, "ev::" + ev.id + "::" + gun);
+      const zamanMetni = gun === todayKey ? ceviri("m.bugun", null, "Bugün") : ceviri("m.yarin", null, "Yarın");
+      bildirimEkle(gun === todayKey ? "warn" : "info", `${zamanMetni}: ${ev.t}`, `${ev.time} · ${ceviri("tur." + ev.type, null, ev.type)}`, "ev::" + ev.id + "::" + gun);
     });
   });
   (S.deadlines || []).forEach(d => {
     const fark = gunFarki(d.d);
     if (fark >= 0 && fark <= 3) {
-      bildirimEkle(fark === 0 ? "warn" : "info", `Teslim: ${d.t}`, fark === 0 ? "Bugün teslim!" : `${fark} gün kaldı (${gunEtiket(d.d)})`, "dl::" + d.id + "::" + fark);
+      bildirimEkle(fark === 0 ? "warn" : "info", ceviri("m.bld_teslim", { ad: d.t }, "Teslim: {ad}"), fark === 0 ? ceviri("m.bld_bugun_teslim", null, "Bugün teslim!") : ceviri("m.bld_gun_kaldi", { n: fark, tarih: gunEtiket(d.d) }, "{n} gün kaldı ({tarih})"), "dl::" + d.id + "::" + fark);
     }
   });
   const bekleyenSayisi = (S.jobs || []).filter(j => j.st === "Beklemede").length;
   if (bekleyenSayisi > 0) {
-    bildirimEkle("purple", "Başvurular", `${bekleyenSayisi} başvurun hâlâ beklemede`, "jobs-beklemede-" + todayKey);
+    bildirimEkle("purple", ceviri("m.basvurular", null, "Başvurular"), ceviri("m.bld_basvuru_bekliyor", { n: bekleyenSayisi }, "{n} başvurun hâlâ beklemede"), "jobs-beklemede-" + todayKey);
   }
   const bugunSinav = (S.sinavlar || []).filter(s => s.tarih === todayKey || s.tarih === yarinKey);
   bugunSinav.forEach(s => {
-    const zamanMetni = s.tarih === todayKey ? "Bugün" : "Yarın";
-    bildirimEkle(s.tarih === todayKey ? "warn" : "info", `${zamanMetni}: ${s.ad}`, `${s.tur}${s.saat ? " · " + s.saat : ""}`, "sn::" + s.id + "::" + s.tarih);
+    const zamanMetni = s.tarih === todayKey ? ceviri("m.bugun", null, "Bugün") : ceviri("m.yarin", null, "Yarın");
+    bildirimEkle(s.tarih === todayKey ? "warn" : "info", `${zamanMetni}: ${s.ad}`, `${sinavTurAdi(s.tur)}${s.saat ? " · " + s.saat : ""}`, "sn::" + s.id + "::" + s.tarih);
   });
   // İş modu: bugünkü/yarınki toplantılar, yaklaşan proje teslimleri, biten sprint
   (S.toplantilar || []).filter(t => t.tarih === todayKey || t.tarih === yarinKey).forEach(t => {
     const bugunMu = t.tarih === todayKey;
-    bildirimEkle(bugunMu ? "warn" : "info", `${bugunMu ? "Bugün" : "Yarın"} toplantı: ${t.baslik}`, `${t.saat || ""}${t.sure ? " · " + t.sure + " dk" : ""}`, "tp::" + t.id + "::" + t.tarih + t.saat);
+    bildirimEkle(bugunMu ? "warn" : "info", bugunMu ? ceviri("m.bld_toplanti_bugun", { ad: t.baslik }, "Bugün toplantı: {ad}") : ceviri("m.bld_toplanti_yarin", { ad: t.baslik }, "Yarın toplantı: {ad}"), `${t.saat || ""}${t.sure ? " · " + t.sure + " " + ceviri("m.dk_birim", null, "dk") : ""}`, "tp::" + t.id + "::" + t.tarih + t.saat);
   });
   (S.projeler || []).filter(p => p.durum !== "tamam" && p.bitis).forEach(p => {
     const f = gunFarki(p.bitis);
-    if (f >= 0 && f <= 3) bildirimEkle(f === 0 ? "warn" : "info", `Proje teslimi: ${p.ad}`, f === 0 ? "Bugün teslim!" : `${f} gün kaldı (${gunEtiket(p.bitis)})`, "pj::" + p.id + "::" + f);
-    else if (f < 0) bildirimEkle("warn", `Gecikmiş proje: ${p.ad}`, `Teslim tarihi ${gunEtiket(p.bitis)} idi`, "pjg::" + p.id + "::" + todayKey);
+    if (f >= 0 && f <= 3) bildirimEkle(f === 0 ? "warn" : "info", ceviri("m.bld_proje_teslim", { ad: p.ad }, "Proje teslimi: {ad}"), f === 0 ? ceviri("m.bld_bugun_teslim", null, "Bugün teslim!") : ceviri("m.bld_gun_kaldi", { n: f, tarih: gunEtiket(p.bitis) }, "{n} gün kaldı ({tarih})"), "pj::" + p.id + "::" + f);
+    else if (f < 0) bildirimEkle("warn", ceviri("m.bld_gecikmis_proje", { ad: p.ad }, "Gecikmiş proje: {ad}"), ceviri("m.bld_teslim_idi", { tarih: gunEtiket(p.bitis) }, "Teslim tarihi {tarih} idi"), "pjg::" + p.id + "::" + todayKey);
   });
   if (S.mode === "work" && S.sprint && gunFarki(S.sprint.bit) <= 1 && gunFarki(S.sprint.bit) >= 0) {
-    bildirimEkle("purple", `${S.sprint.ad} bitiyor`, gunFarki(S.sprint.bit) === 0 ? "Sprint bugün bitiyor" : "Sprint yarın bitiyor", "sp::" + S.sprint.ad + "::" + S.sprint.bit);
+    bildirimEkle("purple", ceviri("m.bld_sprint_bitiyor", { ad: S.sprint.ad }, "{ad} bitiyor"), gunFarki(S.sprint.bit) === 0 ? ceviri("m.sprint_bugun_bitiyor", null, "Sprint bugün bitiyor") : ceviri("m.sprint_yarin_bitiyor", null, "Sprint yarın bitiyor"), "sp::" + S.sprint.ad + "::" + S.sprint.bit);
   }
   (S.tasks || []).filter(t => !t.done && t.son).forEach(t => {
     const f = gunFarki(t.son);
-    if (f === 0 || f === 1) bildirimEkle(f === 0 ? "warn" : "info", `${f === 0 ? "Bugün" : "Yarın"} son gün: ${t.t}`, "Görev", "gs::" + t.id + "::" + t.son);
-    else if (f < 0) bildirimEkle("warn", `Gecikmiş görev: ${t.t}`, `Son tarih ${gunEtiket(t.son)} idi`, "gsg::" + t.id + "::" + todayKey);
+    if (f === 0 || f === 1) bildirimEkle(f === 0 ? "warn" : "info", f === 0 ? ceviri("m.bld_son_gun_bugun", { ad: t.t }, "Bugün son gün: {ad}") : ceviri("m.bld_son_gun_yarin", { ad: t.t }, "Yarın son gün: {ad}"), ceviri("m.gorev_2", null, "Görev"), "gs::" + t.id + "::" + t.son);
+    else if (f < 0) bildirimEkle("warn", ceviri("m.bld_gecikmis_gorev", { ad: t.t }, "Gecikmiş görev: {ad}"), ceviri("m.bld_son_tarih_idi", { tarih: gunEtiket(t.son) }, "Son tarih {tarih} idi"), "gsg::" + t.id + "::" + todayKey);
   });
   const bugunOdev = (S.odevler || []).filter(o => !o.done && (o.tarih === todayKey || o.tarih === yarinKey));
   bugunOdev.forEach(o => {
-    const zamanMetni = o.tarih === todayKey ? "Bugün" : "Yarın";
-    bildirimEkle(o.tarih === todayKey ? "warn" : "info", `${zamanMetni} ödev: ${o.ad}`, `${o.ders || ""} teslim`, "od::" + o.id + "::" + o.tarih);
+    const zamanMetni = o.tarih === todayKey ? ceviri("m.bugun", null, "Bugün") : ceviri("m.yarin", null, "Yarın");
+    bildirimEkle(o.tarih === todayKey ? "warn" : "info", ceviri("m.bld_odev", { zaman: zamanMetni, ad: o.ad }, "{zaman} ödev: {ad}"), ceviri("m.bld_ders_teslim", { ders: o.ders || "" }, "{ders} teslim").trim(), "od::" + o.id + "::" + o.tarih);
   });
 }
 
@@ -520,9 +520,9 @@ function gunListesi(el, k) {
   const l = gunEvents(k).filter(e => eslesir(e.t));
   el.innerHTML = l.length
     ? l.map(e =>
-        `<li><span>${esc(e.time)}</span><div class="ev ${sinif[e.type] || "event"}">${ad("events", e.id, "t", e.t)}${delBtn("events", e.id)}<small>${esc(e.type)}</small></div></li>`
+        `<li><span>${esc(e.time)}</span><div class="ev ${sinif[e.type] || "event"}">${ad("events", e.id, "t", e.t)}${delBtn("events", e.id)}<small>${esc(ceviri("tur." + e.type, null, e.type))}</small></div></li>`
       ).join("")
-    : `<li class="empty">Kayıt yok. + butonuyla ekleyebilirsin.</li>`;
+    : `<li class="empty">${ceviri("m.kayit_yok_butonuyla_ekleyebilirsin", null, "Kayıt yok. + butonuyla ekleyebilirsin.")}</li>`;
 }
 
 // ================= KISAYOLLAR =================
@@ -532,17 +532,17 @@ function kisayolCiz() {
   let items = [];
   if (S.mode === "student") {
     items = [
-      { view: "ders",  ikon: "#i-graduation",   label: "Ders Programı" },
-      { view: "ac",    ikon: "#i-book-open",    label: "Akademik" },
-      { view: "tasks", ikon: "#i-check-circle", label: "Görevler" },
-      { view: "cal",   ikon: "#i-calendar",     label: "Takvim" },
+      { view: "ders",  ikon: "#i-graduation",   label: ceviri("m.ders_programi", null, "Ders Programı") },
+      { view: "ac",    ikon: "#i-book-open",    label: ceviri("m.akademik", null, "Akademik") },
+      { view: "tasks", ikon: "#i-check-circle", label: ceviri("m.gorevler", null, "Görevler") },
+      { view: "cal",   ikon: "#i-calendar",     label: ceviri("m.takvim", null, "Takvim") },
     ];
   } else {
     items = [
-      { view: "proje",    ikon: "#i-briefcase",    label: "Projeler" },
-      { view: "sprint",   ikon: "#i-zap",          label: "Sprint" },
-      { view: "toplanti", ikon: "#i-users",        label: "Toplantılar" },
-      { view: "tasks",    ikon: "#i-check-circle", label: "Görevler" },
+      { view: "proje",    ikon: "#i-briefcase",    label: ceviri("m.projeler", null, "Projeler") },
+      { view: "sprint",   ikon: "#i-zap",          label: ceviri("m.sprint", null, "Sprint") },
+      { view: "toplanti", ikon: "#i-users",        label: ceviri("m.toplantilar", null, "Toplantılar") },
+      { view: "tasks",    ikon: "#i-check-circle", label: ceviri("m.gorevler", null, "Görevler") },
     ];
   }
   el.innerHTML = items.map(it =>

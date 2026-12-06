@@ -39,8 +39,8 @@ function authCiz() {
   if ($("yerelGiris")) $("yerelGiris").hidden = !YEREL_GIRIS_AKTIF;
   if ($("accList")) {
     $("accList").innerHTML = ids.length
-      ? `<p class="lbl">Bu cihazdaki hesaplar</p><div class="acc">` +
-        ids.map(id => `<button type="button" data-acc="${esc(id)}">${db.users[id].tur === "work" ? "İş" : "Öğrenci"} · ${esc(db.users[id].ad)}</button>`).join("") + `</div>`
+      ? `<p class="lbl">${ceviri("m.bu_cihazdaki_hesaplar", null, "Bu cihazdaki hesaplar")}</p><div class="acc">` +
+        ids.map(id => `<button type="button" data-acc="${esc(id)}">${db.users[id].tur === "work" ? ceviri("m.is", null, "İş") : ceviri("m.ogrenci", null, "Öğrenci")} · ${esc(db.users[id].ad)}</button>`).join("") + `</div>`
       : "";
   }
 }
@@ -52,17 +52,17 @@ if ($("authForm")) {
     const id = ad.toLowerCase();
     const sifre = $("aPass").value;
     const msg = t => ($("authMsg").textContent = t);
-    if (!ad || sifre.length < 4) return msg("Kullanıcı adını yaz, şifre en az 4 karakter olsun.");
-    if (ad.includes(":")) return msg("Kullanıcı adında \":\" karakteri kullanılamaz.");
+    if (!ad || sifre.length < 4) return msg(ceviri("m.kullanici_adini_yaz_sifre_en_az_4_ka", null, "Kullanıcı adını yaz, şifre en az 4 karakter olsun."));
+    if (ad.includes(":")) return msg(ceviri("m.kullanici_adi_iki_nokta", null, "Kullanıcı adında \":\" karakteri kullanılamaz."));
     if (sekme === "reg") {
-      if (db.users[id]) return msg("Bu kullanıcı adı zaten var.");
+      if (db.users[id]) return msg(ceviri("m.bu_kullanici_adi_zaten_var", null, "Bu kullanıcı adı zaten var."));
       const turEl = document.querySelector("#authForm input[name=tur]:checked");
       const tur = turEl && MODLAR[turEl.value] ? turEl.value : "student";
       const tuz = uid() + uid();
       db.users[id] = { ad, tur, tuz, hash: await hashle(sifre, tuz), data: yeniVeri(tur, ad) };
     } else {
       const h = db.users[id];
-      if (!h || h.hash !== await hashle(sifre, h.tuz)) return msg("Kullanıcı adı veya şifre yanlış.");
+      if (!h || h.hash !== await hashle(sifre, h.tuz)) return msg(ceviri("m.kullanici_adi_veya_sifre_yanlis", null, "Kullanıcı adı veya şifre yanlış."));
     }
     db.aktif = id; dbYaz(); msg(""); $("aPass").value = ""; basla();
   });
@@ -104,7 +104,7 @@ async function cikis(mesaj) {
     bulutKaydetHemen();
     if (bulutHazir() && !mesaj) {
       const gitti = await window.AYVEX_BULUT.bekleyenleriGonder();
-      if (!gitti && !await onayIste({ baslik: "Yine de çıkılsın mı?", mesaj: "Bazı değişiklikler henüz buluta gönderilemedi (internet bağlantısı olmayabilir). Gönderilmemiş değişiklikler kaybolabilir.", onay: "Çıkış yap", tehlikeli: true })) return;
+      if (!gitti && !await onayIste({ baslik: ceviri("m.yine_de_cikilsin_mi", null, "Yine de çıkılsın mı?"), mesaj: ceviri("m.bazi_degisiklikler_henuz_buluta_gond", null, "Bazı değişiklikler henüz buluta gönderilemedi (internet bağlantısı olmayabilir). Gönderilmemiş değişiklikler kaybolabilir."), onay: ceviri("m.cikis_yap", null, "Çıkış yap"), tehlikeli: true })) return;
     }
   }
   document.body.removeAttribute("data-logged-in");
@@ -124,7 +124,7 @@ async function cikis(mesaj) {
 
 async function bulutHesabiSil() {
   const id = db.aktif;
-  if (!bulutHazir()) { bilgiGoster("Bulut bağlantısı yok. İnternet bağlantını kontrol edip tekrar dene."); return; }
+  if (!bulutHazir()) { bilgiGoster(ceviri("m.bulut_baglantisi_yok_internet_baglan", null, "Bulut bağlantısı yok. İnternet bağlantını kontrol edip tekrar dene.")); return; }
   try {
     clearTimeout(bulutZamani); bulutZamani = null;
     S = null;
@@ -133,7 +133,7 @@ async function bulutHesabiSil() {
     db.aktif = null; dbYaz();
     location.reload();
   } catch (e) {
-    bilgiGoster("Bulut verilerin silinemedi: " + (e.message || e));
+    bilgiGoster(ceviri("m.bulut_verilerin_silinemedi", null, "Bulut verilerin silinemedi: ") + (e.message || e));
     location.reload();
   }
 }
@@ -166,7 +166,7 @@ try {
   if (!YEREL_GIRIS_AKTIF && db.aktif && !bulutHesabiMi(db.aktif)) {
     db.aktif = null;
     dbYaz();
-    girisMesaji("Yerel hesaplarla giriş güvenlik nedeniyle geçici olarak kapatıldı. Lütfen Google ile devam et; verilerin silinmedi.");
+    girisMesaji(ceviri("m.yerel_giris_kapali", null, "Yerel hesaplarla giriş güvenlik nedeniyle geçici olarak kapatıldı. Lütfen Google ile devam et; verilerin silinmedi."));
   }
   if (PAYLASIM_ID) {
     paylasimSayfasiAc(PAYLASIM_ID);

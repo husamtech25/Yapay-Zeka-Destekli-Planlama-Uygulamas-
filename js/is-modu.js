@@ -1,6 +1,6 @@
 // ================= İŞ PLANI =================
 function planKategoriEtiket(k) {
-  return k === "toplanti" ? "Toplantı" : k === "gorev" ? "Görev" : k === "odak" ? "Odak" : k === "mola" ? "Mola" : "Diğer";
+  return k === "toplanti" ? ceviri("m.toplanti_2", null, "Toplantı") : k === "gorev" ? ceviri("m.gorev_2", null, "Görev") : k === "odak" ? ceviri("m.odak", null, "Odak") : k === "mola" ? ceviri("m.mola", null, "Mola") : ceviri("m.diger", null, "Diğer");
 }
 function planItemSirala(a, b) { return (+a.gun) - (+b.gun) || saatDk(a.saat) - saatDk(b.saat); }
 
@@ -9,7 +9,7 @@ function planHaftalikCiz() {
   if (!el || !S) return;
   const items = (S.planItems || []).slice().sort(planItemSirala);
   if (!items.length) {
-    el.innerHTML = `<p class="plan-empty">Henüz plan yok. Aşağıdaki "Yeni İş Ekle" butonuna bas.</p>`;
+    el.innerHTML = `<p class="plan-empty">${ceviri("m.henuz_plan_yok_asagidaki_yeni_is_ekl", null, "Henüz plan yok. Aşağıdaki \"Yeni İş Ekle\" butonuna bas.")}</p>`;
     return;
   }
   const gunler = [1, 2, 3, 4, 5, 6, 0];
@@ -28,17 +28,17 @@ function planHaftalikCiz() {
       </div>
       <ul class="plan-gun-items">` +
       gunItems.map(it => `
-        <li class="plan-item ${it.kategori || "gorev"}" data-act="plan-edit" data-id="${it.id}" title="Düzenlemek için tıkla">
+        <li class="plan-item ${it.kategori || "gorev"}" data-act="plan-edit" data-id="${it.id}" title="${esc(ceviri("m.duzenlemek_icin_tikla", null, "Düzenlemek için tıkla"))}">
           <span class="pi-saat">${esc(it.saat)}</span>
           <span class="pi-baslik">${esc(it.baslik)}</span>
           <span class="pi-kategori">${planKategoriEtiket(it.kategori)}</span>
-          <button type="button" class="pi-del" data-act="del" data-list="planItems" data-id="${it.id}" aria-label="Sil">
+          <button type="button" class="pi-del" data-act="del" data-list="planItems" data-id="${it.id}" aria-label="${esc(ceviri("m.sil_etiket", null, "Sil"))}">
             <svg width="14" height="14"><use href="#i-x"/></svg>
           </button>
         </li>`).join("") +
       `</ul></div>`;
   });
-  el.innerHTML = html || `<p class="plan-empty">Bu hafta için plan yok.</p>`;
+  el.innerHTML = html || `<p class="plan-empty">${ceviri("m.bu_hafta_icin_plan_yok", null, "Bu hafta için plan yok.")}</p>`;
 }
 
 function planPerformansCiz() {
@@ -110,7 +110,7 @@ function planToplantilarCiz() {
     const ay = aylar[+m - 1].slice(0, 3);
     const pa = projeAdi(t.proje);
     const link = guvenliLink(t.link);
-    return `<li class="toplanti-item" data-act="toplanti-edit" data-id="${t.id}" title="Düzenlemek için tıkla">
+    return `<li class="toplanti-item" data-act="toplanti-edit" data-id="${t.id}" title="${esc(ceviri("m.duzenlemek_icin_tikla", null, "Düzenlemek için tıkla"))}">
       <div class="toplanti-tarih">
         <span class="tt-gun">${gun} ${ay}</span>
         <span class="tt-saat">${esc(t.saat)}</span>
@@ -118,19 +118,19 @@ function planToplantilarCiz() {
       <div class="toplanti-body">
         <div class="tb-baslik">${esc(t.baslik)}</div>
         <div class="tb-meta">
-          ${t.sure ? `<span><svg width="11" height="11"><use href="#i-clock"/></svg> ${t.sure} dk</span>` : ""}
+          ${t.sure ? `<span><svg width="11" height="11"><use href="#i-clock"/></svg> ${t.sure} ${ceviri("m.dk_birim", null, "dk")}</span>` : ""}
           ${t.katilimcilar ? `<span><svg width="11" height="11"><use href="#i-users"/></svg> ${esc(t.katilimcilar)}</span>` : ""}
           ${pa ? `<span><svg width="11" height="11"><use href="#i-briefcase"/></svg> ${esc(pa)}</span>` : ""}
-          ${link ? `<a class="kurs-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-stop>Katıl →</a>` : ""}
+          ${link ? `<a class="kurs-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-stop>${ceviri("m.katil", null, "Katıl")} →</a>` : ""}
         </div>
       </div>
-      <button type="button" class="toplanti-del" data-act="del" data-list="toplantilar" data-id="${t.id}" aria-label="Sil">
+      <button type="button" class="toplanti-del" data-act="del" data-list="toplantilar" data-id="${t.id}" aria-label="${esc(ceviri("m.sil_etiket", null, "Sil"))}">
         <svg width="14" height="14"><use href="#i-trash"/></svg>
       </button>
     </li>`;
   };
-  yakEl.innerHTML = yaklasan.length ? yaklasan.map(renderItem).join("") : `<li class="toplanti-empty">Yaklaşan toplantı yok.</li>`;
-  gecEl.innerHTML = gecmis.length ? gecmis.slice(0, 10).map(renderItem).join("") : `<li class="toplanti-empty">Geçmiş toplantı yok.</li>`;
+  yakEl.innerHTML = yaklasan.length ? yaklasan.map(renderItem).join("") : `<li class="toplanti-empty">${ceviri("m.yaklasan_toplanti_yok", null, "Yaklaşan toplantı yok.")}</li>`;
+  gecEl.innerHTML = gecmis.length ? gecmis.slice(0, 10).map(renderItem).join("") : `<li class="toplanti-empty">${ceviri("m.gecmis_toplanti_yok", null, "Geçmiş toplantı yok.")}</li>`;
 }
 
 function planSekmeDegistir(s) {
@@ -147,7 +147,7 @@ function miniPlanCiz() {
   if (!el || !S) return;
   const items = (S.planItems || []).slice().sort(planItemSirala).slice(0, 5);
   if (!items.length) {
-    el.innerHTML = `<li class="mini-plan-empty">Bu hafta plan yok.</li>`;
+    el.innerHTML = `<li class="mini-plan-empty">${ceviri("m.bu_hafta_plan_yok", null, "Bu hafta plan yok.")}</li>`;
     return;
   }
   el.innerHTML = items.map(it => {
@@ -161,14 +161,14 @@ function miniPlanCiz() {
 }
 
 // ================= İŞ MODU: PROJELER =================
-const PROJE_DURUM = { planlama: "Planlama", aktif: "Aktif", beklemede: "Beklemede", tamam: "Tamamlandı" };
+const PROJE_DURUM = { planlama: ceviri("m.planlama", null, "Planlama"), aktif: ceviri("m.aktif", null, "Aktif"), beklemede: ceviri("m.beklemede", null, "Beklemede"), tamam: ceviri("m.tamamlandi_3", null, "Tamamlandı") };
 let projeFiltre = "acik";
 
 // Proje seçim kutularını (görev formu, sprint formu, toplantı formu) güncel listeyle doldurur
 function projeSecenekleriDoldur() {
   if (!S) return;
   const acik = S.projeler.filter(p => p.durum !== "tamam");
-  const html = `<option value="">Proje yok</option>` + acik.map(p => `<option value="${p.id}">${esc(p.ad)}</option>`).join("");
+  const html = `<option value="">${ceviri("m.proje_yok", null, "Proje yok")}</option>` + acik.map(p => `<option value="${p.id}">${esc(p.ad)}</option>`).join("");
   document.querySelectorAll("select.proje-secim").forEach(sel => {
     const onceki = sel.value;
     sel.innerHTML = html;
@@ -189,10 +189,10 @@ function projeIlerleme(p) {
   const puanToplam = isler.reduce((t, s) => t + (+s.puan || 1), 0);
   const toplam = gorevler.length + puanToplam;
   // Açıklama metni: her görev 1 birim, her sprint işi puanı kadar birim sayılır
-  const ozet = [gorevler.length && `${gorevler.length} görev`, isler.length && `${isler.length} sprint işi (${puanToplam} puan)`].filter(Boolean).join(" + ");
-  const aciklama = "İlerleme = tamamlanan birim / toplam birim. Her görev 1 birim, her sprint işi puanı kadar birim sayılır.";
+  const ozet = [gorevler.length && `${gorevler.length} ${ceviri("m.gorev", null, "görev")}`, isler.length && `${isler.length} ${ceviri("m.sprint_isi", null, "sprint işi (")}${puanToplam} ${ceviri("m.puan_birim", null, "puan")})`].filter(Boolean).join(" + ");
+  const aciklama = ceviri("m.ilerleme_aciklama", null, "İlerleme = tamamlanan birim / toplam birim. Her görev 1 birim, her sprint işi puanı kadar birim sayılır.");
   if (p.durum === "tamam") return { yuzde: 100, otomatik: toplam > 0, toplam: gorevler.length + isler.length, ozet, aciklama };
-  if (!toplam) return { yuzde: Math.min(100, Math.max(0, +p.ilerleme || 0)), otomatik: false, toplam: 0, ozet: "", aciklama: "Projeye bağlı görev ya da sprint işi yok; ilerleme elle giriliyor." };
+  if (!toplam) return { yuzde: Math.min(100, Math.max(0, +p.ilerleme || 0)), otomatik: false, toplam: 0, ozet: "", aciklama: ceviri("m.ilerleme_elle", null, "Projeye bağlı görev ya da sprint işi yok; ilerleme elle giriliyor.") };
   const biten = gorevler.filter(t => t.done).length + isler.filter(s => s.durum === "done").reduce((t, s) => t + (+s.puan || 1), 0);
   return { yuzde: Math.round(biten / toplam * 100), otomatik: true, toplam: gorevler.length + isler.length, ozet, aciklama };
 }
@@ -217,19 +217,19 @@ function projelerCiz() {
       || (oncelikSira[a.oncelik] ?? 1) - (oncelikSira[b.oncelik] ?? 1)
       || (a.bitis || "9").localeCompare(b.bitis || "9"));
   if (!liste.length) {
-    el.innerHTML = `<p class="plan-empty">${tum.length ? "Bu filtreye uyan proje yok." : "Henüz proje yok. Sağ üstteki \"Proje Ekle\" butonuna bas."}</p>`;
+    el.innerHTML = `<p class="plan-empty">${tum.length ? ceviri("m.bu_filtreye_uyan_proje_yok", null, "Bu filtreye uyan proje yok.") : ceviri("m.henuz_proje_yok", null, "Henüz proje yok. Sağ üstteki \"Proje Ekle\" butonuna bas.")}</p>`;
     return;
   }
   el.innerHTML = liste.map(p => {
     const il = projeIlerleme(p);
     const gecikti = projeGecikti(p);
     const kalan = p.bitis ? gunFarki(p.bitis) : NaN;
-    const kalanMetin = !p.bitis ? "Teslim tarihi yok" : p.durum === "tamam" ? gunEtiket(p.bitis)
-      : gecikti ? `${-kalan} gün gecikti` : kalan === 0 ? "Bugün teslim" : `${kalan} gün kaldı`;
+    const kalanMetin = !p.bitis ? ceviri("m.teslim_tarihi_yok", null, "Teslim tarihi yok") : p.durum === "tamam" ? gunEtiket(p.bitis)
+      : gecikti ? `${-kalan} ${ceviri("m.gun_gecikti", null, "gün gecikti")}` : kalan === 0 ? ceviri("m.bugun_teslim", null, "Bugün teslim") : `${kalan} ${ceviri("m.gun_kaldi", null, "gün kaldı")}`;
     const oncelik = ONCELIK[p.oncelik] ? p.oncelik : "mid";
-    return `<article class="proje-card durum-${PROJE_DURUM[p.durum] ? p.durum : "aktif"} ${gecikti ? "gecikti" : ""}" data-act="proje-edit" data-id="${p.id}" tabindex="0" title="Düzenlemek için tıkla">
+    return `<article class="proje-card durum-${PROJE_DURUM[p.durum] ? p.durum : "aktif"} ${gecikti ? "gecikti" : ""}" data-act="proje-edit" data-id="${p.id}" tabindex="0" title="${esc(ceviri("m.duzenlemek_icin_tikla", null, "Düzenlemek için tıkla"))}">
       <div class="proje-ust">
-        <span class="proje-durum">${PROJE_DURUM[p.durum] || "Aktif"}</span>
+        <span class="proje-durum">${PROJE_DURUM[p.durum] || ceviri("m.aktif", null, "Aktif")}</span>
         <span class="task-pri-badge pri-${oncelik}"><svg width="10" height="10"><use href="#i-flag"/></svg> ${ONCELIK[oncelik]}</span>
       </div>
       <h3 class="proje-ad">${esc(p.ad)}</h3>
@@ -240,7 +240,7 @@ function projelerCiz() {
       </div>
       <div class="proje-alt">
         <span class="${gecikti ? "proje-gecikme" : ""}"><svg width="11" height="11"><use href="#i-clock"/></svg> ${kalanMetin}</span>
-        <span title="${esc(il.aciklama)}">${il.otomatik ? esc(il.ozet) : "Manuel ilerleme"} ⓘ</span>
+        <span title="${esc(il.aciklama)}">${il.otomatik ? esc(il.ozet) : ceviri("m.manuel_ilerleme", null, "Manuel ilerleme")} ⓘ</span>
       </div>
     </article>`;
   }).join("");
@@ -265,7 +265,7 @@ function sprintCiz() {
   const p = sprintPuanlari();
   const kalan = sprintKalanGun();
   const kapasite = +sp.kapasite || 20;
-  const kalanMetin = kalan < 0 ? `Süresi ${-kalan} gün önce doldu` : kalan === 0 ? "Bugün bitiyor" : `${kalan} gün kaldı`;
+  const kalanMetin = kalan < 0 ? `${ceviri("m.suresi", null, "Süresi")} ${-kalan} ${ceviri("m.gun_once_doldu", null, "gün önce doldu")}` : kalan === 0 ? ceviri("m.bugun_bitiyor", null, "Bugün bitiyor") : `${kalan} ${ceviri("m.gun_kaldi", null, "gün kaldı")}`;
   $("sprintOzet").innerHTML = `
     <div class="sprint-ozet-sol">
       <div class="sprint-ad">${esc(sp.ad)}</div>
@@ -273,9 +273,9 @@ function sprintCiz() {
       ${sp.hedef ? `<div class="sprint-hedef"><svg width="12" height="12"><use href="#i-target"/></svg> ${esc(sp.hedef)}</div>` : ""}
     </div>
     <div class="sprint-ozet-sag">
-      <div class="sprint-puan"><b>${p.biten}</b> / ${p.toplam} puan</div>
+      <div class="sprint-puan"><b>${p.biten}</b> / ${p.toplam} ${ceviri("m.puan_birim", null, "puan")}</div>
       <div class="kurs-bar"><span style="width:${p.yuzde}%"></span></div>
-      <div class="sprint-kapasite ${p.toplam > kapasite ? "asim" : ""}">Kapasite: ${kapasite} puan${p.toplam > kapasite ? ` · ${p.toplam - kapasite} puan fazla yük` : ""}</div>
+      <div class="sprint-kapasite ${p.toplam > kapasite ? "asim" : ""}">${ceviri("m.kapasite", null, "Kapasite:")} ${kapasite} ${ceviri("m.puan_birim", null, "puan")}${p.toplam > kapasite ? ` · ${p.toplam - kapasite} ${ceviri("m.puan_fazla_yuk", null, "puan fazla yük")}` : ""}</div>
     </div>`;
 
   const kolonlar = { todo: [], doing: [], done: [] };
@@ -283,15 +283,15 @@ function sprintCiz() {
   const item = s => {
     const pa = projeAdi(s.proje);
     const btn = (to, label, cls) => `<button type="button" class="ki-btn ${cls}" data-act="sprint-move" data-to="${to}" data-id="${s.id}">${label}</button>`;
-    const aksiyon = s.durum === "done" ? btn("doing", "Geri", "undo")
-      : s.durum === "doing" ? btn("done", "Bitti", "done-btn") + btn("todo", "Geri", "undo")
-      : btn("doing", "Başla", "start");
+    const aksiyon = s.durum === "done" ? btn("doing", ceviri("m.geri", null, "Geri"), "undo")
+      : s.durum === "doing" ? btn("done", ceviri("m.bitti", null, "Bitti"), "done-btn") + btn("todo", ceviri("m.geri", null, "Geri"), "undo")
+      : btn("doing", ceviri("m.basla", null, "Başla"), "start");
     return `<li class="kanban-item ${s.durum === "done" ? "done" : ""}">
       <div class="ki-text">${esc(s.baslik)}</div>
       ${pa ? `<div class="sp-proje"><svg width="10" height="10"><use href="#i-briefcase"/></svg> ${esc(pa)}</div>` : ""}
       <div class="ki-meta">
-        <span class="sp-puan" title="Efor puanı">${+s.puan || 1} p</span>
-        <span class="ki-actions">${aksiyon}<button type="button" class="ki-btn x-btn" data-act="del" data-list="sprintIsleri" data-id="${s.id}" aria-label="Sil"><svg width="12" height="12"><use href="#i-x"/></svg></button></span>
+        <span class="sp-puan" title="${esc(ceviri("m.efor_puani", null, "Efor puanı"))}">${+s.puan || 1} p</span>
+        <span class="ki-actions">${aksiyon}<button type="button" class="ki-btn x-btn" data-act="del" data-list="sprintIsleri" data-id="${s.id}" aria-label="${esc(ceviri("m.sil_etiket", null, "Sil"))}"><svg width="12" height="12"><use href="#i-x"/></svg></button></span>
       </div>
     </li>`;
   };
@@ -299,9 +299,9 @@ function sprintCiz() {
     if ($(id)) $(id).innerHTML = liste.length ? liste.map(item).join("") : `<li class="kanban-empty">${bos}</li>`;
     if ($(id + "Count")) $(id + "Count").textContent = liste.length;
   };
-  yaz("spTodo", kolonlar.todo, "Yapılacak iş yok");
-  yaz("spDoing", kolonlar.doing, "Devam eden yok");
-  yaz("spDone", kolonlar.done, "Tamamlanan yok");
+  yaz("spTodo", kolonlar.todo, ceviri("m.yapilacak_is_yok", null, "Yapılacak iş yok"));
+  yaz("spDoing", kolonlar.doing, ceviri("m.devam_eden_yok", null, "Devam eden yok"));
+  yaz("spDone", kolonlar.done, ceviri("m.tamamlanan_yok", null, "Tamamlanan yok"));
   velocityCiz();
 }
 
@@ -312,21 +312,21 @@ function sprintMiniCiz() {
   const kalan = sprintKalanGun();
   const devam = aktifSprintIsleri().filter(s => s.durum === "doing");
   el.innerHTML = `
-    <div class="sprint-mini-ust"><b>${esc(S.sprint.ad)}</b><span>${kalan < 0 ? "Süresi doldu" : kalan === 0 ? "Bugün bitiyor" : kalan + " gün kaldı"}</span></div>
+    <div class="sprint-mini-ust"><b>${esc(S.sprint.ad)}</b><span>${kalan < 0 ? ceviri("m.suresi_doldu", null, "Süresi doldu") : kalan === 0 ? ceviri("m.bugun_bitiyor", null, "Bugün bitiyor") : kalan + ceviri("m.gun_kaldi_2", null, " gün kaldı")}</span></div>
     <div class="kurs-bar"><span style="width:${p.yuzde}%"></span></div>
-    <div class="sprint-mini-alt">%${p.yuzde} tamamlandı · ${p.biten}/${p.toplam} puan</div>
+    <div class="sprint-mini-alt">%${p.yuzde} ${ceviri("m.tamamlandi_2", null, "tamamlandı ·")} ${p.biten}/${p.toplam} ${ceviri("m.puan_birim", null, "puan")}</div>
     <ul class="mini-plan-list">${devam.length
       ? devam.slice(0, 4).map(s => `<li class="mini-plan-item odak"><span class="mp-saat">${+s.puan || 1}p</span><span class="mp-baslik">${esc(s.baslik)}</span></li>`).join("")
-      : `<li class="mini-plan-empty">Şu an devam eden sprint işi yok.</li>`}</ul>`;
+      : `<li class="mini-plan-empty">${ceviri("m.su_an_devam_eden_sprint_isi_yok", null, "Şu an devam eden sprint işi yok.")}</li>`}</ul>`;
 }
 
 function velocityCiz() {
   const el = $("velocityChart");
   if (!el || !S) return;
   const son = S.sprintGecmis.slice(-6);
-  if (!son.length) { el.innerHTML = `<p class="plan-empty" style="width:100%">Bir sprinti bitirdiğinde tamamlanan puanlar burada görünür.</p>`; return; }
+  if (!son.length) { el.innerHTML = `<p class="plan-empty" style="width:100%">${ceviri("m.bir_sprinti_bitirdiginde_tamamlanan", null, "Bir sprinti bitirdiğinde tamamlanan puanlar burada görünür.")}</p>`; return; }
   const maks = Math.max(1, ...son.map(s => s.toplam || 0));
-  el.innerHTML = son.map(s => `<div class="perf-bar" title="${esc(s.ad)}: ${s.biten}/${s.toplam} puan">
+  el.innerHTML = son.map(s => `<div class="perf-bar" title="${esc(s.ad)}: ${s.biten}/${s.toplam} ${esc(ceviri("m.puan_birim", null, "puan"))}">
       <span class="perf-bar-num">${s.biten}</span>
       <div class="perf-bar-inner" style="height:${(s.biten / maks) * 100}%"></div>
       <span class="perf-bar-label">${esc(s.ad.replace("Sprint ", "S"))}</span>
@@ -338,7 +338,7 @@ async function sprintBitir() {
   const sp = S.sprint;
   const p = sprintPuanlari();
   const bitmeyen = aktifSprintIsleri().filter(s => s.durum !== "done").length;
-  if (!await onayIste({ baslik: `"${sp.ad}" bitirilsin mi?`, mesaj: `Tamamlanan: ${p.biten}/${p.toplam} puan\n${bitmeyen} bitmemiş iş yeni sprinte taşınacak.`, onay: "Sprinti bitir" })) return;
+  if (!await onayIste({ baslik: `"${sp.ad}${ceviri("m.bitirilsin_mi", null, "\" bitirilsin mi?")}`, mesaj: `${ceviri("m.tamamlanan", null, "Tamamlanan:")} ${p.biten}/${p.toplam} ${ceviri("m.puan_birim", null, "puan")}\n${bitmeyen} ${ceviri("m.bitmemis_is_yeni_sprinte_tasinacak", null, "bitmemiş iş yeni sprinte taşınacak.")}`, onay: ceviri("m.sprinti_bitir", null, "Sprinti bitir") })) return;
   if (S.sprint !== sp) return; // beklerken başka cihazdan değişmiş
   S.sprintGecmis.push({ ad: sp.ad, bas: sp.bas, bit: sp.bit, biten: p.biten, toplam: p.toplam });
   if (S.sprintGecmis.length > 20) S.sprintGecmis.splice(0, S.sprintGecmis.length - 20);
@@ -352,7 +352,7 @@ async function sprintBitir() {
   const bit = new Date(bas); bit.setDate(bas.getDate() + sure - 1);
   const no = (+sp.no || S.sprintGecmis.length) + 1;
   S.sprint = { no, ad: `Sprint ${no}`, bas: tarihKey(bas), bit: tarihKey(bit), hedef: "", kapasite: sp.kapasite || 20 };
-  bildirimEkle("success", `${sp.ad} tamamlandı`, `${p.biten}/${p.toplam} puan bitirildi`, "sprint-bitti-" + sp.ad + sp.bit);
+  bildirimEkle("success", `${sp.ad} ${ceviri("m.tamamlandi", null, "tamamlandı")}`, `${p.biten}/${p.toplam} ${ceviri("m.puan_bitirildi", null, "puan bitirildi")}`, "sprint-bitti-" + sp.ad + sp.bit);
   ciz();
 }
 
@@ -382,7 +382,7 @@ function toplantiHaftaCiz() {
             <span class="tk-saat">${esc(t.saat || "")}</span>
             <span class="tk-baslik">${esc(t.baslik)}</span>
           </button>`).join("")}
-        <button type="button" class="tk-ekle" data-open="dlgToplanti" data-tarih="${k}" aria-label="${gunEtiket(k)} için toplantı ekle">+</button>
+        <button type="button" class="tk-ekle" data-open="dlgToplanti" data-tarih="${k}" aria-label="${esc(ceviri("m.gun_icin_toplanti_ekle", { gun: gunEtiket(k) }, "{gun} için toplantı ekle"))}">+</button>
       </div>
     </div>`;
   }).join("");
@@ -398,17 +398,17 @@ function oncelikCiz() {
   S.projeler.forEach(p => {
     if (p.durum === "tamam" || !p.bitis) return;
     const f = gunFarki(p.bitis);
-    if (f < 0) items.push({ skor: 0, tip: "kritik", etiket: "Gecikti", baslik: p.ad, alt: `${-f} gün gecikti`, view: "proje" });
-    else if (f <= 3) items.push({ skor: 2 + f / 10, tip: "uyari", etiket: "Teslim", baslik: p.ad, alt: f === 0 ? "Bugün teslim" : `${f} gün kaldı`, view: "proje" });
+    if (f < 0) items.push({ skor: 0, tip: "kritik", etiket: ceviri("m.gecikti_2", null, "Gecikti"), baslik: p.ad, alt: `${-f} ${ceviri("m.gun_gecikti", null, "gün gecikti")}`, view: "proje" });
+    else if (f <= 3) items.push({ skor: 2 + f / 10, tip: "uyari", etiket: ceviri("m.teslim", null, "Teslim"), baslik: p.ad, alt: f === 0 ? ceviri("m.bugun_teslim", null, "Bugün teslim") : `${f} ${ceviri("m.gun_kaldi", null, "gün kaldı")}`, view: "proje" });
   });
   S.toplantilar.filter(t => t.tarih === todayKey && saatDk(t.saat) + (+t.sure || 30) >= simdiDk).forEach(t => {
-    items.push({ skor: 1 + saatDk(t.saat) / 10000, tip: "toplanti", etiket: "Toplantı", baslik: t.baslik, alt: `Bugün ${t.saat}`, view: "toplanti" });
+    items.push({ skor: 1 + saatDk(t.saat) / 10000, tip: "toplanti", etiket: ceviri("m.toplanti_2", null, "Toplantı"), baslik: t.baslik, alt: `${ceviri("m.bugun", null, "Bugün")} ${t.saat}`, view: "toplanti" });
   });
   S.tasks.filter(t => !t.done && t.p === "high").forEach(t => {
-    items.push({ skor: t.doing ? 3 : 3.5, tip: "yuksek", etiket: "Yüksek", baslik: t.t, alt: (t.doing ? "Devam ediyor" : "Bekliyor") + (projeAdi(t.proje) ? " · " + projeAdi(t.proje) : ""), view: "tasks" });
+    items.push({ skor: t.doing ? 3 : 3.5, tip: "yuksek", etiket: ceviri("m.yuksek", null, "Yüksek"), baslik: t.t, alt: (t.doing ? ceviri("m.devam_ediyor", null, "Devam ediyor") : ceviri("m.bekliyor", null, "Bekliyor")) + (projeAdi(t.proje) ? " · " + projeAdi(t.proje) : ""), view: "tasks" });
   });
   aktifSprintIsleri().filter(s => s.durum === "doing").forEach(s => {
-    items.push({ skor: 4, tip: "sprint", etiket: "Sprint", baslik: s.baslik, alt: `${+s.puan || 1} puan · devam ediyor`, view: "sprint" });
+    items.push({ skor: 4, tip: "sprint", etiket: ceviri("m.sprint", null, "Sprint"), baslik: s.baslik, alt: `${+s.puan || 1} ${ceviri("m.puan_devam_ediyor", null, "puan · devam ediyor")}`, view: "sprint" });
   });
   items.sort((a, b) => a.skor - b.skor);
   el.innerHTML = items.length ? items.slice(0, 6).map(it => `
@@ -419,7 +419,7 @@ function oncelikCiz() {
         <svg width="14" height="14"><use href="#i-chevron-right"/></svg>
       </button>
     </li>`).join("")
-    : `<li class="is-bugun-empty">Acil bir iş yok. Yüksek öncelikli görevler, yaklaşan teslimler ve bugünkü toplantılar burada görünür.</li>`;
+    : `<li class="is-bugun-empty">${ceviri("m.acil_bir_is_yok_yuksek_oncelikli_gor", null, "Acil bir iş yok. Yüksek öncelikli görevler, yaklaşan teslimler ve bugünkü toplantılar burada görünür.")}</li>`;
 }
 
 // ============ İŞ MODU: BUGÜNÜN ÖZETİ ============
@@ -456,15 +456,15 @@ function isBugunCiz() {
   grid.innerHTML = `
     <div class="is-bugun-stat">
       <span class="is-bugun-stat-num">${bugunToplantilar.length}</span>
-      <span class="is-bugun-stat-lbl">Toplantı</span>
+      <span class="is-bugun-stat-lbl">${ceviri("m.toplanti_2", null, "Toplantı")}</span>
     </div>
     <div class="is-bugun-stat">
       <span class="is-bugun-stat-num bekleyen">${bekleyenGorev}</span>
-      <span class="is-bugun-stat-lbl">Görev</span>
+      <span class="is-bugun-stat-lbl">${ceviri("m.gorev_2", null, "Görev")}</span>
     </div>
     <div class="is-bugun-stat">
       <span class="is-bugun-stat-num ${yaklasanTeslim.length ? 'uyari' : ''}">${yaklasanTeslim.length}</span>
-      <span class="is-bugun-stat-lbl">Teslim</span>
+      <span class="is-bugun-stat-lbl">${ceviri("m.teslim", null, "Teslim")}</span>
     </div>
   `;
 
@@ -475,7 +475,7 @@ function isBugunCiz() {
       tip: "toplanti",
       saat: t.saat || "--:--",
       baslik: t.baslik,
-      tur: "Toplantı",
+      tur: ceviri("m.toplanti_2", null, "Toplantı"),
       _sort: saatDk(t.saat || "00:00"),
     });
   });
@@ -494,9 +494,9 @@ function isBugunCiz() {
     const fark = gunFarki(d.d);
     items.push({
       tip: "teslim",
-      saat: fark === 0 ? "Bugün" : `${fark}g`,
+      saat: fark === 0 ? ceviri("m.bugun", null, "Bugün") : `${fark}g`,
       baslik: d.t,
-      tur: "Teslim",
+      tur: ceviri("m.teslim", null, "Teslim"),
       _sort: fark === 0 ? -1 : 10000 + fark,
     });
   });
@@ -504,7 +504,7 @@ function isBugunCiz() {
   items.sort((a, b) => a._sort - b._sort);
 
   if (!items.length) {
-    liste.innerHTML = `<li class="is-bugun-empty">Bugün için planlanmış bir şey yok 😌</li>`;
+    liste.innerHTML = `<li class="is-bugun-empty">${ceviri("m.bugun_icin_planlanmis_bir_sey_yok", null, "Bugün için planlanmış bir şey yok 😌")}</li>`;
   } else {
     liste.innerHTML = items.slice(0, 6).map(it => `
       <li class="${it.tip}">

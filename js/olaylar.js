@@ -15,7 +15,7 @@ document.addEventListener("click", e => {
   if (gBtn) {
     e.preventDefault();
     const msg = girisMesaji;
-    if (!bulutHazir()) { msg("Bulut bağlantısı yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."); return; }
+    if (!bulutHazir()) { msg(ceviri("m.bulut_baglantisi_yuklenemedi_interne", null, "Bulut bağlantısı yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.")); return; }
     msg("");
     googleBekliyor(true);
     window.AYVEX_BULUT.girisYap()
@@ -30,12 +30,12 @@ document.addEventListener("click", e => {
     if (bulutHesabiMi(db.aktif)) {
       // E-posta hesabı silinirken mevcut şifre istenir (hesap ve Firebase kaydı birlikte silinir)
       if (db.users[db.aktif].saglayici === "password") { sifrePenceresi("sil"); return; }
-      onayIste({ baslik: "Hesabın silinsin mi?", mesaj: "Buluttaki tüm verilerin kalıcı olarak silinecek ve bu işlem geri alınamaz.\n\nİstersen önce Ayarlar > \"Verilerimi indir\" ile yedek al.", onay: "Hesabı sil", tehlikeli: true })
+      onayIste({ baslik: ceviri("m.hesabin_silinsin_mi", null, "Hesabın silinsin mi?"), mesaj: ceviri("m.hesap_sil_mesaj", null, "Buluttaki tüm verilerin kalıcı olarak silinecek ve bu işlem geri alınamaz.\n\nİstersen önce Ayarlar > \"Verilerimi indir\" ile yedek al."), onay: ceviri("m.hesabi_sil", null, "Hesabı sil"), tehlikeli: true })
         .then(ok => { if (ok) bulutHesabiSil(); });
       return;
     }
     const silinecek = db.aktif;
-    onayIste({ baslik: "Hesabın silinsin mi?", mesaj: "Hesabın ve tüm verilerin kalıcı olarak silinecek.", onay: "Hesabı sil", tehlikeli: true })
+    onayIste({ baslik: ceviri("m.hesabin_silinsin_mi", null, "Hesabın silinsin mi?"), mesaj: ceviri("m.hesabin_ve_tum_verilerin_kalici_olar", null, "Hesabın ve tüm verilerin kalıcı olarak silinecek."), onay: ceviri("m.hesabi_sil", null, "Hesabı sil"), tehlikeli: true })
       .then(ok => { if (ok && db.aktif === silinecek) { delete db.users[db.aktif]; cikis(); } });
     return;
   }
@@ -58,7 +58,7 @@ document.addEventListener("click", e => {
     return;
   }
   if (e.target.closest("#notifClear")) {
-    onayIste({ baslik: "Tüm bildirimler silinsin mi?", onay: "Temizle", tehlikeli: true }).then(ok => {
+    onayIste({ baslik: ceviri("m.tum_bildirimler_silinsin_mi", null, "Tüm bildirimler silinsin mi?"), onay: ceviri("m.temizle", null, "Temizle"), tehlikeli: true }).then(ok => {
       if (ok && S) { S.notifications = []; bildirimCiz(); bildirimRozetiGuncelle(); kaydet(); }
     });
     return;
@@ -70,7 +70,7 @@ document.addEventListener("click", e => {
     e.preventDefault();
     const yeniMod = pomoTab.dataset.mode;
     if (!pomo.calisiyor) { pomoModDegistir(yeniMod); return; }
-    onayIste({ baslik: "Pomodoro durdurulsun mu?", mesaj: "Çalışan sayaç durdurulup seçtiğin moda geçilecek.", onay: "Durdur ve geç" })
+    onayIste({ baslik: ceviri("m.pomodoro_durdurulsun_mu", null, "Pomodoro durdurulsun mu?"), mesaj: ceviri("m.calisan_sayac_durdurulup_sectigin_mo", null, "Çalışan sayaç durdurulup seçtiğin moda geçilecek."), onay: ceviri("m.durdur_ve_gec", null, "Durdur ve geç") })
       .then(ok => { if (ok) pomoModDegistir(yeniMod); });
     return;
   }
@@ -114,7 +114,7 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("#pomoResetStats")) {
     e.preventDefault();
-    onayIste({ baslik: "İstatistikler sıfırlansın mı?", mesaj: "Tüm pomodoro istatistikleri silinecek.", onay: "Sıfırla", tehlikeli: true }).then(ok => {
+    onayIste({ baslik: ceviri("m.istatistikler_sifirlansin_mi", null, "İstatistikler sıfırlansın mı?"), mesaj: ceviri("m.tum_pomodoro_istatistikleri_silinece", null, "Tüm pomodoro istatistikleri silinecek."), onay: ceviri("m.sifirla", null, "Sıfırla"), tehlikeli: true }).then(ok => {
       if (!ok || !S) return;
       if (S.pomo) S.pomo.stats = {};
       pomoStatsGuncelle();
@@ -365,8 +365,8 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("#btnClearDone")) {
     const sayi = (S.tasks || []).filter(t => t.done).length;
-    if (sayi === 0) { bilgiGoster("Silinecek tamamlanmış görev yok."); return; }
-    onayIste({ baslik: "Tamamlanan görevler silinsin mi?", mesaj: `${sayi} tamamlanmış görev silinecek.`, onay: "Sil", tehlikeli: true }).then(ok => {
+    if (sayi === 0) { bilgiGoster(ceviri("m.silinecek_tamamlanmis_gorev_yok", null, "Silinecek tamamlanmış görev yok.")); return; }
+    onayIste({ baslik: ceviri("m.tamamlanan_gorevler_silinsin_mi", null, "Tamamlanan görevler silinsin mi?"), mesaj: `${sayi} ${ceviri("m.tamamlanmis_gorev_silinecek", null, "tamamlanmış görev silinecek.")}`, onay: ceviri("m.sil", null, "Sil"), tehlikeli: true }).then(ok => {
       if (!ok || !S) return;
       S.tasks = S.tasks.filter(t => !t.done);
       gorevlerCiz(); kanbanCiz(); kaydet();
@@ -502,11 +502,11 @@ document.addEventListener("click", e => {
       sistemBildirimDugmesi();
       dersHatirlatAyarCiz();
       const h = db.users[db.aktif];
-      const modAdi = S.mode === "work" ? "Çalışan" : "Öğrenci";
+      const modAdi = S.mode === "work" ? ceviri("m.calisan", null, "Çalışan") : ceviri("m.ogrenci", null, "Öğrenci");
       const epostaHesabi = bulutHesabiMi(db.aktif) && h.saglayici === "password";
       $("setAcc").textContent = !bulutHesabiMi(db.aktif)
-        ? `Yerel hesap (sadece bu tarayıcı) · ${h.ad} · ${modAdi}`
-        : `${epostaHesabi ? "E-posta hesabı" : "Google hesabı"} · ${h.email || h.ad} · ${modAdi}`;
+        ? `${ceviri("m.yerel_hesap_sadece_bu_tarayici", null, "Yerel hesap (sadece bu tarayıcı) ·")} ${h.ad} · ${modAdi}`
+        : `${epostaHesabi ? ceviri("m.e_posta_hesabi", null, "E-posta hesabı") : ceviri("m.google_hesabi", null, "Google hesabı")} · ${h.email || h.ad} · ${modAdi}`;
       if ($("sifreDegistirBtn")) $("sifreDegistirBtn").hidden = !epostaHesabi;
       bulutDurumCiz();
     }
@@ -540,7 +540,7 @@ document.addEventListener("click", e => {
     // Silmeden önce kaydın kopyasını al; "Geri al" sadece bu kaydı geri koyar
     const yedek = silmeYedegi(list, id);
     sil(list, id);
-    geriAlGoster(SILME_ADI[list] ? `${SILME_ADI[list]} silindi` : "Silindi", yedek, yedek && yedek.kayit);
+    geriAlGoster(SILME_ADI[list] ? ceviri("m.x_silindi", { ad: SILME_ADI[list] }, "{ad} silindi") : ceviri("m.silindi", null, "Silindi"), yedek, yedek && yedek.kayit);
   }
   if (act === "apply") { const j = bul("jobs", id); if (j) j.st = "Beklemede"; }
   ciz();
@@ -601,7 +601,7 @@ temaUygula();
 if ($("setName")) $("setName").onchange =e => { const ad = e.target.value.trim().slice(0, 30); if (ad && S) { S.name = ad; ciz(); } };
 if ($("reset")) $("reset").onclick = async () => {
   const hesap = db.aktif;
-  if (!await onayIste({ baslik: "Tüm veriler sıfırlansın mı?", mesaj: "Bu hesabın tüm verileri silinecek. Bu işlem geri alınamaz.", onay: "Sıfırla", tehlikeli: true })) return;
+  if (!await onayIste({ baslik: ceviri("m.tum_veriler_sifirlansin_mi", null, "Tüm veriler sıfırlansın mı?"), mesaj: ceviri("m.bu_hesabin_tum_verileri_silinecek_bu", null, "Bu hesabın tüm verileri silinecek. Bu işlem geri alınamaz."), onay: ceviri("m.sifirla", null, "Sıfırla"), tehlikeli: true })) return;
   if (!S || db.aktif !== hesap) return;
   db.users[db.aktif].data = S = yeniVeri(S.mode, S.name);
   $("settingsDlg").close();
@@ -652,12 +652,12 @@ function takvimDosyasi() {
     s.push(...ek, "END:VEVENT");
     olaylar.push(...s);
   };
-  (S.sinavlar || []).forEach(x => ekle("sinav-" + x.id, `📝 ${x.ad} (${x.tur || "Sınav"})`, x.tarih, x.saat, 90, x.notlar, x.yer ? [`LOCATION:${icsMetin(x.yer)}`] : []));
-  (S.odevler || []).filter(x => !x.done).forEach(x => ekle("odev-" + x.id, `📚 Ödev: ${x.ad}`, x.tarih, "", 0, [x.ders, x.aciklama].filter(Boolean).join(" · ")));
+  (S.sinavlar || []).forEach(x => ekle("sinav-" + x.id, `📝 ${x.ad} (${sinavTurAdi(x.tur) || ceviri("m.sinav_2", null, "Sınav")})`, x.tarih, x.saat, 90, x.notlar, x.yer ? [`LOCATION:${icsMetin(x.yer)}`] : []));
+  (S.odevler || []).filter(x => !x.done).forEach(x => ekle("odev-" + x.id, `${ceviri("m.odev", null, "📚 Ödev:")} ${x.ad}`, x.tarih, "", 0, [x.ders, x.aciklama].filter(Boolean).join(" · ")));
   (S.toplantilar || []).forEach(x => ekle("toplanti-" + x.id, `👥 ${x.baslik}`, x.tarih, x.saat, x.sure || 30, [x.katilimcilar, x.notlar, x.link].filter(Boolean).join("\n"), x.link ? [`URL:${icsMetin(x.link)}`] : []));
-  (S.deadlines || []).forEach(x => ekle("teslim-" + x.id, `⏰ Teslim: ${x.t}`, x.d, "", 0, ""));
-  (S.tasks || []).filter(x => !x.done && x.son).forEach(x => ekle("gorev-" + x.id, `📌 ${x.t}`, x.son, "", 0, `Öncelik: ${ONCELIK[gorevOncelik(x.p)]}`));
-  (S.projeler || []).filter(x => x.bitis && x.durum !== "tamam").forEach(x => ekle("proje-" + x.id, `📦 Proje teslimi: ${x.ad}`, x.bitis, "", 0, ""));
+  (S.deadlines || []).forEach(x => ekle("teslim-" + x.id, `${ceviri("m.teslim_2", null, "⏰ Teslim:")} ${x.t}`, x.d, "", 0, ""));
+  (S.tasks || []).filter(x => !x.done && x.son).forEach(x => ekle("gorev-" + x.id, `📌 ${x.t}`, x.son, "", 0, `${ceviri("m.oncelik_2", null, "Öncelik:")} ${ONCELIK[gorevOncelik(x.p)]}`));
+  (S.projeler || []).filter(x => x.bitis && x.durum !== "tamam").forEach(x => ekle("proje-" + x.id, `${ceviri("m.proje_teslimi", null, "📦 Proje teslimi:")} ${x.ad}`, x.bitis, "", 0, ""));
   Object.entries(S.events || {}).forEach(([k, liste]) => (liste || []).forEach(x => ekle("etkinlik-" + x.id, x.t, k, x.time && x.time !== "00:00" ? x.time : "", 60, x.type)));
   // Ders programı: her hafta tekrarlayan olay (bu haftanın ilgili gününden başlar)
   const RRGUN = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
@@ -665,7 +665,7 @@ function takvimDosyasi() {
     const gun = haftaGunleriKey().find(k => tarihOku(k).getDay() === +x.gun);
     if (!gun) return;
     const sure = Math.max(15, saatDk(x.bit) - saatDk(x.bas));
-    ekle("ders-" + x.id, `🎓 ${x.ad}${x.kod ? " (" + x.kod + ")" : ""}`, gun, x.bas, sure, x.hoca ? "Hoca: " + x.hoca : "",
+    ekle("ders-" + x.id, `🎓 ${x.ad}${x.kod ? " (" + x.kod + ")" : ""}`, gun, x.bas, sure, x.hoca ? ceviri("m.hoca_2", null, "Hoca: ") + x.hoca : "",
       [`RRULE:FREQ=WEEKLY;BYDAY=${RRGUN[+x.gun]}`, ...(x.sinif ? [`LOCATION:${icsMetin(x.sinif)}`] : [])]);
   });
   const satirlar = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AYVEX//Planlama//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:AYVEX", ...olaylar, "END:VCALENDAR"];
@@ -674,31 +674,31 @@ function takvimDosyasi() {
 if ($("takvimAktar")) $("takvimAktar").onclick = () => {
   if (!S) return;
   const { metin, sayi } = takvimDosyasi();
-  if (!sayi) { bilgiGoster("Aktarılacak tarihli kayıt yok."); return; }
+  if (!sayi) { bilgiGoster(ceviri("m.aktarilacak_tarihli_kayit_yok", null, "Aktarılacak tarihli kayıt yok.")); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([metin], { type: "text/calendar;charset=utf-8" }));
   a.download = `ayvex-takvim-${todayKey}.ics`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  bilgiGoster(`${sayi} kayıt takvim dosyasına aktarıldı.`);
+  bilgiGoster(`${sayi} ${ceviri("m.kayit_takvim_dosyasina_aktarildi", null, "kayıt takvim dosyasına aktarıldı.")}`);
 };
 if ($("yedekYukle")) $("yedekYukle").onclick =() => { if ($("yedekDosya")) { $("yedekDosya").value = ""; $("yedekDosya").click(); } };
 if ($("yedekDosya")) $("yedekDosya").onchange = async e => {
   const dosya = e.target.files && e.target.files[0];
   if (!dosya || !S) return;
-  if (dosya.size > 5 * 1024 * 1024) { bilgiGoster("Dosya çok büyük; bu bir AYVEX yedeği değil gibi görünüyor."); return; }
+  if (dosya.size > 5 * 1024 * 1024) { bilgiGoster(ceviri("m.dosya_cok_buyuk_yedek", null, "Dosya çok büyük; bu bir AYVEX yedeği değil gibi görünüyor.")); return; }
   let icerik;
-  try { icerik = JSON.parse(await dosya.text()); } catch (err) { bilgiGoster("Dosya okunamadı: geçerli bir yedek dosyası değil."); return; }
-  if (!icerik || icerik.uygulama !== "AYVEX" || !icerik.veri) { bilgiGoster("Bu dosya bir AYVEX yedeği değil."); return; }
+  try { icerik = JSON.parse(await dosya.text()); } catch (err) { bilgiGoster(ceviri("m.dosya_okunamadi_gecerli_bir_yedek_do", null, "Dosya okunamadı: geçerli bir yedek dosyası değil.")); return; }
+  if (!icerik || icerik.uygulama !== "AYVEX" || !icerik.veri) { bilgiGoster(ceviri("m.bu_dosya_bir_ayvex_yedegi_degil", null, "Bu dosya bir AYVEX yedeği değil.")); return; }
   const v = veriOnar(icerik.veri, S.mode, S.name);
-  if (!gecerli(v)) { bilgiGoster("Yedek dosyasındaki veri bozuk ya da eksik."); return; }
+  if (!gecerli(v)) { bilgiGoster(ceviri("m.yedek_dosyasindaki_veri_bozuk_ya_da", null, "Yedek dosyasındaki veri bozuk ya da eksik.")); return; }
   const tarih = icerik.tarih ? new Date(icerik.tarih).toLocaleString(DIL_YEREL) : "bilinmiyor";
-  const modUyari = v.mode !== S.mode ? `\n\nDikkat: yedek ${v.mode === "work" ? "Çalışan" : "Öğrenci"} modunda; hesabın bu moda geçecek.` : "";
+  const modUyari = v.mode !== S.mode ? "\n\n" + ceviri("m.yedek_mod_uyari", { mod: v.mode === "work" ? ceviri("m.calisan", null, "Çalışan") : ceviri("m.ogrenci", null, "Öğrenci") }, "Dikkat: yedek {mod} modunda; hesabın bu moda geçecek.") : "";
   const hesap = db.aktif;
-  if (!await onayIste({ baslik: "Yedek geri yüklensin mi?", mesaj: `Yedek tarihi: ${tarih}\n\nMevcut tüm verilerin bu yedektekilerle değiştirilecek.${modUyari}`, onay: "Geri yükle", tehlikeli: true })) return;
+  if (!await onayIste({ baslik: ceviri("m.yedek_geri_yuklensin_mi", null, "Yedek geri yüklensin mi?"), mesaj: `${ceviri("m.yedek_tarihi", null, "Yedek tarihi:")} ${tarih}\n\n${ceviri("m.yedek_tum_degisecek", null, "Mevcut tüm verilerin bu yedektekilerle değiştirilecek.")}${modUyari}`, onay: ceviri("m.geri_yukle", null, "Geri yükle"), tehlikeli: true })) return;
   if (!S || db.aktif !== hesap) return;
   $("settingsDlg").close();
-  if (await veriyiGeriYukle(v)) bilgiGoster("Yedek geri yüklendi.");
+  if (await veriyiGeriYukle(v)) bilgiGoster(ceviri("m.yedek_geri_yuklendi", null, "Yedek geri yüklendi."));
 };
 // Onarılmış bir veriyi hesabın verisi yapar (yedekten geri yükleme). Önce mevcut hali otomatik
 // yedeklere "geri yüklemeden önce" olarak kaydedilir, böylece geri yükleme de geri alınabilir.
@@ -721,7 +721,7 @@ async function veriyiGeriYukle(v) {
     clearTimeout(kaydetZamani); clearTimeout(bulutZamani); bulutZamani = null;
     h.data = eski; h.tur = eskiTur; S = eski;
     modUygula(); goView("home"); ciz();
-    bilgiGoster("Yedekteki veri bozuk olduğu için yüklenemedi. Mevcut verilerin değişmedi.");
+    bilgiGoster(ceviri("m.yedekteki_veri_bozuk_oldugu_icin_yuk", null, "Yedekteki veri bozuk olduğu için yüklenemedi. Mevcut verilerin değişmedi."));
     return false;
   }
   dbYaz();
@@ -785,7 +785,7 @@ function adDegistir(e) {
   giris.className = "yerinde-duzenle";
   giris.value = item[alan] || "";
   giris.maxLength = 200;
-  giris.setAttribute("aria-label", "Yeni ad");
+  giris.setAttribute("aria-label", ceviri("m.yeni_ad", null, "Yeni ad"));
   const eski = el.innerHTML;
   el.innerHTML = "";
   el.appendChild(giris);
@@ -849,7 +849,7 @@ document.addEventListener("submit", e => {
   e.preventDefault();
   if (!e.target.dataset || !e.target.dataset.form) return;
   // Oturum yokken yazılanı sessizce kaybetme; kullanıcıya neden eklenmediğini söyle
-  if (!S) { bilgiGoster("Kaydetmek için önce giriş yapmalısın."); return; }
+  if (!S) { bilgiGoster(ceviri("m.kaydetmek_icin_once_giris_yapmalisin", null, "Kaydetmek için önce giriş yapmalısın.")); return; }
   const f = e.target;
   // "required" alanlar sadece boşluktan oluşuyorsa kabul etme (tarayıcı boşluğu geçerli sayıyor)
   const bosAlan = [...f.querySelectorAll("input[required], textarea[required]")]
@@ -878,7 +878,7 @@ document.addEventListener("submit", e => {
     case "note": S.notes.push({ id, title: v.title.trim(), text: v.text.trim(), color: v.color || "yellow" }); break;
     case "link": S.links.push({ id, n: v.n.trim(), u: /^https?:\/\//.test(v.u) ? v.u.trim() : "https://" + v.u.trim() }); break;
     case "ders": {
-      if (saatDk(v.bit) <= saatDk(v.bas)) { alanHatasi(f, "bit", "Dersin bitiş saati başlangıç saatinden sonra olmalı."); return; }
+      if (saatDk(v.bit) <= saatDk(v.bas)) { alanHatasi(f, "bit", ceviri("m.dersin_bitis_saati_baslangic_saatind", null, "Dersin bitiş saati başlangıç saatinden sonra olmalı.")); return; }
       const ders = { id, ad: v.ad.trim(), kod: (v.kod||"").trim(), hoca: (v.hoca||"").trim(), sinif: (v.sinif||"").trim(), gun: v.gun, renk: v.renk || "blue", bas: v.bas, bit: v.bit, notlar: (v.notlar||"").trim() };
       const idx = S.dersler.findIndex(d => d.id === id);
       if (idx >= 0) S.dersler[idx] = ders;
@@ -893,7 +893,7 @@ document.addEventListener("submit", e => {
           S.dersler.push({ ...ders, id: uid(), gun: g });
           ek++;
         });
-        if (ek) bilgiGoster(`"${ders.ad}" ${ek + 1} güne eklendi.`);
+        if (ek) bilgiGoster(`"${ders.ad}" ${ek + 1} ${ceviri("m.gune_eklendi", null, "güne eklendi.")}`);
       }
       break;
     }
@@ -965,7 +965,7 @@ document.addEventListener("submit", e => {
       });
       break;
     case "proje": {
-      if (v.bas && v.bitis && v.bitis < v.bas) { alanHatasi(f, "bitis", "Teslim tarihi başlangıç tarihinden önce olamaz."); return; }
+      if (v.bas && v.bitis && v.bitis < v.bas) { alanHatasi(f, "bitis", ceviri("m.teslim_tarihi_baslangic_tarihinden_o", null, "Teslim tarihi başlangıç tarihinden önce olamaz.")); return; }
       const eski = bul("projeler", id);
       kayitGuncelle("projeler", {
         id, ad: v.ad.trim(), ekip: (v.ekip || "").trim(),
@@ -976,7 +976,7 @@ document.addEventListener("submit", e => {
       break;
     }
     case "sprint": {
-      if (v.bit < v.bas) { alanHatasi(f, "bit", "Bitiş tarihi başlangıçtan önce olamaz."); return; }
+      if (v.bit < v.bas) { alanHatasi(f, "bit", ceviri("m.bitis_tarihi_baslangictan_once_olama", null, "Bitiş tarihi başlangıçtan önce olamaz.")); return; }
       S.sprint = { ...S.sprint, ad: v.ad.trim() || S.sprint.ad, bas: v.bas, bit: v.bit, hedef: (v.hedef || "").trim(), kapasite: Math.max(1, +v.kapasite || 20) };
       break;
     }
@@ -1001,7 +1001,7 @@ document.addEventListener("submit", e => {
     // Adından tarih alındıysa kısaltılmış adı ve tarihi göster
     const yeni = S.tasks[S.tasks.length - 1];
     const dogalMi = yeni && yeni.id === id && yeni.son && yeni.t !== v.t.trim();
-    bilgiGoster(`Görev eklendi: ${(yeni && yeni.id === id ? yeni.t : v.t.trim()).slice(0, 40)}${dogalMi ? ` · ${gunEtiket(yeni.son)}` : ""}`);
+    bilgiGoster(`${ceviri("m.gorev_eklendi", null, "Görev eklendi:")} ${(yeni && yeni.id === id ? yeni.t : v.t.trim()).slice(0, 40)}${dogalMi ? ` · ${gunEtiket(yeni.son)}` : ""}`);
   }
   f.reset();
   const parentDlg = f.closest("dialog");

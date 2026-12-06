@@ -15,7 +15,7 @@ function gorevTamamla(t, done) {
 // ---- Alt görevler ----
 // t.alt = [{ id, t, done }]. Görev listesinde açılıp kapanan bir kontrol listesi olarak gösterilir.
 const acikAltlar = new Set(); // hangi görevin alt listesi açık (sadece bu oturum)
-const odakMetni = dk => dk >= 60 ? `${Math.floor(dk / 60)} sa${dk % 60 ? " " + (dk % 60) + " dk" : ""}` : `${dk} dk`;
+const odakMetni = dk => dk >= 60 ? `${Math.floor(dk / 60)} ${ceviri("m.sa_birim", null, "sa")}${dk % 60 ? " " + (dk % 60) + " " + ceviri("m.dk_birim", null, "dk") : ""}` : `${dk} ${ceviri("m.dk_birim", null, "dk")}`;
 function altGorevDurum(t) {
   const alt = Array.isArray(t.alt) ? t.alt : [];
   return { toplam: alt.length, biten: alt.filter(a => a.done).length };
@@ -26,16 +26,16 @@ function altGorevHtml(t) {
   const acik = acikAltlar.has(t.id);
   const yuzde = toplam ? Math.round(biten / toplam * 100) : 0;
   const dugme = `<button type="button" class="alt-ac" data-act="alt-ac" data-id="${t.id}" aria-expanded="${acik}">
-      ${toplam ? `<span class="alt-bar"><span style="width:${yuzde}%"></span></span> ${biten}/${toplam} alt görev` : "+ Alt görev ekle"}
+      ${toplam ? `<span class="alt-bar"><span style="width:${yuzde}%"></span></span> ${biten}/${toplam} ${ceviri("m.alt_gorev", null, "alt görev")}` : ceviri("m.alt_gorev_ekle", null, "+ Alt görev ekle")}
     </button>`;
   if (!acik) return `<div class="alt-gorevler">${dugme}</div>`;
   return `<div class="alt-gorevler acik">${dugme}
     <ul class="alt-liste">${alt.map(a => `<li class="${a.done ? "bitti" : ""}">
-        <input type="checkbox" ${a.done ? "checked" : ""} data-act="alt-toggle" data-id="${t.id}" data-alt="${a.id}" aria-label="Alt görevi tamamla">
+        <input type="checkbox" ${a.done ? "checked" : ""} data-act="alt-toggle" data-id="${t.id}" data-alt="${a.id}" aria-label="${esc(ceviri("m.alt_gorevi_tamamla", null, "Alt görevi tamamla"))}">
         <span>${esc(a.t)}</span>
-        <button type="button" class="alt-sil" data-act="alt-sil" data-id="${t.id}" data-alt="${a.id}" aria-label="Alt görevi sil">×</button>
+        <button type="button" class="alt-sil" data-act="alt-sil" data-id="${t.id}" data-alt="${a.id}" aria-label="${esc(ceviri("m.alt_gorevi_sil", null, "Alt görevi sil"))}">×</button>
       </li>`).join("")}</ul>
-    <div class="alt-ekle-satir"><input type="text" class="alt-yeni" data-id="${t.id}" maxlength="120" placeholder="Alt görev yaz, Enter'a bas" aria-label="Yeni alt görev"><button type="button" class="alt-ekle" data-act="alt-ekle" data-id="${t.id}" aria-label="Alt görev ekle">+</button></div>
+    <div class="alt-ekle-satir"><input type="text" class="alt-yeni" data-id="${t.id}" maxlength="120" placeholder="${esc(ceviri("m.alt_gorev_yaz", null, "Alt görev yaz, Enter'a bas"))}" aria-label="${esc(ceviri("m.yeni_alt_gorev", null, "Yeni alt görev"))}"><button type="button" class="alt-ekle" data-act="alt-ekle" data-id="${t.id}" aria-label="${esc(ceviri("m.alt_gorev_ekle", null, "Alt görev ekle"))}">+</button></div>
   </div>`;
 }
 function altGorevEkle(gorevId, metin) {
@@ -168,7 +168,7 @@ document.addEventListener("contextmenu", e => { if (e.target.closest && e.target
 // ---- Tekrarlayan görevler ----
 // Tekrarlayan bir görev tamamlanınca bir sonraki tarihli kopyası oluşturulur.
 // Tamamlama geri alınırsa (henüz bitirilmemişse) o kopya da silinir.
-const TEKRAR = { gunluk: "Her gün", haftalik: "Her hafta", aylik: "Her ay" };
+const TEKRAR = { gunluk: ceviri("m.her_gun", null, "Her gün"), haftalik: ceviri("m.her_hafta", null, "Her hafta"), aylik: ceviri("m.her_ay", null, "Her ay") };
 // aylik için "gun": ayın asıl günü (31 Ocak → 28 Şubat → 31 Mart; 28'de takılı kalmasın)
 function tekrarIleri(k, tekrar, gun) {
   const d = tarihOku(k);
@@ -209,11 +209,11 @@ function gorevSonEtiketi(t) {
   if (!t.son) return "";
   const f = gunFarki(t.son);
   if (isNaN(f)) return "";
-  let metin = `Son: ${gunEtiket(t.son)}`, sinif = "";
+  let metin = `${ceviri("m.son", null, "Son:")} ${gunEtiket(t.son)}`, sinif = "";
   if (!t.done) {
-    if (f < 0) { metin = `Gecikti: ${gunEtiket(t.son)}`; sinif = "gecikti"; }
-    else if (f === 0) { metin = "Son gün: bugün"; sinif = "yakin"; }
-    else if (f === 1) { metin = "Son gün: yarın"; sinif = "yakin"; }
+    if (f < 0) { metin = `${ceviri("m.gecikti", null, "Gecikti:")} ${gunEtiket(t.son)}`; sinif = "gecikti"; }
+    else if (f === 0) { metin = ceviri("m.son_gun_bugun", null, "Son gün: bugün"); sinif = "yakin"; }
+    else if (f === 1) { metin = ceviri("m.son_gun_yarin", null, "Son gün: yarın"); sinif = "yakin"; }
   }
   return `<span class="task-son ${sinif}"><svg width="10" height="10"><use href="#i-calendar"/></svg> ${metin}</span>`;
 }
@@ -248,27 +248,27 @@ function gorevlerCiz() {
     liste.innerHTML = "";
     if (bos) {
       bos.hidden = false;
-      bos.textContent = toplam === 0 ? "Henüz görev yok." : "Bu filtreye uyan görev yok.";
+      bos.textContent = toplam === 0 ? ceviri("m.henuz_gorev_yok", null, "Henüz görev yok.") : ceviri("m.bu_filtreye_uyan_gorev_yok", null, "Bu filtreye uyan görev yok.");
     }
   } else {
     if (bos) bos.hidden = true;
     liste.innerHTML = gosterilecek.map(t => {
       const p = gorevOncelik(t.p);
       return `<li class="task-item pri-${p} ${t.done ? "done" : ""}" data-task-id="${t.id}">
-        <input type="checkbox" ${t.done ? "checked" : ""} data-act="task-toggle" data-id="${t.id}" aria-label="${esc(t.done ? "Tamamlanmadı olarak işaretle: " : "Tamamla: ")}${esc(t.t)}">
+        <input type="checkbox" ${t.done ? "checked" : ""} data-act="task-toggle" data-id="${t.id}" aria-label="${esc(t.done ? ceviri("m.tamamlanmadi_olarak_isaretle", null, "Tamamlanmadı olarak işaretle: ") : ceviri("m.tamamla", null, "Tamamla: "))}${esc(t.t)}">
         <div class="task-body">
-          <div class="task-text" data-rename data-list="tasks" data-id="${t.id}" data-field="t" title="Çift tıkla: düzenle">${esc(t.t)}</div>
+          <div class="task-text" data-rename data-list="tasks" data-id="${t.id}" data-field="t" title="${esc(ceviri("m.cift_tikla_duzenle", null, "Çift tıkla: düzenle"))}">${esc(t.t)}</div>
           <div class="task-meta">
             <span class="task-pri-badge pri-${p}"><svg width="10" height="10"><use href="#i-flag"/></svg> ${ONCELIK[p]}</span>
             ${gorevSonEtiketi(t)}
-            ${TEKRAR[t.tekrar] ? `<span class="task-son" title="Tamamlayınca bir sonraki otomatik eklenir">🔁 ${TEKRAR[t.tekrar]}</span>` : ""}
+            ${TEKRAR[t.tekrar] ? `<span class="task-son" title="${esc(ceviri("m.tamamlayinca_bir_sonraki_otomatik_ek", null, "Tamamlayınca bir sonraki otomatik eklenir"))}">🔁 ${TEKRAR[t.tekrar]}</span>` : ""}
             ${t.zaman ? `<span>${new Date(t.zaman).toLocaleDateString(DIL_YEREL)}</span>` : ""}
             ${S.mode === "work" && projeAdi(t.proje) ? `<span class="task-proje"><svg width="10" height="10"><use href="#i-briefcase"/></svg> ${esc(projeAdi(t.proje))}</span>` : ""}
-            ${t.odakDk ? `<span class="task-son" title="Bu göreve bağlı Pomodoro süresi">⏱️ ${odakMetni(t.odakDk)}</span>` : ""}
+            ${t.odakDk ? `<span class="task-son" title="${esc(ceviri("m.bu_goreve_bagli_pomodoro_suresi", null, "Bu göreve bağlı Pomodoro süresi"))}">⏱️ ${odakMetni(t.odakDk)}</span>` : ""}
           </div>
           ${altGorevHtml(t)}
         </div>
-        <button type="button" class="task-del" data-act="del" data-list="tasks" data-id="${t.id}" aria-label="Sil">
+        <button type="button" class="task-del" data-act="del" data-list="tasks" data-id="${t.id}" aria-label="${esc(ceviri("m.sil_etiket", null, "Sil"))}">
           <svg width="16" height="16"><use href="#i-trash"/></svg>
         </button>
       </li>`;
@@ -291,17 +291,17 @@ function kanbanCiz() {
     const p = gorevOncelik(t.p);
     let aksiyonlar = "";
     if (kolon === "todo") {
-      aksiyonlar = `<button type="button" class="ki-btn start" data-act="task-start" data-id="${t.id}">Başla</button>
+      aksiyonlar = `<button type="button" class="ki-btn start" data-act="task-start" data-id="${t.id}">${ceviri("m.basla", null, "Başla")}</button>
         <button type="button" class="ki-btn x-btn" data-act="del" data-list="tasks" data-id="${t.id}"><svg width="12" height="12"><use href="#i-x"/></svg></button>`;
     } else if (kolon === "doing") {
-      aksiyonlar = `<button type="button" class="ki-btn done-btn" data-act="task-done" data-id="${t.id}">Bitti</button>
-        <button type="button" class="ki-btn undo" data-act="task-undo" data-id="${t.id}">Geri</button>`;
+      aksiyonlar = `<button type="button" class="ki-btn done-btn" data-act="task-done" data-id="${t.id}">${ceviri("m.bitti", null, "Bitti")}</button>
+        <button type="button" class="ki-btn undo" data-act="task-undo" data-id="${t.id}">${ceviri("m.geri", null, "Geri")}</button>`;
     } else {
-      aksiyonlar = `<button type="button" class="ki-btn undo" data-act="task-undo" data-id="${t.id}">Geri Al</button>
+      aksiyonlar = `<button type="button" class="ki-btn undo" data-act="task-undo" data-id="${t.id}">${ceviri("m.geri_al_dugme", null, "Geri Al")}</button>
         <button type="button" class="ki-btn x-btn" data-act="del" data-list="tasks" data-id="${t.id}"><svg width="12" height="12"><use href="#i-x"/></svg></button>`;
     }
     const alt = altGorevDurum(t);
-    return `<li class="kanban-item ${t.done ? "done" : ""}" data-kanban-id="${t.id}" title="Sürükleyip başka sütuna bırakabilirsin">
+    return `<li class="kanban-item ${t.done ? "done" : ""}" data-kanban-id="${t.id}" title="${esc(ceviri("m.surukle_birak", null, "Sürükleyip başka sütuna bırakabilirsin"))}">
       <span class="ki-tasi" aria-hidden="true">⋮⋮</span>
       <div class="ki-text">${esc(t.t)}</div>
       ${alt.toplam || t.odakDk ? `<div class="ki-ek">${alt.toplam ? `<span>☑ ${alt.biten}/${alt.toplam}</span>` : ""}${t.odakDk ? `<span>⏱️ ${odakMetni(t.odakDk)}</span>` : ""}</div>` : ""}
@@ -316,11 +316,11 @@ function kanbanCiz() {
     if (!liste.length) return `<li class="kanban-empty">${bos}</li>`;
     const fazla = liste.length - 5;
     return liste.slice(0, 5).map(t => renderItem(t, tur)).join("") +
-      (fazla > 0 ? `<li class="kanban-more"><button type="button" data-view="tasks">+${fazla} daha · Tümünü gör</button></li>` : "");
+      (fazla > 0 ? `<li class="kanban-more"><button type="button" data-view="tasks">+${fazla} ${ceviri("m.daha_tumunu_gor", null, "daha · Tümünü gör")}</button></li>` : "");
   };
-  todoEl.innerHTML = kolon(todo, "todo", "Görev yok");
-  doingEl.innerHTML = kolon(doing, "doing", "Devam eden yok");
-  doneEl.innerHTML = kolon(done, "done", "Tamamlanan yok");
+  todoEl.innerHTML = kolon(todo, "todo", ceviri("m.gorev_yok", null, "Görev yok"));
+  doingEl.innerHTML = kolon(doing, "doing", ceviri("m.devam_eden_yok", null, "Devam eden yok"));
+  doneEl.innerHTML = kolon(done, "done", ceviri("m.tamamlanan_yok", null, "Tamamlanan yok"));
 }
 
 function hedeflerCiz() {
@@ -328,7 +328,7 @@ function hedeflerCiz() {
   if (!el || !S) return;
   const liste = S.hedefler || [];
   if (!liste.length) {
-    el.innerHTML = `<li class="hedef-empty">Henüz hedef yok. + butonuyla ekle.</li>`;
+    el.innerHTML = `<li class="hedef-empty">${ceviri("m.henuz_hedef_yok_butonuyla_ekle", null, "Henüz hedef yok. + butonuyla ekle.")}</li>`;
     return;
   }
   // "Haftalık" hedefler her Pazartesi sıfırlanır; geçen haftanın sonucu ayrıca gösterilir.
@@ -353,7 +353,7 @@ function hedeflerCiz() {
         <span class="hedef-sayi">${h.mevcut}/${h.hedef} ${esc(h.birim || "")}</span>
       </div>
       <div class="hedef-bar"><span style="width:${yuzde}%"></span></div>
-      ${h.gecen != null ? `<div class="hedef-gecen">Geçen hafta: ${h.gecen}/${h.hedef}${h.gecen >= h.hedef ? " ✓" : ""}</div>` : ""}
+      ${h.gecen != null ? `<div class="hedef-gecen">${ceviri("m.gecen_hafta", null, "Geçen hafta:")} ${h.gecen}/${h.hedef}${h.gecen >= h.hedef ? " ✓" : ""}</div>` : ""}
       <div class="hedef-actions">
         <button type="button" class="hedef-btn minus" data-act="hedef-minus" data-id="${h.id}">−1</button>
         <button type="button" class="hedef-btn" data-act="hedef-plus" data-id="${h.id}">+1</button>
@@ -379,17 +379,17 @@ function ozetCiz() {
     // Sınav ve teslim günü gelen ödevler de sayılır (eskiden sınav günü "Bugün için plan yok" yazıyordu)
     const bugunSinav = (S.sinavlar || []).filter(s => s.tarih === todayKey).length;
     const bugunOdev = (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).length;
-    if (bugunSinav) parcalar.push(`<div class="ws-item"><b>${bugunSinav}</b> sınav</div>`);
-    if (bugunDers) parcalar.push(`<div class="ws-item"><b>${bugunDers}</b> ders</div>`);
-    if (bugunOdev) parcalar.push(`<div class="ws-item"><b>${bugunOdev}</b> ödev teslimi</div>`);
+    if (bugunSinav) parcalar.push(`<div class="ws-item"><b>${bugunSinav}</b> ${ceviri("m.sinav", null, "sınav")}</div>`);
+    if (bugunDers) parcalar.push(`<div class="ws-item"><b>${bugunDers}</b> ${ceviri("m.ws_ders", null, "ders")}</div>`);
+    if (bugunOdev) parcalar.push(`<div class="ws-item"><b>${bugunOdev}</b> ${ceviri("m.odev_teslimi", null, "ödev teslimi")}</div>`);
   } else {
     const bugunToplanti = (S.toplantilar || []).filter(t => t.tarih === todayKey).length;
-    if (bugunToplanti) parcalar.push(`<div class="ws-item"><b>${bugunToplanti}</b> toplantı</div>`);
-    if (bugunPlan) parcalar.push(`<div class="ws-item"><b>${bugunPlan}</b> iş</div>`);
+    if (bugunToplanti) parcalar.push(`<div class="ws-item"><b>${bugunToplanti}</b> ${ceviri("m.toplanti", null, "toplantı")}</div>`);
+    if (bugunPlan) parcalar.push(`<div class="ws-item"><b>${bugunPlan}</b> ${ceviri("m.is_2", null, "iş")}</div>`);
   }
-  if (bugunEtkinlik) parcalar.push(`<div class="ws-item"><b>${bugunEtkinlik}</b> etkinlik</div>`);
-  if (bugunGorev) parcalar.push(`<div class="ws-item"><b>${bugunGorev}</b> görev bugün</div>`);
-  else if (bekleyen.length) parcalar.push(`<div class="ws-item"><b>${bekleyen.length}</b> bekleyen görev</div>`);
-  el.innerHTML = parcalar.length ? parcalar.join("") : `<div class="ws-item">Bugün için plan yok 😌</div>`;
+  if (bugunEtkinlik) parcalar.push(`<div class="ws-item"><b>${bugunEtkinlik}</b> ${ceviri("m.ws_etkinlik", null, "etkinlik")}</div>`);
+  if (bugunGorev) parcalar.push(`<div class="ws-item"><b>${bugunGorev}</b> ${ceviri("m.gorev_bugun", null, "görev bugün")}</div>`);
+  else if (bekleyen.length) parcalar.push(`<div class="ws-item"><b>${bekleyen.length}</b> ${ceviri("m.bekleyen_gorev", null, "bekleyen görev")}</div>`);
+  el.innerHTML = parcalar.length ? parcalar.join("") : `<div class="ws-item">${ceviri("m.bugun_icin_plan_yok", null, "Bugün için plan yok 😌")}</div>`;
 }
 

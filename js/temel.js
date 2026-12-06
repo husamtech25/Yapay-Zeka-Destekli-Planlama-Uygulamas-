@@ -1,13 +1,13 @@
 console.log("[AYVEX] v23 bulut senkronizasyonu + yedekleme");
 
 const MODLAR = {
-  student: { rol: "Öğrenci", ac: "Akademik", acSub: "Dersler  Sınavlar", caSub: "Stajlar  İşler", acBaslik: "Akademik Genel Bakış",
-    tur: ["Ders", "Etkinlik", "Ödev"], isim: "Ders adı", deger: "Not (0-100)", jobs: "Önerilen Stajlar", sub: "Bugün harika bir gün olacak!" },
-  work: { rol: "Çalışan", ac: "Projeler", acSub: "Projeler  Teslimler", caSub: "Hedefler  Fırsatlar", acBaslik: "Projelerim",
-    tur: ["Toplantı", "Etkinlik", "Görev"], isim: "Proje adı", deger: "İlerleme (%)", jobs: "Fırsatlar & Başvurular", sub: "Bugün harika bir gün olacak!" },
+  student: { rol: "Öğrenci", ac: "Akademik", acSub: ceviri("m.dersler_sinavlar", null, "Dersler  Sınavlar"), caSub: ceviri("m.stajlar_isler", null, "Stajlar  İşler"), acBaslik: ceviri("m.akademik_genel_bakis", null, "Akademik Genel Bakış"),
+    tur: ["Ders", "Etkinlik", "Ödev"], isim: ceviri("m.ders_adi", null, "Ders adı"), deger: ceviri("m.not_0_100", null, "Not (0-100)"), jobs: ceviri("m.onerilen_stajlar", null, "Önerilen Stajlar"), sub: "Bugün harika bir gün olacak!" },
+  work: { rol: "Çalışan", ac: "Projeler", acSub: ceviri("m.projeler_teslimler", null, "Projeler  Teslimler"), caSub: ceviri("m.hedefler_firsatlar", null, "Hedefler  Fırsatlar"), acBaslik: ceviri("m.projelerim", null, "Projelerim"),
+    tur: ["Toplantı", "Etkinlik", "Görev"], isim: ceviri("m.proje_adi", null, "Proje adı"), deger: ceviri("m.ilerleme", null, "İlerleme (%)"), jobs: ceviri("m.firsatlar_basvurular", null, "Fırsatlar & Başvurular"), sub: "Bugün harika bir gün olacak!" },
 };
 const sinif = { Ders: "course", Toplantı: "course", Etkinlik: "event", Ödev: "hw", Görev: "hw" };
-const ONCELIK = { low: "Düşük", mid: "Orta", high: "Yüksek" };
+const ONCELIK = { low: ceviri("m.dusuk", null, "Düşük"), mid: ceviri("m.orta", null, "Orta"), high: ceviri("m.yuksek", null, "Yüksek") };
 // Gün ve ay adları seçili dile göre (DIL: js/dil.js)
 const GUNLER = DIL === "en"
   ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]

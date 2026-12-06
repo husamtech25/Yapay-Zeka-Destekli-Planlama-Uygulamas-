@@ -59,7 +59,7 @@ npx serve .                 # ya da: python -m http.server 8000
 
 # Testler
 npm install
-npm test                    # 131 test, ~7 sn
+npm test                    # 134 test, ~8 sn
 
 # Firebase'e yayın (önce bir kez: npx firebase-tools login)
 npx firebase-tools deploy --only hosting --project ayvex-7697a
@@ -396,7 +396,9 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 - **Veri olarak saklanan metinler** (ör. etkinlik türü "Ders", "Etkinlik", "Ödev") çevrilmez; görünen etiket ile kayıtlı değer ayrılmalıdır.
 - Dil değişince sayfa yenilenir (sabitler yeni dille yüklenir).
 
-**Çeviri durumu:** 1. aşama (menüler, sayfa başlıkları, üst çubuk, Ayarlar, Profil, tarihler) ve 2. aşama (tüm pencereler, formlar, giriş ekranı, kodun yazdığı pencere başlıkları) tamam. 3. aşama: sayfa içerikleri, koddaki mesajlar ve hesaplanan metinler ("3 gün kaldı", bildirimler, istatistikler).
+**Çeviri durumu:** 1. aşama (menüler, sayfa başlıkları, üst çubuk, Ayarlar, Profil, tarihler) ve 2. aşama (tüm pencereler, formlar, giriş ekranı, kodun yazdığı pencere başlıkları) tamam. 3. aşama (sayfaların sabit içeriği, koddaki mesajlar, bildirimler, rozetler, raporlar, birimler "dk/sa/puan") de tamam; uygulamanın tamamı İngilizce kullanılabilir.
+
+**Kodda çeviri:** Kullanıcıya görünen her metin `ceviri("m.anahtar", null, "Türkçe")` ile yazılır. Sayı ya da ad içeren cümlelerde sözcükleri parça parça birleştirmeyin, yer tutucu kullanın: `ceviri("m.bld_teslim", { ad: d.t }, "Teslim: {ad}")` (İngilizcede sözcük sırası farklıdır). Şablondaki nitelikler `title="${esc(ceviri(…))}"` biçiminde yazılır. **Kayıtlı değerler çevrilmez:** etkinlik türü ("Ders"…), sınav türü ("Vize"…), başvuru durumu ("Beklemede"…), yedek özetindeki sayı adları ve YKS konu adları Türkçe saklanır; ekranda yalnız etiketleri çevrilir (`ceviri("tur." + tip)`, `sinavTurAdi(tur)`, `ceviri("isdurum." + durum)`). `tests/dil.test.js` her sayfayı İngilizce örnek verilerle çizip ekranda Türkçe metin kalmadığını denetler.
 
 **Toplu işaretleme:** 2. aşamadaki 287 anahtar Türkçe metinden otomatik üretildi (`f.` ön eki, ör. `f.ders_adi`). Aynı Türkçe metin her yerde aynı anahtarı kullanır. Yeni bir pencere ya da form eklerken anahtarı elle verin; `<option>` öğelerinde her zaman `value` bulunsun (görünen metin çevrilir, kayıtlı değer değişmez).
 ---
@@ -423,6 +425,6 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.
 - **Güvenlik başlığı:** CSP yok.
-- **İngilizce:** 1. ve 2. aşama tamam (bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english)); sayfa içerikleri ve koddaki mesajlar sırada.
+- **İngilizce:** tamam (bkz. [14.7](#147-çevrilebilir-metin-eklemek-türkçe--english)). YKS konu adları Türk müfredatına özgü olduğu için Türkçe kalır.
 - **Henüz yapılmamış fikirler:** Çalışma grupları (birlikte düzenlenen proje panosu), otomatik çalışma planı (konuları günlere dağıtma), yapay zekâ ile doğal dilde görev ekleme (ücretli API gerektirir).
 - **Eski veri alanları:** `courses`, `jobs`, `skills`, `notes`, `links`, `deadlines` gibi bazı alanlar eski sürümlerden kalma; bazıları arayüzde hâlâ kullanılıyor. Silmeden önce kullanıldıkları yerleri arayın.

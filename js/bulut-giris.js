@@ -133,11 +133,11 @@ document.addEventListener("click", async e => {
   if (!p) return;
   if (t.id === "paylasimKopyala") {
     const link = $("paylasimLink").value;
-    try { await navigator.clipboard.writeText(link); bilgiGoster("Bağlantı kopyalandı."); }
-    catch (err) { $("paylasimLink").select(); bilgiGoster("Bağlantıyı seçtim, kopyalayabilirsin."); }
+    try { await navigator.clipboard.writeText(link); bilgiGoster(ceviri("m.baglanti_kopyalandi", null, "Bağlantı kopyalandı.")); }
+    catch (err) { $("paylasimLink").select(); bilgiGoster(ceviri("m.baglantiyi_sectim_kopyalayabilirsin", null, "Bağlantıyı seçtim, kopyalayabilirsin.")); }
     return;
   }
-  if (!bulutHesabiMi(db.aktif) || !window.AYVEX_BULUT) { bilgiGoster("Paylaşım için Google ya da e-posta hesabıyla giriş yapmalısın."); return; }
+  if (!bulutHesabiMi(db.aktif) || !window.AYVEX_BULUT) { bilgiGoster(ceviri("m.paylasim_icin_google_ya_da_e_posta_h", null, "Paylaşım için Google ya da e-posta hesabıyla giriş yapmalısın.")); return; }
   t.disabled = true;
   try {
     if (t.id === "paylasProje") {
@@ -145,18 +145,18 @@ document.addEventListener("click", async e => {
       await projePaylas(p);
       kaydet();
       paylasimKutusu(p);
-      bilgiGoster("Paylaşım bağlantısı hazır.");
+      bilgiGoster(ceviri("m.paylasim_baglantisi_hazir", null, "Paylaşım bağlantısı hazır."));
     } else {
       await window.AYVEX_BULUT.paylasimSil(p.paylasimId);
       delete sonPaylasim[p.paylasimId];
       delete p.paylasimId;
       kaydet();
       paylasimKutusu(null);
-      bilgiGoster("Paylaşım durduruldu; bağlantı artık açılmaz.");
+      bilgiGoster(ceviri("m.paylasim_durduruldu", null, "Paylaşım durduruldu; bağlantı artık açılmaz."));
     }
   } catch (err) {
     console.error("[AYVEX] paylaşım hatası:", err);
-    bilgiGoster(err && err.code === "permission-denied" ? "Paylaşım izni yok (Firestore kuralları güncel değil olabilir)." : "Paylaşım yapılamadı, tekrar dene.");
+    bilgiGoster(err && err.code === "permission-denied" ? ceviri("m.paylasim_izni_yok_firestore_kurallar", null, "Paylaşım izni yok (Firestore kuralları güncel değil olabilir).") : ceviri("m.paylasim_yapilamadi_tekrar_dene", null, "Paylaşım yapılamadı, tekrar dene."));
   } finally { t.disabled = false; }
 });
 if ($("dlgProje")) $("dlgProje").addEventListener("close", () => paylasimKutusu(null));
@@ -168,12 +168,12 @@ async function paylasimSayfasiAc(id) {
   if ($("auth")) $("auth").hidden = true;
   const sayfa = $("paylasimSayfa"), el = $("paylasimIcerik");
   sayfa.hidden = false;
-  el.innerHTML = `<p class="paylasim-yukleniyor">Yükleniyor…</p>`;
+  el.innerHTML = `<p class="paylasim-yukleniyor">${ceviri("m.yukleniyor", null, "Yükleniyor…")}</p>`;
   const bulut = () => new Promise(r => window.AYVEX_BULUT ? r() : addEventListener("ayvex-bulut-hazir", r, { once: true }));
   try {
     await bulut();
     const kayit = await window.AYVEX_BULUT.paylasimOku(id);
-    if (!kayit) { el.innerHTML = `<h1>Bağlantı bulunamadı</h1><p>Bu paylaşım kaldırılmış ya da bağlantı hatalı olabilir.</p>`; return; }
+    if (!kayit) { el.innerHTML = `<h1>${ceviri("m.baglanti_bulunamadi", null, "Bağlantı bulunamadı")}</h1><p>${ceviri("m.bu_paylasim_kaldirilmis_ya_da_baglan", null, "Bu paylaşım kaldırılmış ya da bağlantı hatalı olabilir.")}</p>`; return; }
     const p = JSON.parse(kayit.veri);
     // Paylaşım verisini başkası yazdı: listeler dizi, tarihler gerçek tarih olmalı (aksi halde boş)
     ["gorevler", "isler", "toplantilar"].forEach(k => {
@@ -184,27 +184,27 @@ async function paylasimSayfasiAc(id) {
     p.toplantilar.forEach(t => { if (!tarihGecerli(t.tarih)) t.tarih = ""; });
     document.title = `${p.ad} — AYVEX`;
     const kalan = p.bitis ? gunFarki(p.bitis) : NaN;
-    const teslim = !p.bitis ? "Teslim tarihi yok" : p.durum === "tamam" ? `Teslim: ${gunEtiket(p.bitis)}`
-      : kalan < 0 ? `${-kalan} gün gecikti (${gunEtiket(p.bitis)})` : kalan === 0 ? "Bugün teslim" : `${kalan} gün kaldı (${gunEtiket(p.bitis)})`;
+    const teslim = !p.bitis ? ceviri("m.teslim_tarihi_yok", null, "Teslim tarihi yok") : p.durum === "tamam" ? `${ceviri("m.teslim_4", null, "Teslim:")} ${gunEtiket(p.bitis)}`
+      : kalan < 0 ? `${-kalan} ${ceviri("m.gun_gecikti_2", null, "gün gecikti (")}${gunEtiket(p.bitis)})` : kalan === 0 ? ceviri("m.bugun_teslim", null, "Bugün teslim") : `${kalan} ${ceviri("m.gun_kaldi_3", null, "gün kaldı (")}${gunEtiket(p.bitis)})`;
     const liste = (dizi, satir, bos) => dizi.length ? `<ul>${dizi.map(satir).join("")}</ul>` : `<p class="paylasim-bos">${bos}</p>`;
-    const ISDURUM = { todo: "Yapılacak", doing: "Devam ediyor", done: "Bitti" };
+    const ISDURUM = { todo: ceviri("m.yapilacak", null, "Yapılacak"), doing: ceviri("m.devam_ediyor", null, "Devam ediyor"), done: ceviri("m.bitti", null, "Bitti") };
     el.innerHTML = `
       <div class="paylasim-ust">
-        <span class="proje-durum">${esc(PROJE_DURUM[p.durum] || "Aktif")}</span>
-        <span class="task-pri-badge pri-${ONCELIK[p.oncelik] ? p.oncelik : "mid"}">${ONCELIK[p.oncelik] || "Orta"}</span>
+        <span class="proje-durum">${esc(PROJE_DURUM[p.durum] || ceviri("m.aktif", null, "Aktif"))}</span>
+        <span class="task-pri-badge pri-${ONCELIK[p.oncelik] ? p.oncelik : "mid"}">${ONCELIK[p.oncelik] || ceviri("m.orta", null, "Orta")}</span>
       </div>
       <h1>${esc(p.ad)}</h1>
       ${p.ekip ? `<p class="paylasim-ekip">👥 ${esc(p.ekip)}</p>` : ""}
       <div class="paylasim-ilerleme"><div class="kurs-bar"><span style="width:${+p.ilerleme || 0}%"></span></div><b>%${+p.ilerleme || 0}</b></div>
       <p class="paylasim-teslim">⏰ ${teslim}</p>
-      <h2>Görevler</h2>
-      ${liste(p.gorevler || [], g => `<li class="${g.done ? "bitti" : ""}"><span>${g.done ? "✅" : "⬜"}</span> ${esc(g.t)}${g.son ? ` <small>${gunEtiket(g.son)}</small>` : ""}</li>`, "Bu projeye bağlı görev yok.")}
-      ${(p.isler || []).length ? `<h2>Sprint işleri</h2>${liste(p.isler, s => `<li><span>${s.durum === "done" ? "✅" : s.durum === "doing" ? "🔄" : "⬜"}</span> ${esc(s.baslik)} <small>${ISDURUM[s.durum] || ""}</small></li>`, "")}` : ""}
-      ${(p.toplantilar || []).length ? `<h2>Toplantılar</h2>${liste(p.toplantilar, t => `<li><span>👥</span> ${esc(t.baslik)} <small>${gunEtiket(t.tarih)}${t.saat ? " · " + esc(t.saat) : ""}</small></li>`, "")}` : ""}
-      ${kayit.guncelleme ? `<p class="paylasim-guncel">Son güncelleme: ${kayit.guncelleme.toLocaleString(DIL_YEREL)}</p>` : ""}`;
+      <h2>${ceviri("m.gorevler", null, "Görevler")}</h2>
+      ${liste(p.gorevler || [], g => `<li class="${g.done ? "bitti" : ""}"><span>${g.done ? "✅" : "⬜"}</span> ${esc(g.t)}${g.son ? ` <small>${gunEtiket(g.son)}</small>` : ""}</li>`, ceviri("m.bu_projeye_bagli_gorev_yok", null, "Bu projeye bağlı görev yok."))}
+      ${(p.isler || []).length ? `<h2>${ceviri("m.sprint_isleri", null, "Sprint işleri")}</h2>${liste(p.isler, s => `<li><span>${s.durum === "done" ? "✅" : s.durum === "doing" ? "🔄" : "⬜"}</span> ${esc(s.baslik)} <small>${ISDURUM[s.durum] || ""}</small></li>`, "")}` : ""}
+      ${(p.toplantilar || []).length ? `<h2>${ceviri("m.toplantilar", null, "Toplantılar")}</h2>${liste(p.toplantilar, t => `<li><span>👥</span> ${esc(t.baslik)} <small>${gunEtiket(t.tarih)}${t.saat ? " · " + esc(t.saat) : ""}</small></li>`, "")}` : ""}
+      ${kayit.guncelleme ? `<p class="paylasim-guncel">${ceviri("m.son_guncelleme", null, "Son güncelleme:")} ${kayit.guncelleme.toLocaleString(DIL_YEREL)}</p>` : ""}`;
   } catch (err) {
     console.error("[AYVEX] paylaşım okunamadı:", err);
-    el.innerHTML = `<h1>Açılamadı</h1><p>Paylaşım yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>`;
+    el.innerHTML = `<h1>${ceviri("m.acilamadi", null, "Açılamadı")}</h1><p>${ceviri("m.paylasim_yuklenemedi_internet_baglan", null, "Paylaşım yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.")}</p>`;
   }
 }
 
@@ -218,10 +218,10 @@ function bulutDurumCiz() {
   const d = bulutDurumu;
   el.className = "bulut-durum" + (d.hata ? " hata" : d.bekleyen || bulutZamani ? " bekliyor" : " tamam");
   el.textContent = d.hata ? `⚠️ ${d.hata}`
-    : d.cevrimdisi ? "📴 Çevrimdışı: değişiklikler bağlantı gelince gönderilecek"
-    : sonBulutVerisi === null ? "⏳ Bulutla eşitleniyor…"
-    : d.bekleyen || bulutZamani ? "⏳ Buluta kaydediliyor…"
-    : "☁️ Tüm değişiklikler buluta kaydedildi";
+    : d.cevrimdisi ? ceviri("m.cevrimdisi_degisiklikler_baglanti_ge", null, "📴 Çevrimdışı: değişiklikler bağlantı gelince gönderilecek")
+    : sonBulutVerisi === null ? ceviri("m.bulutla_esitleniyor", null, "⏳ Bulutla eşitleniyor…")
+    : d.bekleyen || bulutZamani ? ceviri("m.buluta_kaydediliyor", null, "⏳ Buluta kaydediliyor…")
+    : ceviri("m.tum_degisiklikler_buluta_kaydedildi", null, "☁️ Tüm değişiklikler buluta kaydedildi");
 }
 
 // Uzak veriyi (başka cihazdan gelen) mevcut hesaba uygula
@@ -272,7 +272,7 @@ function googleBekliyor(acik) {
   b.disabled = acik;
   b.classList.toggle("bekliyor", acik);
   b.setAttribute("aria-busy", String(acik));
-  if (yazi) yazi.textContent = acik ? "Giriş yapılıyor…" : b.dataset.metin;
+  if (yazi) yazi.textContent = acik ? ceviri("m.giris_yapiliyor", null, "Giriş yapılıyor…") : b.dataset.metin;
   if (!acik) { try { sessionStorage.removeItem("ayvex-giris-yonlendirme"); } catch (e) {} }
 }
 async function googleOturumAc(sonuc) {
@@ -292,7 +292,7 @@ async function oturumAcIc(sonuc) {
   if (uzak && typeof uzak.veri === "string") {
     try { veri = JSON.parse(uzak.veri); } catch (e) { veri = null; }
     veri = veriOnar(veri, uzak.tur, uzak.ad || kullanici.ad);
-    if (!gecerli(veri)) { msg("Buluttaki veri okunamadı. Yedekten geri yükleyebilirsin."); veri = yeniVeri(uzak.tur || "student", kullanici.ad); }
+    if (!gecerli(veri)) { msg(ceviri("m.buluttaki_veri_okunamadi_yedekten_ge", null, "Buluttaki veri okunamadı. Yedekten geri yükleyebilirsin.")); veri = yeniVeri(uzak.tur || "student", kullanici.ad); }
     sonBulutVerisi = uzak.veri;
   } else {
     // İlk giriş: bu cihazdaki yerel hesaplardan biri aktarılabilir ya da sıfırdan başlanır.
@@ -302,7 +302,7 @@ async function oturumAcIc(sonuc) {
     const yerelVar = Object.keys(db.users).some(k => !bulutHesabiMi(k));
     const secim = MODLAR[kayitTuru] && !yerelVar ? { tur: kayitTuru } : await aktarmaSec(kullanici);
     try { localStorage.removeItem("ayvex-kayit-tur:" + kullanici.uid); } catch (e) {}
-    if (!secim) { await window.AYVEX_BULUT.cikisYap(); msg("Giriş iptal edildi."); return; }
+    if (!secim) { await window.AYVEX_BULUT.cikisYap(); msg(ceviri("m.giris_iptal_edildi", null, "Giriş iptal edildi.")); return; }
     if (secim.yerelId) {
       veri = veriOnar(JSON.parse(JSON.stringify(db.users[secim.yerelId].data)), db.users[secim.yerelId].tur, db.users[secim.yerelId].ad);
     } else {
@@ -327,13 +327,13 @@ function aktarmaSec(kullanici) {
     const dlg = $("dlgAktar");
     const yereller = Object.keys(db.users).filter(k => !bulutHesabiMi(k));
     $("aktarAciklama").textContent = yereller.length
-      ? `${kullanici.email} hesabıyla ilk kez giriş yapıyorsun. Bu cihazdaki yerel hesabını buluta aktarabilir ya da sıfırdan başlayabilirsin. Yerel hesabın silinmez.`
-      : `${kullanici.email} hesabıyla ilk kez giriş yapıyorsun. Hangi modda başlamak istersin?`;
+      ? ceviri("m.ilk_giris_yerel", { email: kullanici.email }, "{email} hesabıyla ilk kez giriş yapıyorsun. Bu cihazdaki yerel hesabını buluta aktarabilir ya da sıfırdan başlayabilirsin. Yerel hesabın silinmez.")
+      : ceviri("m.ilk_giris_mod", { email: kullanici.email }, "{email} hesabıyla ilk kez giriş yapıyorsun. Hangi modda başlamak istersin?");
     $("aktarListe").innerHTML =
       yereller.map(k => `<button type="button" class="aktar-btn" data-aktar-yerel="${esc(k)}">
-          <b>${esc(db.users[k].ad)}</b><small>${db.users[k].tur === "work" ? "Çalışan" : "Öğrenci"} · yerel hesabı aktar</small></button>`).join("") +
-      `<button type="button" class="aktar-btn yeni" data-aktar-yeni="student"><b>Öğrenci olarak yeni başla</b><small>Dersler, sınavlar, kariyer</small></button>
-       <button type="button" class="aktar-btn yeni" data-aktar-yeni="work"><b>Çalışan olarak yeni başla</b><small>Projeler, sprint, toplantılar</small></button>`;
+          <b>${esc(db.users[k].ad)}</b><small>${db.users[k].tur === "work" ? ceviri("m.calisan", null, "Çalışan") : ceviri("m.ogrenci", null, "Öğrenci")} ${ceviri("m.yerel_hesabi_aktar", null, "· yerel hesabı aktar")}</small></button>`).join("") +
+      `<button type="button" class="aktar-btn yeni" data-aktar-yeni="student"><b>${ceviri("m.ogrenci_olarak_yeni_basla", null, "Öğrenci olarak yeni başla")}</b><small>${ceviri("m.dersler_sinavlar_kariyer", null, "Dersler, sınavlar, kariyer")}</small></button>
+       <button type="button" class="aktar-btn yeni" data-aktar-yeni="work"><b>${ceviri("m.calisan_olarak_yeni_basla", null, "Çalışan olarak yeni başla")}</b><small>${ceviri("m.projeler_sprint_toplantilar", null, "Projeler, sprint, toplantılar")}</small></button>`;
     const bitir = deger => {
       dlg.removeEventListener("click", tikla);
       dlg.removeEventListener("cancel", iptal);
@@ -364,7 +364,7 @@ window.AYVEX = {
         bulutKaydetPlanla();
       } else if (!kullanici) {
         // Oturum sona ermiş (ör. başka yerden çıkış yapıldı): önbellekteki hesabı kapat
-        cikis("Oturumun sona erdi. Lütfen tekrar giriş yap.");
+        cikis(ceviri("m.oturumun_sona_erdi_lutfen_tekrar_gir", null, "Oturumun sona erdi. Lütfen tekrar giriş yap."));
       }
     } else if (kullanici && !S && kullanici.saglayici === "password") {
       // E-posta hesabı açık ama uygulama açılmamış: doğrulama bağlantısından dönülmüş olabilir.
@@ -388,10 +388,10 @@ window.AYVEX = {
 // ================= E-POSTA İLE GİRİŞ =================
 // Şifre kuralları Firebase'deki şifre politikasıyla aynı (sunucu da zorunlu tutuyor)
 const SIFRE_KURALLARI = [
-  [s => s.length >= 8, "En az 8 karakter"],
-  [s => /[A-ZÇĞİÖŞÜ]/.test(s), "Bir büyük harf"],
-  [s => /[a-zçğıöşü]/.test(s), "Bir küçük harf"],
-  [s => /\d/.test(s), "Bir rakam"],
+  [s => s.length >= 8, ceviri("m.en_az_8_karakter", null, "En az 8 karakter")],
+  [s => /[A-ZÇĞİÖŞÜ]/.test(s), ceviri("m.bir_buyuk_harf", null, "Bir büyük harf")],
+  [s => /[a-zçğıöşü]/.test(s), ceviri("m.bir_kucuk_harf", null, "Bir küçük harf")],
+  [s => /\d/.test(s), ceviri("m.bir_rakam", null, "Bir rakam")],
 ];
 const sifreEksikleri = s => SIFRE_KURALLARI.filter(([kural]) => !kural(s)).map(([, metin]) => metin);
 function sifreGucCiz(el, s) {
@@ -405,26 +405,26 @@ const epostaGecerli = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 // ("bu e-posta kayıtlı değil" gibi hesap varlığını ele veren ayrım yapılmaz)
 function authHataMetni(e, baglam) {
   const kod = (e && e.code) || "";
-  const yanlis = baglam === "sifre" ? "Şifre hatalı." : "E-posta veya şifre hatalı.";
-  const SIFRE_KURAL = "Şifre kurallara uymuyor: en az 8 karakter, büyük harf, küçük harf ve rakam içermeli.";
+  const yanlis = baglam === "sifre" ? ceviri("m.sifre_hatali", null, "Şifre hatalı.") : ceviri("m.e_posta_veya_sifre_hatali", null, "E-posta veya şifre hatalı.");
+  const SIFRE_KURAL = ceviri("m.sifre_kurallara_uymuyor_en_az_8_kara", null, "Şifre kurallara uymuyor: en az 8 karakter, büyük harf, küçük harf ve rakam içermeli.");
   const M = {
     "auth/invalid-credential": yanlis, "auth/invalid-login-credentials": yanlis,
     "auth/wrong-password": yanlis, "auth/user-not-found": yanlis,
-    "auth/invalid-email": "Geçerli bir e-posta adresi yaz.",
-    "auth/missing-password": "Şifreni yaz.",
-    "auth/email-already-in-use": "Bu e-posta ile zaten bir hesap var. Giriş yapmayı ya da Google ile devam etmeyi dene.",
+    "auth/invalid-email": ceviri("m.gecerli_bir_e_posta_adresi_yaz", null, "Geçerli bir e-posta adresi yaz."),
+    "auth/missing-password": ceviri("m.sifreni_yaz", null, "Şifreni yaz."),
+    "auth/email-already-in-use": ceviri("m.bu_e_posta_ile_zaten_bir_hesap_var_g", null, "Bu e-posta ile zaten bir hesap var. Giriş yapmayı ya da Google ile devam etmeyi dene."),
     "auth/password-does-not-meet-requirements": SIFRE_KURAL, "auth/weak-password": SIFRE_KURAL,
-    "auth/too-many-requests": "Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar dene.",
-    "auth/network-request-failed": "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene.",
-    "auth/user-disabled": "Bu hesap devre dışı bırakılmış.",
-    "auth/requires-recent-login": "Güvenlik için çıkış yapıp tekrar giriş yapman gerekiyor.",
-    "auth/account-exists-with-different-credential": "Bu e-posta başka bir giriş yöntemiyle kayıtlı. Google ile devam etmeyi dene.",
-    "auth/operation-not-allowed": "E-posta ile giriş şu an kullanılamıyor.",
-    "auth/popup-blocked": "Google giriş penceresi açılamadı çünkü tarayıcın açılır pencereleri engelliyor. Adres çubuğundaki engelleme simgesinden bu siteye izin verip tekrar dene ya da aşağıdan e-posta ile giriş yap.",
-    "auth/operation-not-supported-in-this-environment": "Bu tarayıcı Google ile girişi desteklemiyor (ör. bir uygulamanın içinde açılan sayfa). Sayfayı Chrome ya da Safari'de açmayı veya aşağıdan e-posta ile girişi dene.",
-    "auth/web-storage-unsupported": "Tarayıcının çerez/depolama ayarları girişi engelliyor. Gizli sekme dışında tekrar dene ya da e-posta ile giriş yap.",
+    "auth/too-many-requests": ceviri("m.cok_fazla_deneme_yapildi_lutfen_birk", null, "Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar dene."),
+    "auth/network-request-failed": ceviri("m.internet_baglantisi_yok_gibi_gorunuy", null, "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene."),
+    "auth/user-disabled": ceviri("m.bu_hesap_devre_disi_birakilmis", null, "Bu hesap devre dışı bırakılmış."),
+    "auth/requires-recent-login": ceviri("m.guvenlik_icin_cikis_yapip_tekrar_gir", null, "Güvenlik için çıkış yapıp tekrar giriş yapman gerekiyor."),
+    "auth/account-exists-with-different-credential": ceviri("m.bu_e_posta_baska_bir_giris_yontemiyl", null, "Bu e-posta başka bir giriş yöntemiyle kayıtlı. Google ile devam etmeyi dene."),
+    "auth/operation-not-allowed": ceviri("m.e_posta_ile_giris_su_an_kullanilamiy", null, "E-posta ile giriş şu an kullanılamıyor."),
+    "auth/popup-blocked": ceviri("m.google_giris_penceresi_acilamadi_cun", null, "Google giriş penceresi açılamadı çünkü tarayıcın açılır pencereleri engelliyor. Adres çubuğundaki engelleme simgesinden bu siteye izin verip tekrar dene ya da aşağıdan e-posta ile giriş yap."),
+    "auth/operation-not-supported-in-this-environment": ceviri("m.bu_tarayici_google_ile_girisi_destek", null, "Bu tarayıcı Google ile girişi desteklemiyor (ör. bir uygulamanın içinde açılan sayfa). Sayfayı Chrome ya da Safari'de açmayı veya aşağıdan e-posta ile girişi dene."),
+    "auth/web-storage-unsupported": ceviri("m.tarayicinin_cerez_depolama_ayarlari", null, "Tarayıcının çerez/depolama ayarları girişi engelliyor. Gizli sekme dışında tekrar dene ya da e-posta ile giriş yap."),
   };
-  return M[kod] || `Bir sorun oluştu${kod ? ` (${kod})` : ""}. Lütfen tekrar dene.`;
+  return M[kod] || `${ceviri("m.bir_sorun_olustu", null, "Bir sorun oluştu")}${kod ? ` (${kod})` : ""}${ceviri("m.lutfen_tekrar_dene", null, ". Lütfen tekrar dene.")}`;
 }
 
 // Doğrulanmamış e-posta hesabı için doğrulama ekranı (null ile kapatılır)
@@ -434,7 +434,7 @@ function dogrulamaEkrani(k) {
   auth.classList.toggle("dogrulama-modu", !!k);
   $("dogrulaKutu").hidden = !k;
   if (k) {
-    $("dogrulaMetin").textContent = `${k.email} adresine bir doğrulama bağlantısı gönderdik. E-postandaki bağlantıya tıkla, sonra aşağıdaki düğmeye bas. E-postayı göremiyorsan gereksiz (spam) klasörüne de bak.`;
+    $("dogrulaMetin").textContent = ceviri("m.dogrulama_gonderildi", { email: k.email }, "{email} adresine bir doğrulama bağlantısı gönderdik. E-postandaki bağlantıya tıkla, sonra aşağıdaki düğmeye bas. E-postayı göremiyorsan gereksiz (spam) klasörüne de bak.");
     $("dogrulaMsg").textContent = "";
   }
 }
@@ -444,20 +444,20 @@ const mesgul = async (btn, is) => { if (btn) btn.disabled = true; try { return a
 if ($("epostaForm")) $("epostaForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = t => { $("epostaMsg").textContent = t; };
-  if (!bulutHazir()) { msg("Bulut bağlantısı yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."); return; }
+  if (!bulutHazir()) { msg(ceviri("m.bulut_baglantisi_yuklenemedi_interne", null, "Bulut bağlantısı yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.")); return; }
   const email = $("eEposta").value.trim();
   const sifre = $("eSifre").value;
-  if (!epostaGecerli(email)) { msg("Geçerli bir e-posta adresi yaz."); return; }
-  if (!sifre) { msg("Şifreni yaz."); return; }
+  if (!epostaGecerli(email)) { msg(ceviri("m.gecerli_bir_e_posta_adresi_yaz", null, "Geçerli bir e-posta adresi yaz.")); return; }
+  if (!sifre) { msg(ceviri("m.sifreni_yaz", null, "Şifreni yaz.")); return; }
   msg("");
   await mesgul($("epostaBtn"), async () => {
     try {
       if (sekme === "reg") {
         const ad = $("eAd").value.trim().slice(0, 30);
-        if (!ad) { msg("Adını yaz."); return; }
+        if (!ad) { msg(ceviri("m.adini_yaz", null, "Adını yaz.")); return; }
         const eksik = sifreEksikleri(sifre);
-        if (eksik.length) { msg("Şifre şunları içermeli: " + eksik.map(x => x.toLocaleLowerCase("tr")).join(", ") + "."); return; }
-        if (sifre !== $("eSifre2").value) { msg("Şifreler aynı değil."); return; }
+        if (eksik.length) { msg(ceviri("m.sifre_sunlari_icermeli", null, "Şifre şunları içermeli: ") + eksik.map(x => x.toLocaleLowerCase("tr")).join(", ") + "."); return; }
+        if (sifre !== $("eSifre2").value) { msg(ceviri("m.sifreler_ayni_degil", null, "Şifreler aynı değil.")); return; }
         const tur = (document.querySelector("#epostaForm input[name=eTur]:checked") || {}).value || "student";
         const k = await window.AYVEX_BULUT.epostaKayit(ad, email, sifre);
         try { localStorage.setItem("ayvex-kayit-tur:" + k.uid, tur); } catch (err) {}
@@ -480,12 +480,12 @@ document.addEventListener("click", async e => {
     e.preventDefault();
     const msg = t => { $("epostaMsg").textContent = t; };
     const email = $("eEposta").value.trim();
-    if (!epostaGecerli(email)) { msg("Önce e-posta adresini yaz, sonra \"Şifremi unuttum\"a bas."); $("eEposta").focus(); return; }
-    if (!bulutHazir()) { msg("Bulut bağlantısı yüklenemedi."); return; }
+    if (!epostaGecerli(email)) { msg(ceviri("m.once_eposta_sonra_unuttum", null, "Önce e-posta adresini yaz, sonra \"Şifremi unuttum\"a bas.")); $("eEposta").focus(); return; }
+    if (!bulutHazir()) { msg(ceviri("m.bulut_baglantisi_yuklenemedi", null, "Bulut bağlantısı yüklenemedi.")); return; }
     await mesgul($("sifremiUnuttum"), async () => {
       try {
         await window.AYVEX_BULUT.sifreSifirla(email);
-        msg("Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz (spam) klasörünü de kontrol et.");
+        msg(ceviri("m.bu_adrese_kayitli_bir_hesap_varsa_si", null, "Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz (spam) klasörünü de kontrol et."));
       } catch (err) { msg(authHataMetni(err)); }
     });
   }
@@ -496,7 +496,7 @@ document.addEventListener("click", async e => {
       try {
         const k = await window.AYVEX_BULUT.dogrulamaKontrol();
         if (!k) { dogrulamaEkrani(null); return; }
-        if (!k.dogrulandi) { msg("E-posta adresin henüz doğrulanmamış görünüyor. Bağlantıya tıkladıktan sonra tekrar dene."); return; }
+        if (!k.dogrulandi) { msg(ceviri("m.e_posta_adresin_henuz_dogrulanmamis", null, "E-posta adresin henüz doğrulanmamış görünüyor. Bağlantıya tıkladıktan sonra tekrar dene.")); return; }
         const s = await window.AYVEX_BULUT.kullaniciVerisi({ uid: k.uid });
         await googleOturumAc({ ...s, kullanici: k });
       } catch (err) { msg(authHataMetni(err)); }
@@ -508,7 +508,7 @@ document.addEventListener("click", async e => {
     try {
       btn.disabled = true;
       await window.AYVEX_BULUT.dogrulamaGonder();
-      $("dogrulaMsg").textContent = "Doğrulama e-postası tekrar gönderildi.";
+      $("dogrulaMsg").textContent = ceviri("m.dogrulama_e_postasi_tekrar_gonderild", null, "Doğrulama e-postası tekrar gönderildi.");
       setTimeout(() => { btn.disabled = false; }, 60000); // art arda gönderimi sınırla
     } catch (err) { btn.disabled = false; $("dogrulaMsg").textContent = authHataMetni(err); }
   }
@@ -526,12 +526,12 @@ function sifrePenceresi(amac) {
   $("sifreForm").dataset.amac = amac;
   $("sifreMsg").textContent = "";
   const sil = amac === "sil";
-  $("dlgSifreBaslik").textContent = sil ? "Hesabımı sil" : "Şifremi değiştir";
+  $("dlgSifreBaslik").textContent = sil ? ceviri("m.hesabimi_sil", null, "Hesabımı sil") : ceviri("m.sifremi_degistir", null, "Şifremi değiştir");
   $("dlgSifreAciklama").textContent = sil
-    ? "Hesabın ve buluttaki tüm verilerin kalıcı olarak silinecek; bu işlem geri alınamaz. İstersen önce Ayarlar > \"Verilerimi indir\" ile yedek al. Onaylamak için şifreni yaz."
-    : "Güvenlik için önce mevcut şifreni yaz.";
+    ? ceviri("m.hesap_sil_aciklama", null, "Hesabın ve buluttaki tüm verilerin kalıcı olarak silinecek; bu işlem geri alınamaz. İstersen önce Ayarlar > \"Verilerimi indir\" ile yedek al. Onaylamak için şifreni yaz.")
+    : ceviri("m.guvenlik_icin_once_mevcut_sifreni_ya", null, "Güvenlik için önce mevcut şifreni yaz.");
   dlg.querySelectorAll(".sifre-yeni").forEach(el => { el.hidden = sil; });
-  $("sifreOnayBtn").textContent = sil ? "Hesabımı kalıcı olarak sil" : "Şifreyi değiştir";
+  $("sifreOnayBtn").textContent = sil ? ceviri("m.hesabimi_kalici_olarak_sil", null, "Hesabımı kalıcı olarak sil") : ceviri("m.sifreyi_degistir", null, "Şifreyi değiştir");
   $("sifreOnayBtn").classList.toggle("btn-danger", sil);
   $("sifreOnayBtn").classList.toggle("btn-primary", !sil);
   sifreGucCiz($("sifreGuc2"), "");
@@ -546,19 +546,19 @@ if ($("sifreForm")) $("sifreForm").addEventListener("submit", async e => {
   const msg = t => { $("sifreMsg").textContent = t; };
   const amac = $("sifreForm").dataset.amac;
   const mevcut = $("sMevcut").value;
-  if (!mevcut) { msg("Mevcut şifreni yaz."); return; }
-  if (!bulutHazir()) { msg("Bulut bağlantısı yok. İnternet bağlantını kontrol et."); return; }
+  if (!mevcut) { msg(ceviri("m.mevcut_sifreni_yaz", null, "Mevcut şifreni yaz.")); return; }
+  if (!bulutHazir()) { msg(ceviri("m.bulut_baglantisi_yok_internet_baglan_2", null, "Bulut bağlantısı yok. İnternet bağlantını kontrol et.")); return; }
   if (amac === "degistir") {
     const yeni = $("sYeni").value;
     const eksik = sifreEksikleri(yeni);
-    if (eksik.length) { msg("Yeni şifre şunları içermeli: " + eksik.map(x => x.toLocaleLowerCase("tr")).join(", ") + "."); return; }
-    if (yeni !== $("sYeni2").value) { msg("Yeni şifreler aynı değil."); return; }
-    if (yeni === mevcut) { msg("Yeni şifre eskisiyle aynı olamaz."); return; }
+    if (eksik.length) { msg(ceviri("m.yeni_sifre_sunlari_icermeli", null, "Yeni şifre şunları içermeli: ") + eksik.map(x => x.toLocaleLowerCase("tr")).join(", ") + "."); return; }
+    if (yeni !== $("sYeni2").value) { msg(ceviri("m.yeni_sifreler_ayni_degil", null, "Yeni şifreler aynı değil.")); return; }
+    if (yeni === mevcut) { msg(ceviri("m.yeni_sifre_eskisiyle_ayni_olamaz", null, "Yeni şifre eskisiyle aynı olamaz.")); return; }
     await mesgul($("sifreOnayBtn"), async () => {
       try {
         await window.AYVEX_BULUT.sifreDegistir(mevcut, yeni);
         $("dlgSifre").close();
-        bilgiGoster("Şifren değiştirildi.");
+        bilgiGoster(ceviri("m.sifren_degistirildi", null, "Şifren değiştirildi."));
       } catch (err) { msg(authHataMetni(err, "sifre")); }
     });
   } else if (amac === "sil") {

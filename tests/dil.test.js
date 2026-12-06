@@ -75,7 +75,7 @@ test("İngilizce: menü, ayarlar, sayfa başlıkları ve tarihler İngilizce; ht
   assert.ok(menu.includes("Home") && menu.includes("Tasks") && menu.includes("Statistics") && menu.includes("Log out"), menu.join(", "));
   assert.equal(belge.querySelector('.side-nav [data-view="home"] svg') !== null, true, "Menü simgesi korunmalı");
   assert.equal(belge.querySelector('#settingsDlg [data-i18n="ayar.dil"]').textContent, "Language");
-  assert.match(belge.getElementById("dilNot").textContent, /stages/);
+  assert.match(belge.getElementById("dilNot").textContent, /YKS topic names/);
   assert.equal(belge.querySelector('[data-i18n="sayfa.istatistik"]').textContent, "Statistics");
   assert.equal(belge.getElementById("setName").getAttribute("placeholder"), "Your name");
   assert.equal(belge.getElementById("bellBtn").getAttribute("aria-label"), "Notifications");
@@ -116,4 +116,78 @@ test("İngilizce: uygulama hatasız açılır ve tüm sayfalar çizilir", () => 
   const { js, hatalar } = uygulamaYukle({ dil: "en" });
   for (const v of ["home", "tasks", "ac", "cal", "ders", "ca", "istatistik"]) js(`goView("${v}"); ciz();`);
   assert.deepEqual(hatalar, []);
+});
+
+// 3. aşama: kodun yazdığı mesajlar, birimler ve ipuçları
+const ORNEK_VERI = `
+  S.tasks = [{ id: "t1", t: "Write report", done: false, son: todayKey, alt: [{ id: "a1", t: "Draft", done: false }] },
+             { id: "t2", t: "Old", done: false, son: "2020-01-01" }, { id: "t3", t: "Done one", done: true, bitis: Date.now() }];
+  S.events[todayKey] = [{ id: "e1", t: "Party", time: "18:00", type: "Etkinlik" }];
+  S.deadlines = [{ id: "dl1", t: "Essay", d: todayKey }];
+  S.jobs = [{ id: "j1", n: "Intern", st: "Beklemede" }, { id: "j2", n: "Dev" }];
+  S.courses = [{ id: "c1", n: "Math", g: 80 }];
+  if (S.mode === "student") {
+    S.dersler = [{ id: "d1", ad: "Physics", kod: "", hoca: "Ann", sinif: "A1", gun: String(new Date().getDay()), renk: "blue", bas: "09:00", bit: "10:30", notlar: "" }];
+    S.sinavlar = [{ id: "s1", ad: "Physics", tur: "Vize", tarih: todayKey, saat: "10:00", yer: "" }];
+    S.odevler = [{ id: "o1", ad: "Lab", ders: "Physics", tarih: todayKey, done: false }];
+  } else {
+    S.projeler = [{ id: "p1", ad: "Site", durum: "aktif", oncelik: "orta", bitis: todayKey, ekip: "" }];
+    S.toplantilar = [{ id: "m1", baslik: "Standup", tarih: todayKey, saat: "09:00", sure: 15, link: "https://x" }];
+    S.sprintIsleri = [{ id: "si1", baslik: "Login", durum: "doing", puan: 3 }];
+    S.planItems = [{ id: "pi1", baslik: "Review", gun: String(new Date().getDay()), saat: "11:00", kategori: "gorev" }];
+  }
+  ciz();`;
+
+test("İngilizce (3. aşama): kodun yazdığı metinler ve birimler İngilizce; kayıtlı değerler Türkçe kalır", () => {
+  const { js, belge } = uygulamaYukle({ dil: "en" });
+  js(ORNEK_VERI);
+  assert.equal(js("odakMetni(75)"), "1 h 15 min");
+  assert.equal(js("dersSureMetni(45)"), "45 min");
+  assert.match(belge.getElementById("bugunStatlar").textContent, /completed today/);
+  // Etkinlik türü etiketi çevrilir, kayıtlı değer Türkçe kalır
+  assert.equal(js(`S.events[todayKey][0].type`), "Etkinlik");
+  assert.match(belge.getElementById("bugunAkis").textContent, /Midterm/);
+  assert.equal(js(`S.sinavlar[0].tur`), "Vize");
+  assert.equal(js(`ceviri("isdurum.Beklemede", null, "Beklemede")`), "Pending");
+  // Silinen kaydın geri al mesajı
+  js(`kayitSilGeriAl("deadlines", "dl1")`);
+  assert.match(belge.body.textContent, /Deadline deleted/);
+});
+
+test("İngilizce (3. aşama): örnek verilerle hiçbir sayfada Türkçe metin ya da açıkta şablon kalmaz", () => {
+  const TR = /[çğıöşüÇĞİÖŞÜ]/;
+  for (const mod of ["student", "work"]) {
+    const { js, belge, hatalar } = uygulamaYukle({ dil: "en", mod });
+    js(ORNEK_VERI + "otomatikBildirimler(); ciz();");
+    const kalan = new Set();
+    for (const v of ["home", "tasks", "ac", "cal", "ders", "ca", "istatistik"]) {
+      js(`goView("${v}"); ciz();`);
+      // YKS konu adları ve sınav türleri veri olarak Türkçedir; kullanıcı adı test verisidir
+      const disarida = el => el.closest("script, style, [data-dil-sec], .yk-ders-ad, .yk-not, #ykAlan, #uname, [placeholder*='TÜBİTAK']");
+      const yuru = belge.createTreeWalker(belge.body, 4);
+      for (let n; (n = yuru.nextNode());) {
+        const t = n.textContent.trim();
+        // "Verbal (SÖZ)" gibi sınav kısaltmaları özel addır
+        if (t && TR.test(t) && !/\((SÖZ|DİL)\)/.test(t) && !disarida(n.parentElement)) kalan.add(`${v}: ${t.slice(0, 80)}`);
+      }
+      for (const el of belge.querySelectorAll("[title], [aria-label], [placeholder]"))
+        for (const a of ["title", "aria-label", "placeholder"]) {
+          const t = el.getAttribute(a);
+          if (t && TR.test(t) && !disarida(el)) kalan.add(`${v} @${a}: ${t.slice(0, 80)}`);
+        }
+      assert.ok(!belge.body.innerHTML.includes("ceviri("), `${mod}/${v}: açıkta kalmış ceviri( çağrısı`);
+    }
+    assert.deepEqual([...kalan], [], `${mod} modunda Türkçe kalan metinler`);
+    assert.deepEqual(hatalar, []);
+    hepsiniKapat();
+  }
+});
+
+test("Türkçe (3. aşama): aynı metinler Türkçe kalır", () => {
+  const { js, belge } = uygulamaYukle();
+  js(ORNEK_VERI);
+  assert.equal(js("odakMetni(75)"), "1 sa 15 dk");
+  assert.match(belge.getElementById("bugunStatlar").textContent, /bugün tamamlanan/);
+  js(`kayitSilGeriAl("deadlines", "dl1")`);
+  assert.match(belge.body.textContent, /Teslim silindi/);
 });

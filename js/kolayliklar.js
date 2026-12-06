@@ -9,8 +9,10 @@
 // Ayarlar > Yedekleme > "Otomatik yedekler" penceresinden geri yüklenir ya da dosya olarak indirilir.
 const YEDEK_DB = "ayvex-yedek", YEDEK_DEPO = "yedekler";
 const YEDEK_SAATLIK_MS = 60 * 60 * 1000;
-const YEDEK_TUR_ADI = { saatlik: "Otomatik", gunluk: "Günlük", senkron: "Senkron öncesi", "geri-yukleme-oncesi": "Geri yükleme öncesi", elle: "Elle" };
+const YEDEK_TUR_ADI = { saatlik: ceviri("m.otomatik", null, "Otomatik"), gunluk: ceviri("m.gunluk", null, "Günlük"), senkron: ceviri("m.senkron_oncesi", null, "Senkron öncesi"), "geri-yukleme-oncesi": ceviri("m.geri_yukleme_oncesi", null, "Geri yükleme öncesi"), elle: ceviri("m.elle", null, "Elle") };
 // IndexedDB yoksa (eski tarayıcı, gizli mod kısıtı, testler) bellekte tutulur
+// Yedek özetindeki sayı adları (anahtarlar yedeğin içinde Türkçe saklanır; yalnız gösterimde çevrilir)
+const YEDEK_SAYI_ADI = { "görev": ceviri("m.ys_gorev", null, "görev"), proje: ceviri("m.ys_proje", null, "proje"), "toplantı": ceviri("m.ys_toplanti", null, "toplantı"), etkinlik: ceviri("m.ys_etkinlik", null, "etkinlik"), ders: ceviri("m.ys_ders", null, "ders"), "sınav": ceviri("m.ys_sinav", null, "sınav"), "ödev": ceviri("m.ys_odev", null, "ödev") };
 const yedekBellek = [];
 let yedekDbSozu = null;
 function yedekDb() {
@@ -135,18 +137,18 @@ async function yedeklerPenceresiCiz() {
   if (!el || !db.aktif) return;
   const liste = await yedekleriListele(db.aktif);
   if (!liste.length) {
-    el.innerHTML = `<p class="yedek-bos">Henüz otomatik yedek yok. Veriler değiştikçe saatte bir yedek alınır; "Şimdi yedekle" ile hemen alabilirsin.</p>`;
+    el.innerHTML = `<p class="yedek-bos">${ceviri("m.yedek_yok", null, "Henüz otomatik yedek yok. Veriler değiştikçe saatte bir yedek alınır; \"Şimdi yedekle\" ile hemen alabilirsin.")}</p>`;
     return;
   }
   el.innerHTML = liste.map(y => {
     const t = new Date(y.zaman);
     const zaman = `${gunEtiket(tarihKey(t))} ${pad(t.getHours())}:${pad(t.getMinutes())}`;
-    const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(" · ") || "boş";
+    const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${YEDEK_SAYI_ADI[k] || k}`).join(" · ") || ceviri("m.bos", null, "boş");
     return `<li class="yedek-oge" data-yedek-id="${esc(y.id)}">
       <div class="yo-bilgi"><b>${esc(zaman)}</b><small><span class="yo-tur">${esc(YEDEK_TUR_ADI[y.tur] || y.tur)}</span> ${esc(sayi)}</small></div>
       <div class="yo-dugmeler">
-        <button type="button" class="chip light-chip" data-yedek-indir>İndir</button>
-        <button type="button" class="chip light-chip" data-yedek-geri>Geri yükle</button>
+        <button type="button" class="chip light-chip" data-yedek-indir>${ceviri("m.indir", null, "İndir")}</button>
+        <button type="button" class="chip light-chip" data-yedek-geri>${ceviri("m.geri_yukle", null, "Geri yükle")}</button>
       </div>
     </li>`;
   }).join("");
@@ -154,7 +156,7 @@ async function yedeklerPenceresiCiz() {
 async function yedeklerPenceresiAc() {
   const d = $("dlgYedekler");
   if (!d) return;
-  $("yedekListe").innerHTML = `<p class="yedek-bos">Yükleniyor…</p>`;
+  $("yedekListe").innerHTML = `<p class="yedek-bos">${ceviri("m.yukleniyor", null, "Yükleniyor…")}</p>`;
   guvenliAc(d);
   await yedeklerPenceresiCiz();
 }
@@ -173,7 +175,7 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#yedekSimdi")) {
     e.preventDefault();
     const y = await otomatikYedekAl("elle");
-    bilgiGoster(y ? "Yedek alındı." : "Yedek alınamadı.");
+    bilgiGoster(y ? ceviri("m.yedek_alindi", null, "Yedek alındı.") : ceviri("m.yedek_alinamadi", null, "Yedek alınamadı."));
     yedeklerPenceresiCiz();
     return;
   }
@@ -183,19 +185,19 @@ document.addEventListener("click", async e => {
   if (!indir && !geri) return;
   e.preventDefault();
   const y = await yedekGetir(oge.dataset.yedekId);
-  if (!y) { bilgiGoster("Yedek bulunamadı."); yedeklerPenceresiCiz(); return; }
+  if (!y) { bilgiGoster(ceviri("m.yedek_bulunamadi", null, "Yedek bulunamadı.")); yedeklerPenceresiCiz(); return; }
   if (indir) { yedekDosyaIndir(y); return; }
   let v;
   try { v = veriOnar(JSON.parse(y.veri), S.mode, S.name); } catch (err) { v = null; }
-  if (!gecerli(v)) { bilgiGoster("Bu yedek okunamadı."); return; }
+  if (!gecerli(v)) { bilgiGoster(ceviri("m.bu_yedek_okunamadi", null, "Bu yedek okunamadı.")); return; }
   const t = new Date(y.zaman);
   const hesap = db.aktif;
-  const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(", ");
-  if (!await onayIste({ baslik: "Bu yedeğe dönülsün mü?", mesaj: `${gunEtiket(tarihKey(t))} ${pad(t.getHours())}:${pad(t.getMinutes())} yedeği${sayi ? ` (${sayi})` : ""}.\n\nMevcut verilerin bu yedektekilerle değiştirilecek. Şu anki halin de önce yedeklenir, istersen ona geri dönebilirsin.`, onay: "Geri yükle", tehlikeli: true })) return;
+  const sayi = Object.entries(y.sayilar || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${YEDEK_SAYI_ADI[k] || k}`).join(", ");
+  if (!await onayIste({ baslik: ceviri("m.bu_yedege_donulsun_mu", null, "Bu yedeğe dönülsün mü?"), mesaj: ceviri("m.yedek_geri_mesaj", { zaman: `${gunEtiket(tarihKey(t))} ${pad(t.getHours())}:${pad(t.getMinutes())}`, sayi: sayi ? ` (${sayi})` : "" }, "{zaman} yedeği{sayi}.\n\nMevcut verilerin bu yedektekilerle değiştirilecek. Şu anki halin de önce yedeklenir, istersen ona geri dönebilirsin."), onay: ceviri("m.geri_yukle", null, "Geri yükle"), tehlikeli: true })) return;
   if (!S || db.aktif !== hesap) return;
   $("dlgYedekler").close();
   if ($("settingsDlg").open) $("settingsDlg").close();
-  if (await veriyiGeriYukle(v)) bilgiGoster("Yedeğe dönüldü.");
+  if (await veriyiGeriYukle(v)) bilgiGoster(ceviri("m.yedege_donuldu", null, "Yedeğe dönüldü."));
 });
 
 // ================= GENEL ARAMA (üst çubuk) =================
@@ -224,37 +226,37 @@ function aramaSonuclari(aranan) {
   const gruplar = [];
   const grup = (ad, liste) => { if (liste.length) gruplar.push({ ad, liste: liste.slice(0, ARAMA_GRUP_MAKS), fazla: liste.length - ARAMA_GRUP_MAKS }); };
   const tarihAlt = k => tarihGecerli(k) ? gunEtiket(k) : "";
-  grup("Görevler", (S.tasks || []).filter(t => uyar(t.t)).sort((a, b) => a.done - b.done).map(t => ({
-    ikon: t.done ? "✅" : "☑️", baslik: t.t, alt: [t.done ? "Tamamlandı" : "", t.son ? "Son: " + tarihAlt(t.son) : ""].filter(Boolean).join(" · "),
+  grup(ceviri("m.gorevler", null, "Görevler"), (S.tasks || []).filter(t => uyar(t.t)).sort((a, b) => a.done - b.done).map(t => ({
+    ikon: t.done ? "✅" : "☑️", baslik: t.t, alt: [t.done ? ceviri("m.tamamlandi_3", null, "Tamamlandı") : "", t.son ? ceviri("m.son_2", null, "Son: ") + tarihAlt(t.son) : ""].filter(Boolean).join(" · "),
     ac: () => { goView("tasks"); ciz(); aramaVurgulaOge(`#v-tasks [data-task-id="${t.id}"]`); },
   })));
   if (S.mode === "student") {
-    grup("Dersler", (S.dersler || []).filter(d => uyar(d.ad, d.kod, d.hoca, d.sinif)).sort(dersSirala).map(d => ({
+    grup(ceviri("m.dersler", null, "Dersler"), (S.dersler || []).filter(d => uyar(d.ad, d.kod, d.hoca, d.sinif)).sort(dersSirala).map(d => ({
       ikon: "🎓", baslik: d.ad, alt: [`${GUNLER[+d.gun] || ""} ${d.bas}–${d.bit}`, d.sinif, d.hoca].filter(Boolean).join(" · "),
       ac: () => aramaEylemTikla("ders-edit", d.id),
     })));
-    grup("Sınavlar", (S.sinavlar || []).filter(s => uyar(s.ad, s.tur)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(s => ({
-      ikon: "📝", baslik: `${s.ad} (${s.tur})`, alt: `${tarihAlt(s.tarih)} · ${sinavGeriSayim(s.tarih)}`,
+    grup(ceviri("m.sinavlar", null, "Sınavlar"), (S.sinavlar || []).filter(s => uyar(s.ad, s.tur, sinavTurAdi(s.tur))).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(s => ({
+      ikon: "📝", baslik: `${s.ad} (${sinavTurAdi(s.tur)})`, alt: `${tarihAlt(s.tarih)} · ${sinavGeriSayim(s.tarih)}`,
       ac: () => { goView("ac"); ciz(); aramaEylemTikla("sinav-edit", s.id); },
     })));
-    grup("Ödevler", (S.odevler || []).filter(o => uyar(o.ad, o.ders)).sort((a, b) => a.done - b.done || a.tarih.localeCompare(b.tarih)).map(o => ({
+    grup(ceviri("m.odevler", null, "Ödevler"), (S.odevler || []).filter(o => uyar(o.ad, o.ders)).sort((a, b) => a.done - b.done || a.tarih.localeCompare(b.tarih)).map(o => ({
       ikon: o.done ? "✅" : "📚", baslik: o.ad, alt: [o.ders, tarihAlt(o.tarih)].filter(Boolean).join(" · "),
       ac: () => { goView("ac"); ciz(); aramaEylemTikla("odev-edit", o.id); },
     })));
   } else {
-    grup("Projeler", (S.projeler || []).filter(p => uyar(p.ad, p.ekip)).map(p => ({
-      ikon: "📁", baslik: p.ad, alt: p.bitis ? "Teslim: " + tarihAlt(p.bitis) : "",
+    grup(ceviri("m.projeler", null, "Projeler"), (S.projeler || []).filter(p => uyar(p.ad, p.ekip)).map(p => ({
+      ikon: "📁", baslik: p.ad, alt: p.bitis ? ceviri("m.teslim_3", null, "Teslim: ") + tarihAlt(p.bitis) : "",
       ac: () => { goView("proje"); ciz(); kayitDuzenleAc("proje", p.id); },
     })));
-    grup("Toplantılar", (S.toplantilar || []).filter(t => uyar(t.baslik, t.katilimcilar)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(t => ({
+    grup(ceviri("m.toplantilar", null, "Toplantılar"), (S.toplantilar || []).filter(t => uyar(t.baslik, t.katilimcilar)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(t => ({
       ikon: "👥", baslik: t.baslik, alt: [tarihAlt(t.tarih), t.saat].filter(Boolean).join(" · "),
       ac: () => { goView("toplanti"); ciz(); kayitDuzenleAc("toplanti", t.id); },
     })));
-    grup("Sprint işleri", (S.sprintIsleri || []).filter(s => !s.arsiv && uyar(s.baslik)).map(s => ({
-      ikon: "⚡", baslik: s.baslik, alt: s.durum === "done" ? "Bitti" : s.durum === "doing" ? "Yapılıyor" : "Yapılacak",
+    grup(ceviri("m.sprint_isleri", null, "Sprint işleri"), (S.sprintIsleri || []).filter(s => !s.arsiv && uyar(s.baslik)).map(s => ({
+      ikon: "⚡", baslik: s.baslik, alt: s.durum === "done" ? ceviri("m.bitti", null, "Bitti") : s.durum === "doing" ? ceviri("m.yapiliyor", null, "Yapılıyor") : ceviri("m.yapilacak", null, "Yapılacak"),
       ac: () => { goView("sprint"); ciz(); },
     })));
-    grup("Haftalık plan", (S.planItems || []).filter(p => uyar(p.baslik)).map(p => ({
+    grup(ceviri("m.haftalik_plan", null, "Haftalık plan"), (S.planItems || []).filter(p => uyar(p.baslik)).map(p => ({
       ikon: "🗂️", baslik: p.baslik, alt: [GUNLER[+p.gun] || "", p.saat].filter(Boolean).join(" "),
       ac: () => kayitDuzenleAc("plan", p.id),
     })));
@@ -262,7 +264,7 @@ function aramaSonuclari(aranan) {
   const etkinlikler = [];
   Object.entries(S.events || {}).forEach(([gun, liste]) => (liste || []).forEach(e => { if (uyar(e.t, e.type)) etkinlikler.push({ gun, e }); }));
   etkinlikler.sort((a, b) => a.gun.localeCompare(b.gun) || String(a.e.time).localeCompare(String(b.e.time)));
-  grup("Etkinlikler", etkinlikler.map(({ gun, e }) => ({
+  grup(ceviri("m.etkinlikler", null, "Etkinlikler"), etkinlikler.map(({ gun, e }) => ({
     ikon: "📅", baslik: e.t, alt: `${tarihAlt(gun)} · ${e.time}`,
     ac: () => { const [y, m] = gun.split("-"); view = { y: +y, m: +m - 1 }; sel = gun; goView("cal"); ciz(); },
   })));
@@ -279,13 +281,13 @@ function aramaPaneliCiz() {
   aramaAktif = aramaSecenekler.length ? 0 : -1;
   let n = 0;
   el.innerHTML = gruplar.length ? gruplar.map(g => `<div class="as-grup">
-      <p class="as-baslik">${esc(g.ad)}${g.fazla > 0 ? ` <small>+${g.fazla} daha</small>` : ""}</p>
+      <p class="as-baslik">${esc(g.ad)}${g.fazla > 0 ? ` <small>+${g.fazla} ${ceviri("m.daha", null, "daha")}</small>` : ""}</p>
       ${g.liste.map(s => `<button type="button" class="as-oge" role="option" id="as-${n}" data-arama-no="${n++}" tabindex="-1">
         <span class="as-ikon" aria-hidden="true">${s.ikon}</span>
         <span class="as-metin"><b>${aramaVurgula(s.baslik, aranan)}</b>${s.alt ? `<small>${esc(s.alt)}</small>` : ""}</span>
       </button>`).join("")}
     </div>`).join("")
-    : `<p class="as-bos">"${esc(girdi.value.trim())}" için sonuç yok.</p>`;
+    : `<p class="as-bos">${ceviri("m.sonuc_yok", { q: esc(girdi.value.trim()) }, '"{q}" için sonuç yok.')}</p>`;
   el.hidden = false;
   girdi.setAttribute("aria-expanded", "true");
   aramaAktifIsaretle();
@@ -397,14 +399,14 @@ function dersIliskiCiz(d) {
   const { sinavlar, odevler } = dersIliskileri(d);
   const satir = (ikon, ad, tarih, geri) => `<li><span>${ikon}</span><b>${esc(ad)}</b><small>${gunEtiket(tarih)} · ${geri}</small></li>`;
   const liste = [
-    ...sinavlar.slice(0, 3).map(s => satir("📝", `${s.ad} (${s.tur})`, s.tarih, sinavGeriSayim(s.tarih))),
+    ...sinavlar.slice(0, 3).map(s => satir("📝", `${s.ad} (${sinavTurAdi(s.tur)})`, s.tarih, sinavGeriSayim(s.tarih))),
     ...odevler.slice(0, 3).map(o => satir("📚", o.ad, o.tarih, teslimGeriSayim(o.tarih))),
   ].join("");
-  el.innerHTML = `<p class="lbl">Bu derse ait</p>
-    ${liste ? `<ul>${liste}</ul>` : `<p class="ders-iliski-bos">Yaklaşan sınav ya da teslim edilmemiş ödev yok.</p>`}
+  el.innerHTML = `<p class="lbl">${ceviri("m.bu_derse_ait", null, "Bu derse ait")}</p>
+    ${liste ? `<ul>${liste}</ul>` : `<p class="ders-iliski-bos">${ceviri("m.yaklasan_sinav_ya_da_teslim_edilmemi", null, "Yaklaşan sınav ya da teslim edilmemiş ödev yok.")}</p>`}
     <div class="ders-iliski-dugmeler">
-      <button type="button" class="chip light-chip" data-act="ders-sinav-ekle" data-id="${d.id}">+ Sınav</button>
-      <button type="button" class="chip light-chip" data-act="ders-odev-ekle" data-id="${d.id}">+ Ödev</button>
+      <button type="button" class="chip light-chip" data-act="ders-sinav-ekle" data-id="${d.id}">+ ${ceviri("m.ys_sinav_tek", null, "Sınav")}</button>
+      <button type="button" class="chip light-chip" data-act="ders-odev-ekle" data-id="${d.id}">+ ${ceviri("m.ys_odev_tek", null, "Ödev")}</button>
     </div>`;
   el.hidden = false;
 }
@@ -437,11 +439,11 @@ function gecikenSeritCiz() {
     if (!g.length) { el.hidden = true; el.innerHTML = ""; return; }
     const adlar = g.length <= 2 ? `: ${g.map(t => esc(t.t)).join(", ")}` : "";
     const gorevSayfasi = el.closest("#v-tasks");
-    el.innerHTML = `<span class="gs-metin">⏰ <b>${g.length}</b> görevin gecikti${adlar}</span>
+    el.innerHTML = `<span class="gs-metin">⏰ <b>${g.length}</b> ${ceviri("m.gorevin_gecikti", null, "görevin gecikti")}${adlar}</span>
       <span class="gs-dugmeler">
-        <button type="button" class="chip" data-act="geciken-bugun">Bugüne al</button>
-        <button type="button" class="chip" data-act="geciken-yarin">Yarına ertele</button>
-        ${gorevSayfasi ? "" : `<button type="button" class="chip" data-act="geciken-goster">Göster</button>`}
+        <button type="button" class="chip" data-act="geciken-bugun">${ceviri("m.bugune_al", null, "Bugüne al")}</button>
+        <button type="button" class="chip" data-act="geciken-yarin">${ceviri("m.yarina_ertele", null, "Yarına ertele")}</button>
+        ${gorevSayfasi ? "" : `<button type="button" class="chip" data-act="geciken-goster">${ceviri("m.goster", null, "Göster")}</button>`}
       </span>`;
     el.hidden = false;
   });
@@ -455,7 +457,7 @@ function gecikenleriTasi(gunSonra) {
   g.forEach(t => { t.son = yeni; });
   kaydet();
   ciz();
-  geriAlGoster(`${g.length} görev ${gunSonra ? "yarına ertelendi" : "bugüne alındı"}`, yedek, null);
+  geriAlGoster(`${g.length} ${ceviri("m.gorev", null, "görev")} ${gunSonra ? ceviri("m.yarina_ertelendi", null, "yarına ertelendi") : ceviri("m.bugune_alindi", null, "bugüne alındı")}`, yedek, null);
   return g.length;
 }
 document.addEventListener("click", e => {
@@ -488,15 +490,15 @@ function yaklasanHatirlat(simdi = new Date()) {
   const hatirlat = (bas, baslik, mesaj, anahtar) => {
     const kalan = saatDk(bas) - dk;
     if (kalan <= 0 || kalan > HATIRLAT_DK) return;
-    bildirimEkle("info", `${kalan} dk sonra ${baslik}`, mesaj, `${anahtar}::${gun}`);
+    bildirimEkle("info", ceviri("m.dk_sonra_baslik", { dk: kalan, baslik }, "{dk} dk sonra {baslik}"), mesaj, `${anahtar}::${gun}`);
     sayi++;
   };
   if (S.mode === "student") {
     (S.dersler || []).filter(d => +d.gun === simdi.getDay() && saatMi(d.bas)).forEach(d =>
-      hatirlat(d.bas, `ders: ${d.ad}`, [`${d.bas}–${d.bit}`, d.sinif, d.hoca].filter(Boolean).join(" · "), `dh::${d.id}`));
+      hatirlat(d.bas, `${ceviri("m.ders_iki_nokta", null, "ders:")} ${d.ad}`, [`${d.bas}–${d.bit}`, d.sinif, d.hoca].filter(Boolean).join(" · "), `dh::${d.id}`));
   }
   (S.toplantilar || []).filter(t => t.tarih === gun && saatMi(t.saat)).forEach(t =>
-    hatirlat(t.saat, `toplantı: ${t.baslik}`, [t.saat, t.sure ? t.sure + " dk" : "", t.link ? "Çevrimiçi" : ""].filter(Boolean).join(" · "), `th::${t.id}`));
+    hatirlat(t.saat, `${ceviri("m.toplanti_3", null, "toplantı:")} ${t.baslik}`, [t.saat, t.sure ? t.sure + " dk" : "", t.link ? ceviri("m.cevrimici", null, "Çevrimiçi") : ""].filter(Boolean).join(" · "), `th::${t.id}`));
   if (sayi && typeof bildirimRozetiGuncelle === "function") { bildirimRozetiGuncelle(); bildirimCiz(); }
   return sayi;
 }
@@ -505,7 +507,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) yakl
 document.addEventListener("change", e => {
   if (!e.target || e.target.id !== "dersHatirlat") return;
   try { localStorage.setItem("ayvex-ders-hatirlat", e.target.checked ? "acik" : "kapali"); } catch (_) {}
-  bilgiGoster(e.target.checked ? "Ders ve toplantılardan 10 dk önce hatırlatılacak." : "Ders ve toplantı hatırlatmaları kapatıldı.");
+  bilgiGoster(e.target.checked ? ceviri("m.ders_ve_toplantilardan_10_dk_once_ha", null, "Ders ve toplantılardan 10 dk önce hatırlatılacak.") : ceviri("m.ders_ve_toplanti_hatirlatmalari_kapa", null, "Ders ve toplantı hatırlatmaları kapatıldı."));
 });
 function dersHatirlatAyarCiz() { const c = $("dersHatirlat"); if (c) c.checked = dersHatirlatAcik(); }
 
@@ -582,8 +584,8 @@ function dogalTarihIpucu(input) {
     if (f.classList.contains("dialog-form")) input.closest(".fld").after(ip); else f.after(ip);
   }
   const fark = gunFarki(sonuc.son);
-  const gunMetni = fark === 0 ? "Bugün" : fark === 1 ? "Yarın" : GUNLER[tarihOku(sonuc.son).getDay()];
-  ip.textContent = `📅 "${sonuc.metin}" · son tarih ${gunMetni}, ${gunEtiket(sonuc.son)}`;
+  const gunMetni = fark === 0 ? ceviri("m.bugun", null, "Bugün") : fark === 1 ? ceviri("m.yarin", null, "Yarın") : GUNLER[tarihOku(sonuc.son).getDay()];
+  ip.textContent = ceviri("m.dogal_tarih_ipucu", { metin: sonuc.metin, gun: gunMetni, tarih: gunEtiket(sonuc.son) }, '📅 "{metin}" · son tarih {gun}, {tarih}');
   ip.hidden = false;
 }
 document.addEventListener("input", e => {
