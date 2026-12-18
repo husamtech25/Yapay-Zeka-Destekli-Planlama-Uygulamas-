@@ -115,6 +115,7 @@ function pomoTick() {
     ring.style.strokeDashoffset = cevresiHesapla(POMO_CEVRE, oran);
   }
   document.title = pomo.calisiyor ? `${sure} · ${pomoModEtiket(pomo.mod)} — AYVEX` : SAYFA_BASLIGI;
+  odak3dHudGuncelle(sure);
 }
 function pomoRender() {
   const card = $("pomodoroCard"); const timeEl = $("pomoTime");
@@ -133,6 +134,7 @@ function pomoRender() {
   }
   pomoStatsGuncelle();
   pomoBindRender();
+  odak3dHudGuncelle();
 }
 function pomoModDegistir(mod) {
   pomo.mod = mod;
@@ -259,4 +261,66 @@ function pomoBindAc() {
       : `<p class="pomo-bind-empty">${ceviri("m.henuz_ders_yok", null, "Henüz ders yok.")}</p>`;
   }
 }
+
+// ================= 3D ODAK UZAYI (sahne3d.js köprüsü) =================
+function odak3dDurumVerisi() {
+  return {
+    mod: pomo.mod,
+    isModu: !!(S && S.mode === "work"),
+    oran: pomo.toplam > 0 ? (1 - pomo.kalan / pomo.toplam) : 0,
+    calisiyor: !!pomo.calisiyor,
+    uydu: pomoBugun().sayi,
+  };
+}
+function odak3dHudGuncelle(sureMetni) {
+  const ov = $("odak3dOverlay");
+  if (!ov || ov.hidden) return;
+  const sure = sureMetni || `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
+  if ($("odak3dSure")) $("odak3dSure").textContent = sure;
+  if ($("odak3dMod")) $("odak3dMod").textContent = pomoModEtiket(pomo.mod);
+  const bagEl = $("odak3dBag");
+  if (bagEl) {
+    const bindText = $("pomoBindLabel") && document.querySelector(".pomo-bind-btn.active") ? $("pomoBindLabel").textContent : "";
+    bagEl.textContent = bindText;
+    bagEl.hidden = !bindText;
+  }
+  if ($("odak3dUydu")) {
+    const sayi = pomoBugun().sayi;
+    $("odak3dUydu").textContent = ceviri("o3d.uyduSayi", { sayi }, "🛰️ {sayi} uydu yörüngede");
+  }
+  document.querySelectorAll("[data-o3d-mode]").forEach(b => b.classList.toggle("on", b.dataset.o3dMode === pomo.mod));
+  const btn = $("odak3dBaslatBtn");
+  if (btn) {
+    btn.innerHTML = pomo.calisiyor
+      ? `<svg width="18" height="18"><use href="#i-pause"/></svg><span>${ceviri("m.duraklat", null, "Duraklat")}</span>`
+      : `<svg width="18" height="18"><use href="#i-play"/></svg><span>${ceviri("m.baslat", null, "Başlat")}</span>`;
+  }
+  if (window.AYVEX_3D && window.AYVEX_3D.odakGuncelle) window.AYVEX_3D.odakGuncelle(odak3dDurumVerisi());
+}
+async function odak3dAc() {
+  const ov = $("odak3dOverlay");
+  if (!ov) return;
+  ov.hidden = false;
+  document.body.setAttribute("data-odak3d", "true");
+  const durumEl = $("odak3dDurum");
+  if (durumEl) { durumEl.textContent = ceviri("o3d.yukleniyor", null, "3D uzay hazırlanıyor…"); durumEl.hidden = false; }
+  odak3dHudGuncelle();
+  if (!window.AYVEX_3D || !window.AYVEX_3D.odakAc) {
+    if (durumEl) durumEl.textContent = ceviri("o3d.hata", null, "3D sahne yüklenemedi (internet veya WebGL desteği gerekli).");
+    return;
+  }
+  const ok = await window.AYVEX_3D.odakAc(odak3dDurumVerisi());
+  if (durumEl) {
+    if (ok) durumEl.hidden = true;
+    else durumEl.textContent = ceviri("o3d.hata", null, "3D sahne yüklenemedi (internet veya WebGL desteği gerekli).");
+  }
+}
+function odak3dKapat() {
+  const ov = $("odak3dOverlay");
+  if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.body.removeAttribute("data-odak3d");
+  if (window.AYVEX_3D && window.AYVEX_3D.odakKapat) window.AYVEX_3D.odakKapat();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") odak3dKapat(); });
 

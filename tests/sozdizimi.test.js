@@ -35,7 +35,7 @@ test("uygulama kodunda aynı isimle iki üst düzey tanım yok (dosyalar arası 
   assert.deepEqual(tekrar, []);
 });
 
-for (const dosya of ["bulut.js", "sw.js"]) {
+for (const dosya of ["bulut.js", "sahne3d.js", "sw.js"]) {
   test(`${dosya} söz dizimi geçerli`, () => {
     // bulut.js bir ES modülü: .mjs kopyası üzerinden node --check ile kontrol et
     const gecici = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ayvex-")), dosya.replace(/\.js$/, ".mjs"));

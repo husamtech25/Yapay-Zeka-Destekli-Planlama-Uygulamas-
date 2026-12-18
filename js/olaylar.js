@@ -44,6 +44,15 @@ document.addEventListener("click", e => {
     return;
   }
 
+  if (e.target.closest("#pomo3dBtn")) { e.preventDefault(); odak3dAc(); return; }
+  if (e.target.closest("#odak3dKapatBtn")) { e.preventDefault(); odak3dKapat(); return; }
+  if (e.target.closest("#odak3dKameraBtn")) { e.preventDefault(); if (window.AYVEX_3D && window.AYVEX_3D.odakKameraSifirla) window.AYVEX_3D.odakKameraSifirla(); return; }
+  const o3dMod = e.target.closest("[data-o3d-mode]");
+  if (o3dMod) { e.preventDefault(); pomoModDegistir(o3dMod.dataset.o3dMode); return; }
+  if (e.target.closest("#odak3dBaslatBtn")) { e.preventDefault(); if (pomo.calisiyor) pomoDurdur(); else pomoBaslat(); return; }
+  if (e.target.closest("#odak3dSifirlaBtn")) { e.preventDefault(); pomoSifirla(); return; }
+  if (e.target.closest("#odak3dAtlaBtn")) { e.preventDefault(); pomoBitti(false); return; }
+
   if (e.target.closest("[data-logout]")) { e.preventDefault(); cikis(); return; }
   if (e.target.closest("[data-delacc]")) {
     if (bulutHesabiMi(db.aktif)) {

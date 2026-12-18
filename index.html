@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261218.1">
+  <link rel="stylesheet" href="dashboard.css?v=20261218.2">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -83,6 +83,7 @@
     <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
     <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
     <symbol id="i-tomato" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 6c-1-2-3-3-5-3M12 6c1-2 3-3 5-3M12 6v-3"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></symbol>
     <symbol id="i-bar-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
     <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
@@ -302,7 +303,10 @@
           <div class="card light pomodoro-card" id="pomodoroCard">
             <div class="card-head">
               <h2><svg width="16" height="16" style="display:inline;vertical-align:-2px;margin-right:4px"><use href="#i-tomato"/></svg> <span data-i18n="s.pomodoro">Pomodoro</span></h2>
-              <button type="button" class="chip light-chip" data-dlg="pomodoroAyarDlg" aria-label="Ayarlar" data-i18n-attr="aria-label:s.ayarlar"><svg width="12" height="12"><use href="#i-settings"/></svg></button>
+              <div class="pomo-head-actions">
+                <button type="button" class="chip light-chip pomo-3d-btn" id="pomo3dBtn" aria-label="3D Odak Uzayı" data-i18n-attr="aria-label:o3d.baslik"><svg width="13" height="13"><use href="#i-cube"/></svg> <span data-i18n="o3d.dugme">3D Odak</span></button>
+                <button type="button" class="chip light-chip" data-dlg="pomodoroAyarDlg" aria-label="Ayarlar" data-i18n-attr="aria-label:s.ayarlar"><svg width="12" height="12"><use href="#i-settings"/></svg></button>
+              </div>
             </div>
             <div class="pomo-tabs">
               <button type="button" class="pomo-tab on" data-mode="focus" data-i18n="s.odak">Odak</button>
@@ -1469,6 +1473,7 @@
 
   <!-- GİRİŞ EKRANI -->
   <section id="auth" class="onboard" data-tur="student">
+    <canvas id="auth3dCanvas" class="auth-3d-bg" aria-hidden="true"></canvas>
     <div class="onboard-shell">
       <!-- Tanıtım paneli: renk ve içerik seçilen moda göre değişir -->
       <aside class="onboard-brand" aria-label="AYVEX tanıtım" data-i18n-attr="aria-label:f.ayvex_tanitim">
@@ -1690,6 +1695,39 @@
     </div>
   </dialog>
 
+  <!-- TAM EKRAN 3D ODAK UZAYI (Three.js WebGL) -->
+  <section class="odak3d-overlay" id="odak3dOverlay" role="dialog" aria-modal="true" aria-label="3D Odak Uzayı" data-i18n-attr="aria-label:o3d.baslik" hidden>
+    <canvas id="odak3dCanvas" class="odak3d-canvas"></canvas>
+    <div class="odak3d-ust">
+      <div class="odak3d-bilgi">
+        <span class="odak3d-rozet" id="odak3dMod" data-i18n="s.odak">Odak</span>
+        <span class="odak3d-bag" id="odak3dBag"></span>
+        <span class="odak3d-uydu" id="odak3dUydu"></span>
+      </div>
+      <div class="odak3d-ust-dugmeler">
+        <button type="button" class="odak3d-cam-btn" id="odak3dKameraBtn" data-i18n="o3d.kameraSifirla">Kamerayı sıfırla</button>
+        <button type="button" class="odak3d-cam-btn odak3d-kapat" id="odak3dKapatBtn" aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="16" height="16"><use href="#i-x"/></svg> <span data-i18n="f.kapat">Kapat</span></button>
+      </div>
+    </div>
+    <p class="odak3d-durum" id="odak3dDurum" hidden></p>
+    <div class="odak3d-alt">
+      <div class="odak3d-hud">
+        <div class="odak3d-sekmeler">
+          <button type="button" class="on" data-o3d-mode="focus" data-i18n="s.odak">Odak</button>
+          <button type="button" data-o3d-mode="short" data-i18n="s.kisa_mola">Kısa Mola</button>
+          <button type="button" data-o3d-mode="long" data-i18n="s.uzun_mola">Uzun Mola</button>
+        </div>
+        <div class="odak3d-sure" id="odak3dSure">25:00</div>
+        <div class="odak3d-kontroller">
+          <button type="button" class="odak3d-ana-btn" id="odak3dBaslatBtn"><svg width="18" height="18"><use href="#i-play"/></svg><span data-i18n="s.baslat">Başlat</span></button>
+          <button type="button" class="odak3d-ikon-btn" id="odak3dSifirlaBtn" aria-label="Sıfırla" data-i18n-attr="aria-label:s.sifirla"><svg width="16" height="16"><use href="#i-refresh"/></svg></button>
+          <button type="button" class="odak3d-ikon-btn" id="odak3dAtlaBtn" aria-label="Atla" data-i18n-attr="aria-label:s.atla"><svg width="16" height="16"><use href="#i-skip-forward"/></svg></button>
+        </div>
+        <small class="odak3d-ipucu" data-i18n="o3d.ipucu">Sürükle: 360° döndür · Tekerlek: yakınlaştır · Esc: çık</small>
+      </div>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual" hidden>
     <span id="toastMetin"></span>
     <button type="button" class="toast-btn" id="toastGeriAl" data-i18n="s.geri_al">Geri al</button>
@@ -1697,19 +1735,20 @@
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
        Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
-  <script src="js/dil.js?v=20261218.1" defer></script>
-  <script src="js/temel.js?v=20261218.1" defer></script>
-  <script src="js/bulut-giris.js?v=20261218.1" defer></script>
-  <script src="js/arayuz.js?v=20261218.1" defer></script>
-  <script src="js/pomodoro.js?v=20261218.1" defer></script>
-  <script src="js/ogrenci.js?v=20261218.1" defer></script>
-  <script src="js/is-modu.js?v=20261218.1" defer></script>
-  <script src="js/gorevler.js?v=20261218.1" defer></script>
-  <script src="js/ekranlar.js?v=20261218.1" defer></script>
-  <script src="js/kolayliklar.js?v=20261218.1" defer></script>
-  <script src="js/istatistik.js?v=20261218.1" defer></script>
-  <script src="js/olaylar.js?v=20261218.1" defer></script>
-  <script src="js/acilis.js?v=20261218.1" defer></script>
-  <script type="module" src="bulut.js?v=20261218.1"></script>
+  <script src="js/dil.js?v=20261218.2" defer></script>
+  <script src="js/temel.js?v=20261218.2" defer></script>
+  <script src="js/bulut-giris.js?v=20261218.2" defer></script>
+  <script src="js/arayuz.js?v=20261218.2" defer></script>
+  <script src="js/pomodoro.js?v=20261218.2" defer></script>
+  <script src="js/ogrenci.js?v=20261218.2" defer></script>
+  <script src="js/is-modu.js?v=20261218.2" defer></script>
+  <script src="js/gorevler.js?v=20261218.2" defer></script>
+  <script src="js/ekranlar.js?v=20261218.2" defer></script>
+  <script src="js/kolayliklar.js?v=20261218.2" defer></script>
+  <script src="js/istatistik.js?v=20261218.2" defer></script>
+  <script src="js/olaylar.js?v=20261218.2" defer></script>
+  <script src="js/acilis.js?v=20261218.2" defer></script>
+  <script type="module" src="bulut.js?v=20261218.2"></script>
+  <script type="module" src="sahne3d.js?v=20261218.2"></script>
 </body>
 </html>
