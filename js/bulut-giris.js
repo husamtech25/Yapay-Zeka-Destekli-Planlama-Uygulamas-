@@ -11,6 +11,8 @@ const girisMesaji = t => { if ($("authMsgUst")) $("authMsgUst").textContent = t;
 const BULUT_ONEK = "g:";
 const bulutHesabiMi = id => typeof id === "string" && id.startsWith(BULUT_ONEK);
 const bulutUid = id => id.slice(BULUT_ONEK.length);
+const DEMO_ID = "demo";
+const demoHesabiMi = id => id === DEMO_ID;
 const bulutHazir = () => !!window.AYVEX_BULUT;
 let bulutZamani = null;
 // Buluttaki verinin bu cihazın bildiği son hali (JSON metni). Sayfa yeni açıldığında null:
@@ -105,6 +107,9 @@ async function projePaylas(p) {
   const veri = projePaylasimVerisi(p);
   await window.AYVEX_BULUT.paylasimYaz(p.paylasimId, { baslik: p.ad, veri });
   sonPaylasim[p.paylasimId] = veri;
+}
+function aktifPaylasimIdleri() {
+  return S && Array.isArray(S.projeler) ? S.projeler.map(p => p && p.paylasimId).filter(Boolean) : [];
 }
 function paylasimlariGuncelle() {
   if (!S || !bulutHesabiMi(db.aktif) || !window.AYVEX_BULUT || !window.AYVEX_BULUT.paylasimYaz) return;
@@ -299,7 +304,7 @@ async function oturumAcIc(sonuc) {
     // E-posta ile kayıtta mod zaten seçildiyse ve aktarılacak yerel hesap yoksa tekrar sorulmaz.
     let kayitTuru = null;
     try { kayitTuru = localStorage.getItem("ayvex-kayit-tur:" + kullanici.uid); } catch (e) {}
-    const yerelVar = Object.keys(db.users).some(k => !bulutHesabiMi(k));
+    const yerelVar = Object.keys(db.users).some(k => !bulutHesabiMi(k) && !demoHesabiMi(k));
     const secim = MODLAR[kayitTuru] && !yerelVar ? { tur: kayitTuru } : await aktarmaSec(kullanici);
     try { localStorage.removeItem("ayvex-kayit-tur:" + kullanici.uid); } catch (e) {}
     if (!secim) { await window.AYVEX_BULUT.cikisYap(); msg(ceviri("m.giris_iptal_edildi", null, "Giriş iptal edildi.")); return; }
@@ -325,7 +330,7 @@ async function oturumAcIc(sonuc) {
 function aktarmaSec(kullanici) {
   return new Promise(coz => {
     const dlg = $("dlgAktar");
-    const yereller = Object.keys(db.users).filter(k => !bulutHesabiMi(k));
+    const yereller = Object.keys(db.users).filter(k => !bulutHesabiMi(k) && !demoHesabiMi(k));
     $("aktarAciklama").textContent = yereller.length
       ? ceviri("m.ilk_giris_yerel", { email: kullanici.email }, "{email} hesabıyla ilk kez giriş yapıyorsun. Bu cihazdaki yerel hesabını buluta aktarabilir ya da sıfırdan başlayabilirsin. Yerel hesabın silinmez.")
       : ceviri("m.ilk_giris_mod", { email: kullanici.email }, "{email} hesabıyla ilk kez giriş yapıyorsun. Hangi modda başlamak istersin?");
@@ -566,7 +571,7 @@ if ($("sifreForm")) $("sifreForm").addEventListener("submit", async e => {
     await mesgul($("sifreOnayBtn"), async () => {
       try {
         clearTimeout(bulutZamani); bulutZamani = null;
-        await window.AYVEX_BULUT.hesabiTamamenSil(bulutUid(id), mevcut);
+        await window.AYVEX_BULUT.hesabiTamamenSil(bulutUid(id), mevcut, aktifPaylasimIdleri());
         S = null;
         delete db.users[id];
         db.aktif = null; dbYaz();

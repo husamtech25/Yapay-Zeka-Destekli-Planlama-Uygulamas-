@@ -20,7 +20,8 @@
 - **Uygulama olarak kurulum ve çevrimdışı açılma:** telefonda ve masaüstünde ana ekrana eklenebilir (`manifest.webmanifest`); `sw.js` uygulama dosyalarını önbelleğe alır
 - **Cihaz bildirimleri:** Ayarlar > Bildirimler'den açılır; uygulama açıkken ya da arka planda çalışırken bildirim gösterir (sunucu olmadığı için uygulama tamamen kapalıyken bildirim gelmez)
 - **Takvim, sınav ve ödev takibi**, bildirimler
-- **Giriş:** Google hesabı veya e-posta + şifre (e-posta doğrulaması zorunlu)
+- **Giriş:** Google hesabı, e-posta + şifre (e-posta doğrulaması zorunlu) veya hesap açmadan **Demo modu** (örnek verilerle tarayıcı içi önizleme)
+- **Dil desteği:** Türkçe ve İngilizce (Ayarlar > Dil)
 - **Bulut senkronizasyonu:** veriler Firebase Firestore'da saklanır, cihazlar arasında eşitlenir; çevrimdışıyken tarayıcıda (localStorage) tutulur
 
 ## Dosyalar
@@ -28,10 +29,10 @@
 | Dosya | Görevi |
 |---|---|
 | `index.html` | Sayfa yapısı, giriş ekranı ve tüm görünümler |
-| `js/*.js` | Uygulamanın tüm mantığı (veri, çizim, formlar); 11 dosya, `index.html`'deki sırayla yüklenir. Ayrıntı: `docs/GELISTIRICI-REHBERI.md` §7.4 |
+| `js/*.js` | Uygulamanın tüm mantığı (veri, çizim, formlar); 13 dosya, `index.html`'deki sırayla yüklenir. Ayrıntı: `docs/GELISTIRICI-REHBERI.md` §7.4 |
 | `dashboard.css` | Stiller |
 | `bulut.js` | Firebase Auth + Firestore köprüsü |
-| `firestore.rules` | Firestore güvenlik kuralları (kullanıcı verisi + paylaşım bağlantıları); her değişiklikte Firebase konsoluna yeniden yapıştırılmalı |
+| `firestore.rules` | Firestore güvenlik kuralları (kullanıcı verisi + paylaşım bağlantıları); değişiklikte `npx firebase-tools deploy --only firestore:rules` ile ya da Firebase konsolundan yayınlanmalı |
 | `sw.js` | Service worker: çevrimdışı açılma ve bildirime tıklayınca uygulamayı açma |
 | `manifest.webmanifest` | Uygulama olarak kurulum bilgileri ve simgeler |
 

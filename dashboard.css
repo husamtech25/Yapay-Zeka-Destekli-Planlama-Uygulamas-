@@ -1132,9 +1132,9 @@ body[data-mode="work"]{
 .onboard-box .logo{margin-bottom:var(--s5)}
 
 /* ============ AYVEX MARKA ============ */
-/* Logo dosyası (1536×1024) beyaz zeminli; görünen kısmı CSS ile kırpılıyor ve
-   multiply karışımıyla beyaz alanlar zeminin rengine karışıyor. */
-.brand-logo{background:url("assets/ayvex-logo.webp") no-repeat;mix-blend-mode:multiply}
+/* Logo dosyası (1536×1024) kırık beyaz zeminli; contrast+brightness ile zemin saf beyaza çekilir
+   ve multiply karışımıyla arka plan rengine iz bırakmadan tamamen karışır. */
+.brand-logo{background:url("assets/ayvex-logo.webp") no-repeat;mix-blend-mode:multiply;filter:contrast(1.12) brightness(1.06)}
 .brand-logo-full{aspect-ratio:935/485;background-size:164.28% auto;background-position:49.92% 48.24%}
 .sidebar-logo{width:132px}
 .sidebar .logo{min-height:0}
@@ -1170,7 +1170,7 @@ body[data-mode="work"]{
 .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:#fff;color:var(--ob-ink);font-weight:600;font-size:.92rem;box-shadow:var(--shadow-sm);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
 .google-btn:hover{border-color:var(--ob-accent);box-shadow:0 0 0 4px var(--ob-tint-2)}
 .google-btn:disabled{opacity:.6;cursor:progress}
-.google-not{font-size:.75rem;color:var(--ink-3);text-align:center;margin-top:6px}
+.google-not{font-size:.75rem;color:var(--ink-3);text-align:center;margin-top:6px;text-wrap:balance}
 #yerelGiris[hidden]{display:none}
 #authMsgUst{text-align:center;margin:var(--s2) 0 0}
 #authMsgUst:empty{display:none}
@@ -1529,9 +1529,9 @@ body:not([data-logged-in="true"]){grid-template-columns:1fr}
 :root[data-tema="koyu"] .yks-kart-tarih{color:#3b5663}
 :root[data-tema="koyu"] .ob-ikon{background:var(--surface-2)}
 :root[data-tema="koyu"] .google-btn{background:var(--surface);color:var(--ink)}
-/* Logo beyaz zeminli; koyu menüde renkleri ters çevirip "screen" ile beyaz zemini şeffaf yap.
+/* Logo kırık beyaz zeminli; önce zemini saf beyaza çekip renkleri ters çevir, sonra "screen" ile şeffaf yap.
    Giriş ekranının sol paneli açık renkli kaldığı için oradaki logo olduğu gibi kalır. */
-:root[data-tema="koyu"] .sidebar-logo{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+:root[data-tema="koyu"] .sidebar-logo{filter:contrast(1.12) brightness(1.06) invert(1) hue-rotate(180deg);mix-blend-mode:screen}
 /* Giriş formu (sağ panel) koyu zeminde: yazı rengi açık olsun */
 :root[data-tema="koyu"] #auth .onboard-box{--ob-ink:var(--ink)}
 /* Formdaki seçili hesap türü (Öğrenci/Çalışan) ve odak halkaları açık pastel tonu kullanıyordu;
@@ -1679,7 +1679,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
   .pomo-tab{min-height:40px}
   #pomoReset,#pomoSkip{min-width:44px;min-height:44px}
   #bPrev,#bNext,#bToday{min-height:40px}
-  .link-btn{min-height:36px;display:inline-flex;align-items:center}
+  .link-btn{min-height:36px;display:flex;align-items:center;justify-content:center;width:fit-content}
 
   /* Çok küçük yazılar */
   .mobile-nav-item{font-size:.7rem}
@@ -2071,3 +2071,28 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 
 /* Dil notu sadece çeviri metni varsa (İngilizcede) görünür */
 #dilNot:empty{display:none}
+
+/* ================================================================
+   DEMO (MİSAFİR) MODU: giriş ekranı düğmesi ve üst bilgi şeridi
+   ================================================================ */
+.ob-demo{margin-top:auto;padding-top:var(--s4);border-top:1px solid rgba(11,29,38,.09);display:flex;flex-direction:column;gap:6px}
+.ob-demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 16px;border-radius:var(--r-md);border:1.5px solid var(--ob-accent);background:rgba(255,255,255,.78);color:var(--ob-accent-dark);font-weight:700;font-size:.88rem;transition:background-color var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
+.ob-demo-btn:hover{background:var(--ob-accent);color:#fff;box-shadow:var(--shadow-sm)}
+.ob-demo small{font-size:.74rem;color:var(--ink-2);text-align:center}
+@media(max-width:860px){
+  .ob-demo{margin-top:0;padding-top:var(--s2);border-top:0}
+  .ob-demo small{display:none}
+}
+.demo-serit{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);flex-wrap:wrap;padding:9px var(--s6);background:color-mix(in srgb,var(--teal) 13%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--teal) 32%,transparent);color:var(--ink);font-size:.84rem}
+.demo-serit[hidden]{display:none}
+.demo-metin{font-weight:600;min-width:0}
+.demo-dugmeler{display:flex;gap:8px;flex-wrap:wrap}
+.demo-serit .chip{min-height:34px;background:var(--surface);border:1px solid var(--border);color:var(--ink);font-weight:600}
+.demo-serit .chip:hover{background:var(--surface-2)}
+.demo-serit .demo-kayit-btn{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-serit .demo-kayit-btn:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+@media(max-width:760px){
+  .demo-serit{padding:10px var(--s4)}
+  .demo-dugmeler{width:100%}
+  .demo-dugmeler .chip{flex:1;justify-content:center}
+}

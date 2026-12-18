@@ -30,12 +30,12 @@ function authCiz() {
   if ($("eSifre")) {
     $("eSifre").autocomplete = sekme === "reg" ? "new-password" : "current-password";
     $("eSifre").placeholder = sekme === "reg"
-      ? ceviri("auth.sifreKural", null, "Şifre (en az 8 karakter, büyük/küçük harf ve rakam)")
+      ? ceviri("auth.sifreKural", null, "Güçlü bir şifre belirle")
       : ceviri("f.sifre", null, "Şifre");
     if (sekme === "reg") sifreGucCiz($("sifreGuc"), $("eSifre").value);
   }
-  // Bulut hesaplarının önbellek kopyaları listede gösterilmez; onlar Google ile açılır
-  const ids = Object.keys(db.users).filter(id => !bulutHesabiMi(id));
+  // Bulut hesaplarının önbellek kopyaları ve geçici demo hesabı listede gösterilmez
+  const ids = Object.keys(db.users).filter(id => !bulutHesabiMi(id) && !demoHesabiMi(id));
   if ($("yerelGiris")) $("yerelGiris").hidden = !YEREL_GIRIS_AKTIF;
   if ($("accList")) {
     $("accList").innerHTML = ids.length
@@ -68,6 +68,105 @@ if ($("authForm")) {
   });
 }
 
+// ================= Demo modu (giriş yapmadan örnek verilerle önizleme) =================
+function demoTarih(gunFark) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + gunFark);
+  return tarihKey(d);
+}
+function demoVeriUret(tur) {
+  const en = DIL === "en";
+  const v = yeniVeri(tur, ceviri("demo.kullanici", null, "Misafir"));
+  const dun = demoTarih(-1), ikiGunOnce = demoTarih(-2);
+  v.pomo.stats[ikiGunOnce] = { sayi: 2, dk: 50 };
+  v.pomo.stats[dun] = { sayi: 3, dk: 75 };
+  v.pomo.stats[todayKey] = { sayi: 2, dk: 50 };
+  const saat = (gunFark, h) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + gunFark, h, 30).toISOString();
+  if (tur === "work") {
+    v.projeler = [
+      { id: "dm_p1", ad: en ? "AYVEX Mobile App" : "AYVEX Mobil Uygulama", durum: "aktif", oncelik: "high", bas: demoTarih(-14), bitis: demoTarih(12), ekip: en ? "Product & Frontend" : "Ürün & Arayüz" },
+      { id: "dm_p2", ad: en ? "Q4 Analytics Dashboard" : "4. Çeyrek Analitik Paneli", durum: "aktif", oncelik: "mid", bas: demoTarih(-7), bitis: demoTarih(21), ekip: en ? "Data Team" : "Veri Ekibi" },
+    ];
+    v.tasks = [
+      { id: "dm_t1", t: en ? "Finalize onboarding wireframes" : "Giriş ekranı tasarımlarını tamamla", done: false, doing: true, p: "high", son: todayKey, proje: "dm_p1", odakDk: 50, alt: [
+        { id: "dm_a1", t: en ? "Review mobile spacing" : "Mobil boşlukları kontrol et", done: true },
+        { id: "dm_a2", t: en ? "Share with frontend team" : "Geliştirme ekibiyle paylaş", done: false },
+      ] },
+      { id: "dm_t2", t: en ? "Prepare weekly sprint review slides" : "Haftalık sprint sunumunu hazırla", done: false, doing: false, p: "mid", son: demoTarih(2), proje: "dm_p1" },
+      { id: "dm_t3", t: en ? "Audit Firestore security rules" : "Firestore güvenlik kurallarını gözden geçir", done: true, doing: false, p: "high", son: todayKey, proje: "dm_p2", bitis: Date.now() },
+    ];
+    v.sprint = { ...yeniSprint(4), hedef: en ? "Ship beta release & analytics v1" : "Beta sürümü ve analitik panelini yayınla", kapasite: 20 };
+    v.sprintIsleri = [
+      { id: "dm_s1", baslik: en ? "Push notification settings" : "Bildirim ayarları ekranı", durum: "done", puan: 5, proje: "dm_p1", bitis: Date.now() },
+      { id: "dm_s2", baslik: en ? "Offline sync conflict check" : "Çevrimdışı senkron çakışma kontrolü", durum: "doing", puan: 5, proje: "dm_p1" },
+      { id: "dm_s3", baslik: en ? "Export monthly KPI report" : "Aylık KPI raporu dışa aktarımı", durum: "todo", puan: 3, proje: "dm_p2" },
+    ];
+    v.toplantilar = [
+      { id: "dm_m1", baslik: en ? "Daily Standup" : "Günlük Senkronizasyon", tarih: todayKey, saat: "10:00", sure: 15, proje: "dm_p1", link: "" },
+      { id: "dm_m2", baslik: en ? "Design Review" : "Tasarım Değerlendirmesi", tarih: demoTarih(1), saat: "14:30", sure: 45, proje: "dm_p1", link: "" },
+    ];
+    v.hedefler = [
+      { id: "dm_h1", baslik: en ? "Deep work blocks" : "Derin çalışma blokları", hedef: 10, mevcut: 6, hafta: todayKey },
+    ];
+    v.pomo.oturumlar = [
+      { z: saat(-1, 11), dk: 50, tip: "proje", id: "dm_p1" },
+      { z: saat(0, 10), dk: 50, tip: "gorev", id: "dm_t1" },
+    ];
+  } else {
+    const bugun = String(bugunGunNo);
+    const ertesi = String((bugunGunNo + 1) % 7);
+    v.dersler = [
+      { id: "dm_d1", ad: en ? "Algorithms & Data Structures" : "Algoritmalar ve Veri Yapıları", kod: "CS102", hoca: en ? "Dr. A. Kaya" : "Dr. Ahmet Kaya", sinif: "B-204", gun: bugun, renk: "blue", bas: "09:30", bit: "11:00", notlar: "" },
+      { id: "dm_d2", ad: en ? "Linear Algebra" : "Lineer Cebir", kod: "MAT104", hoca: en ? "Prof. S. Demir" : "Prof. Selin Demir", sinif: "A-108", gun: bugun, renk: "purple", bas: "13:30", bit: "15:00", notlar: "" },
+      { id: "dm_d3", ad: en ? "Software Engineering" : "Yazılım Mühendisliği", kod: "SE101", hoca: en ? "Dr. M. Yilmaz" : "Dr. Mert Yılmaz", sinif: "Lab-2", gun: ertesi, renk: "green", bas: "10:00", bit: "11:30", notlar: "" },
+    ];
+    v.sinavlar = [
+      { id: "dm_sn1", ad: en ? "Algorithms & Data Structures" : "Algoritmalar ve Veri Yapıları", tur: "Vize", tarih: demoTarih(5), saat: "10:00", yer: "B-204" },
+      { id: "dm_sn2", ad: en ? "Linear Algebra" : "Lineer Cebir", tur: "Quiz", tarih: demoTarih(9), saat: "14:00", yer: "A-108" },
+    ];
+    v.odevler = [
+      { id: "dm_od1", ad: en ? "Linked List Lab Assignment" : "Bağlı Liste Laboratuvar Ödevi", ders: en ? "Algorithms & Data Structures" : "Algoritmalar ve Veri Yapıları", tarih: demoTarih(2), done: false },
+    ];
+    v.tasks = [
+      { id: "dm_t1", t: en ? "Solve 15 recursion practice problems" : "15 özyineleme (recursion) sorusu çöz", done: false, doing: true, p: "high", son: todayKey, odakDk: 50, alt: [
+        { id: "dm_a1", t: en ? "Review base cases" : "Temel durumları tekrar et", done: true },
+        { id: "dm_a2", t: en ? "Implement merge sort in C" : "C ile merge sort yaz", done: false },
+      ] },
+      { id: "dm_t2", t: en ? "Summarize lecture notes for Linear Algebra" : "Lineer Cebir ders notlarını özetle", done: false, doing: false, p: "mid", son: demoTarih(1) },
+      { id: "dm_t3", t: en ? "Submit Git workflow exercise" : "Git akış alıştırmasını teslim et", done: true, doing: false, p: "low", son: todayKey, bitis: Date.now() },
+    ];
+    v.notHesap = [
+      { id: "dm_n1", ad: en ? "Algorithms" : "Algoritmalar", kredi: 4, vize: 85, final: 90 },
+      { id: "dm_n2", ad: en ? "Linear Algebra" : "Lineer Cebir", kredi: 3, vize: 78, final: 84 },
+    ];
+    v.hedefler = [
+      { id: "dm_h1", baslik: en ? "Weekly study hours" : "Haftalık odak saati", hedef: 12, mevcut: 7, hafta: todayKey },
+    ];
+    v.pomo.oturumlar = [
+      { z: saat(-1, 15), dk: 50, tip: "ders", id: "dm_d1" },
+      { z: saat(0, 11), dk: 50, tip: "gorev", id: "dm_t1" },
+    ];
+  }
+  v.events[todayKey] = [{ id: "dm_e1", t: en ? "Study group check-in" : "Çalışma grubu buluşması", time: "17:00", type: "Etkinlik" }];
+  return v;
+}
+function demoSeritCiz() {
+  const aktif = demoHesabiMi(db.aktif);
+  document.body.toggleAttribute("data-demo", aktif);
+  if ($("demoSerit")) $("demoSerit").hidden = !aktif;
+  if (aktif && $("demoModBtn") && S) {
+    $("demoModBtn").textContent = S.mode === "work"
+      ? ceviri("demo.modOgrenci", null, "Öğrenci modunu dene")
+      : ceviri("demo.modCalisan", null, "Çalışan modunu dene");
+  }
+}
+function demoBaslat(tur) {
+  if (!MODLAR[tur]) tur = "student";
+  db.users[DEMO_ID] = { ad: ceviri("demo.kullanici", null, "Misafir"), tur, demo: true, data: demoVeriUret(tur) };
+  db.aktif = DEMO_ID;
+  dbYaz();
+  basla();
+}
+
 function basla() {
   document.body.setAttribute("data-logged-in", "true");
   const h = db.users[db.aktif];
@@ -90,6 +189,7 @@ function basla() {
   if ($("q")) $("q").value = "";
   if ($("auth")) $("auth").hidden = true;
   modUygula();
+  demoSeritCiz();
   goView("home");
   ciz();
   otomatikBildirimler();
@@ -98,6 +198,7 @@ function basla() {
 
 async function cikis(mesaj) {
   const bulutId = bulutHesabiMi(db.aktif) ? db.aktif : null;
+  const demo = demoHesabiMi(db.aktif);
   if (bulutId && S) {
     // Önce bekleyen değişiklikleri buluta gönder; oturum kapandıktan sonra gönderilemezler
     dbYaz();
@@ -108,6 +209,7 @@ async function cikis(mesaj) {
     }
   }
   document.body.removeAttribute("data-logged-in");
+  document.body.removeAttribute("data-demo");
   clearTimeout(kaydetZamani);
   clearTimeout(bulutZamani);
   if (pomo.interval) clearInterval(pomo.interval);
@@ -116,6 +218,8 @@ async function cikis(mesaj) {
     // Bulut hesabının bu cihazdaki kopyasını sil (veriler bulutta duruyor)
     delete db.users[bulutId];
     try { if (bulutHazir()) await window.AYVEX_BULUT.cikisYap(); } catch (e) {}
+  } else if (demo) {
+    delete db.users[DEMO_ID];
   }
   db.aktif = null; dbYaz();
   if (mesaj) { try { sessionStorage.setItem("ayvex-giris-mesaji", mesaj); } catch (e) {} }
@@ -127,8 +231,9 @@ async function bulutHesabiSil() {
   if (!bulutHazir()) { bilgiGoster(ceviri("m.bulut_baglantisi_yok_internet_baglan", null, "Bulut bağlantısı yok. İnternet bağlantını kontrol edip tekrar dene.")); return; }
   try {
     clearTimeout(bulutZamani); bulutZamani = null;
+    const paylasimlar = aktifPaylasimIdleri();
     S = null;
-    await window.AYVEX_BULUT.verimiSil(bulutUid(id));
+    await window.AYVEX_BULUT.verimiSil(bulutUid(id), paylasimlar);
     delete db.users[id];
     db.aktif = null; dbYaz();
     location.reload();
@@ -154,6 +259,10 @@ async function bulutHesabiSil() {
 })();
 
 try {
+  try {
+    const hedefSekme = sessionStorage.getItem("ayvex-giris-sekme");
+    if (hedefSekme === "reg" || hedefSekme === "login") { sekme = hedefSekme; sessionStorage.removeItem("ayvex-giris-sekme"); }
+  } catch (e) {}
   girisModu("student");
   authCiz();
   // Google'dan yönlendirmeyle dönüldüyse giriş tamamlanana kadar düğmede "Giriş yapılıyor…" göster
@@ -162,8 +271,8 @@ try {
     const m = sessionStorage.getItem("ayvex-giris-mesaji");
     if (m) { girisMesaji(m); sessionStorage.removeItem("ayvex-giris-mesaji"); }
   } catch (e) {}
-  // Yerel giriş kapalıyken açık kalmış bir yerel oturumu kapat
-  if (!YEREL_GIRIS_AKTIF && db.aktif && !bulutHesabiMi(db.aktif)) {
+  // Yerel giriş kapalıyken açık kalmış eski bir yerel oturumu kapat (geçici demo oturumu hariç)
+  if (!YEREL_GIRIS_AKTIF && db.aktif && !bulutHesabiMi(db.aktif) && !demoHesabiMi(db.aktif)) {
     db.aktif = null;
     dbYaz();
     girisMesaji(ceviri("m.yerel_giris_kapali", null, "Yerel hesaplarla giriş güvenlik nedeniyle geçici olarak kapatıldı. Lütfen Google ile devam et; verilerin silinmedi."));

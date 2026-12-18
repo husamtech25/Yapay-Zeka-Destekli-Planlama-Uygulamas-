@@ -832,9 +832,18 @@ const CEVIRI = {
     "dlg.sinav.duzenle": "Edit Exam",
     "dlg.odev.duzenle": "Edit Homework",
     "dlg.ders.duzenle": "Edit Class",
+    "app.baslik": "AYVEX — Planning App",
+    "demo.dene": "Try without an account (Demo)",
+    "demo.aciklama": "Explore with sample data right away, no sign-up needed.",
+    "demo.serit": "You're in demo mode — data is stored temporarily in this browser only.",
+    "demo.modOgrenci": "Try Student mode",
+    "demo.modCalisan": "Try Employee mode",
+    "demo.hesapAc": "Create account",
+    "demo.kullanici": "Guest",
+    "demo.ayarEtiket": "Demo mode (temporary) ·",
     "auth.katil": "Join AYVEX",
     "auth.katilAlt": "Create your account and pick the mode that suits you.",
-    "auth.sifreKural": "Password (at least 8 characters, upper/lower case and a number)",
+    "auth.sifreKural": "Create a strong password",
     "tur.Ders": "Class",
     "tur.Etkinlik": "Event",
     "tur.Ödev": "Homework",
@@ -1149,6 +1158,7 @@ function dilUygula(kok = document) {
   document.documentElement.lang = DIL;
   const sozluk = CEVIRI[DIL];
   if (!sozluk) return;
+  if (kok === document && sozluk["app.baslik"]) document.title = sozluk["app.baslik"];
   kok.querySelectorAll("[data-i18n]").forEach(el => {
     const s = sozluk[el.dataset.i18n];
     if (s != null) el.textContent = s;

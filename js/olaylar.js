@@ -11,6 +11,25 @@ document.addEventListener("click", e => {
   const obTur = e.target.closest("[data-ob-tur]");
   if (obTur) { e.preventDefault(); girisModu(obTur.dataset.obTur); return; }
 
+  if (e.target.closest("#demoBaslatBtn")) {
+    e.preventDefault();
+    const tur = ($("auth") && $("auth").dataset.tur) || "student";
+    demoBaslat(tur);
+    return;
+  }
+  if (e.target.closest("#demoModBtn")) {
+    e.preventDefault();
+    if (!demoHesabiMi(db.aktif) || !S) return;
+    demoBaslat(S.mode === "work" ? "student" : "work");
+    return;
+  }
+  if (e.target.closest("#demoKayitBtn")) {
+    e.preventDefault();
+    try { sessionStorage.setItem("ayvex-giris-sekme", "reg"); } catch (_) {}
+    cikis();
+    return;
+  }
+
   const gBtn = e.target.closest("#googleGiris");
   if (gBtn) {
     e.preventDefault();
@@ -504,10 +523,15 @@ document.addEventListener("click", e => {
       const h = db.users[db.aktif];
       const modAdi = S.mode === "work" ? ceviri("m.calisan", null, "Çalışan") : ceviri("m.ogrenci", null, "Öğrenci");
       const epostaHesabi = bulutHesabiMi(db.aktif) && h.saglayici === "password";
-      $("setAcc").textContent = !bulutHesabiMi(db.aktif)
-        ? `${ceviri("m.yerel_hesap_sadece_bu_tarayici", null, "Yerel hesap (sadece bu tarayıcı) ·")} ${h.ad} · ${modAdi}`
-        : `${epostaHesabi ? ceviri("m.e_posta_hesabi", null, "E-posta hesabı") : ceviri("m.google_hesabi", null, "Google hesabı")} · ${h.email || h.ad} · ${modAdi}`;
+      const demo = demoHesabiMi(db.aktif);
+      $("setAcc").textContent = demo
+        ? `${ceviri("demo.ayarEtiket", null, "Demo modu (geçici) ·")} ${modAdi}`
+        : !bulutHesabiMi(db.aktif)
+          ? `${ceviri("m.yerel_hesap_sadece_bu_tarayici", null, "Yerel hesap (sadece bu tarayıcı) ·")} ${h.ad} · ${modAdi}`
+          : `${epostaHesabi ? ceviri("m.e_posta_hesabi", null, "E-posta hesabı") : ceviri("m.google_hesabi", null, "Google hesabı")} · ${h.email || h.ad} · ${modAdi}`;
       if ($("sifreDegistirBtn")) $("sifreDegistirBtn").hidden = !epostaHesabi;
+      const delAccBtn = $("settingsDlg").querySelector("[data-delacc]");
+      if (delAccBtn) delAccBtn.hidden = demo;
       bulutDurumCiz();
     }
     return guvenliAc($(dlgBtn.dataset.dlg));

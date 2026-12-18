@@ -32,8 +32,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>AYVEX — Yapay Zeka Destekli Planlama</title>
-  <meta name="description" content="AYVEX: öğrenciler ve çalışanlar için yapay zeka destekli planlama uygulaması.">
+  <title>AYVEX — Planlama Uygulaması</title>
+  <meta name="description" content="AYVEX: öğrenciler ve çalışanlar için web tabanlı planlama uygulaması — görevler, takvim, ders programı, sınavlar, projeler, sprint ve Pomodoro.">
   <link rel="icon" href="assets/ayvex-logo.webp" type="image/webp" id="favicon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261205.4">
+  <link rel="stylesheet" href="dashboard.css?v=20261218.1">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -178,6 +178,14 @@
         </button>
       </div>
     </header>
+
+    <div class="demo-serit" id="demoSerit" role="status" hidden>
+      <span class="demo-metin" data-i18n="demo.serit">Demo modundasın — veriler yalnızca bu tarayıcıda geçici olarak tutulur.</span>
+      <div class="demo-dugmeler">
+        <button type="button" class="chip" id="demoModBtn" data-i18n="demo.modCalisan">Çalışan modunu dene</button>
+        <button type="button" class="chip demo-kayit-btn" id="demoKayitBtn" data-i18n="demo.hesapAc">Hesap oluştur</button>
+      </div>
+    </div>
 
     <main class="content">
       <!-- ANA SAYFA -->
@@ -1490,6 +1498,14 @@
             <li><span class="ob-ikon"><svg width="18" height="18"><use href="#i-flag"/></svg></span><div><b data-i18n="f.oncelikli_isler">Öncelikli işler</b><small data-i18n="f.bugun_neye_odaklanman_gerektigi_tek">Bugün neye odaklanman gerektiği tek listede</small></div></li>
           </ul>
         </div>
+
+        <div class="ob-demo">
+          <button type="button" class="ob-demo-btn" id="demoBaslatBtn">
+            <span data-i18n="demo.dene">Hesap açmadan dene (Demo)</span>
+            <svg width="16" height="16"><use href="#i-arrow-right"/></svg>
+          </button>
+          <small data-i18n="demo.aciklama">Örnek verilerle hemen incele, kayıt gerekmez.</small>
+        </div>
       </aside>
 
     <div class="onboard-box">
@@ -1681,19 +1697,19 @@
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
        Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
-  <script src="js/dil.js?v=20261205.4" defer></script>
-  <script src="js/temel.js?v=20261205.4" defer></script>
-  <script src="js/bulut-giris.js?v=20261205.4" defer></script>
-  <script src="js/arayuz.js?v=20261205.4" defer></script>
-  <script src="js/pomodoro.js?v=20261205.4" defer></script>
-  <script src="js/ogrenci.js?v=20261205.4" defer></script>
-  <script src="js/is-modu.js?v=20261205.4" defer></script>
-  <script src="js/gorevler.js?v=20261205.4" defer></script>
-  <script src="js/ekranlar.js?v=20261205.4" defer></script>
-  <script src="js/kolayliklar.js?v=20261205.4" defer></script>
-  <script src="js/istatistik.js?v=20261205.4" defer></script>
-  <script src="js/olaylar.js?v=20261205.4" defer></script>
-  <script src="js/acilis.js?v=20261205.4" defer></script>
-  <script type="module" src="bulut.js?v=20261205.4"></script>
+  <script src="js/dil.js?v=20261218.1" defer></script>
+  <script src="js/temel.js?v=20261218.1" defer></script>
+  <script src="js/bulut-giris.js?v=20261218.1" defer></script>
+  <script src="js/arayuz.js?v=20261218.1" defer></script>
+  <script src="js/pomodoro.js?v=20261218.1" defer></script>
+  <script src="js/ogrenci.js?v=20261218.1" defer></script>
+  <script src="js/is-modu.js?v=20261218.1" defer></script>
+  <script src="js/gorevler.js?v=20261218.1" defer></script>
+  <script src="js/ekranlar.js?v=20261218.1" defer></script>
+  <script src="js/kolayliklar.js?v=20261218.1" defer></script>
+  <script src="js/istatistik.js?v=20261218.1" defer></script>
+  <script src="js/olaylar.js?v=20261218.1" defer></script>
+  <script src="js/acilis.js?v=20261218.1" defer></script>
+  <script type="module" src="bulut.js?v=20261218.1"></script>
 </body>
 </html>

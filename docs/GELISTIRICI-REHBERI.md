@@ -65,7 +65,7 @@ npm test                    # 134 test, ~8 sn
 npx firebase-tools deploy --only hosting --project ayvex-7697a
 ```
 
-**Yerelde giriş yapmadan deneme:** Yerel (cihaza özel) hesaplar kapalıdır (`YEREL_GIRIS_AKTIF = false`). Arayüzü Google hesabı kullanmadan denemek için tarayıcı konsolunda:
+**Giriş yapmadan deneme:** Giriş ekranındaki **"Hesap açmadan dene (Demo)"** düğmesi, seçili modda (Öğrenci / Çalışan) örnek verilerle geçici bir tarayıcı içi oturum açar; üst şeritten iki mod arasında geçiş yapılabilir. Yerel (cihaza özel) kalıcı hesaplar kapalıdır (`YEREL_GIRIS_AKTIF = false`). Konsoldan manuel denemek için:
 
 ```js
 db.users["deneme"] = { ad: "Deneme", tur: "student", data: null }; db.aktif = "deneme"; basla();
@@ -84,7 +84,7 @@ Bu profil sadece o tarayıcının `localStorage`'ında durur, buluta gitmez. Say
 ```
 index.html ──► dashboard.css      (tüm stiller)
      │
-     ├──► js/*.js (11 klasik betik, defer,      Uygulamanın tamamı: veri, çizim, olaylar
+     ├──► js/*.js (13 klasik betik, defer,      Uygulamanın tamamı: veri, çizim, olaylar
      │          index.html'deki sırayla)
      │         ▲  window.AYVEX (geri çağrılar)
      │         │
@@ -293,6 +293,7 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | Görev adından tarih | görev formları (`data-form="task"`, `"task-quick"`) | GÖREV ADINDAN TARİH: `dogalTarihAyikla` ("yarın", "cuma", "3 gün sonra", "haftaya pazartesi", "5 Aralık", "30.11"), yazarken ipucu `dogalTarihIpucu` | `.dogal-ipucu` |
 | Klavye kısayolları | `#dlgKisayol`, Ayarlar `#kisayolBtn` | KLAVYE KISAYOLLARI: N yeni görev, / ara, 1–9 menü sayfaları, ? liste (`kisayolAktifMi`: yazarken, pencere açıkken, Ctrl/Alt/Cmd ile çalışmaz) | `.kisayol-*`, `kbd` |
 | Giriş ekranı | `#auth` | E-POSTA İLE GİRİŞ, BULUT, Giriş / çıkış | `.onboard-*`, `#auth ...` |
+| Demo (misafir) modu | `#demoBaslatBtn`, `#demoSerit` | `demoVeriUret`, `demoBaslat`, `demoSeritCiz` (`js/acilis.js`) | `.ob-demo*`, `.demo-*` |
 
 ---
 
@@ -310,7 +311,7 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 
 ## 10. Service worker, kurulum, bildirimler
 
-- **`sw.js`:** "Önce ağ, yoksa önbellek" stratejisi. Kendi dosyalarımız `cache: "no-cache"` ile sunucuya sorularak alınır (yeni sürüm hemen görünsün diye). Firebase ve font dosyaları normal önbellekten gelir. Firestore/Auth API çağrıları asla önbelleğe alınmaz. Önbellek adı `ayvex-v2`; yapıyı değiştirirseniz artırın, eski önbellek silinir.
+- **`sw.js`:** "Önce ağ, yoksa önbellek" stratejisi. Kendi dosyalarımız `cache: "no-cache"` ile sunucuya sorularak alınır (yeni sürüm hemen görünsün diye). Firebase ve font dosyaları normal önbellekten gelir. Firestore/Auth API çağrıları asla önbelleğe alınmaz. Önbellek adı `ayvex-v5`; yapıyı değiştirirseniz artırın, eski önbellek silinir.
 - **Kurulum:** `manifest.webmanifest` + `assets/icon-*`.
 - **Cihaz bildirimleri:** Yalnızca uygulama açıkken ya da arka planda çalışırken gelir (`setInterval` ile 30 dakikada bir kontrol; ders/toplantı hatırlatıcısı dakikada bir). Uygulama kapalıyken bildirim için bir sunucu (ör. Firebase Cloud Functions + FCM) gerekir; bu yok.
 - **Bilinen:** Service worker `localhost`'ta bazı tarayıcı panellerinde kaydolmaz. Canlı sitede çalışır.
@@ -320,7 +321,7 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 ## 11. Güvenlik ve Firestore kuralları
 
 - **Firestore kuralları (`firestore.rules`):** Herkes yalnızca kendi `users/{uid}` belgesini okuyup yazabilir; e-posta hesapları için doğrulama zorunludur; belge şeması ve boyutu doğrulanır. `paylasimlar/{id}` belgesini bağlantıyı (uzun, rastgele kimlik) bilen herkes okuyabilir ama listeleyemez; yalnızca sahibi yazıp silebilir.
-- **Kuralları yayınlamak:** Repoyu değiştirmek yetmez. Firebase konsolu → Firestore → Rules'a yapıştırıp "Yayınla"ya basın ya da `npx firebase-tools deploy --only firestore:rules` komutunu kullanın (bunun için `firebase.json`'a `"firestore": { "rules": "firestore.rules" }` eklemek gerekir).
+- **Kuralları yayınlamak:** Repoyu değiştirmek yetmez. `npx firebase-tools deploy --only firestore:rules --project ayvex-7697a` komutuyla (yapılandırma `firebase.json` içinde tanımlıdır) ya da Firebase konsolu → Firestore → Rules sekmesinden yayınlayın.
 - **XSS:** Ekrana giden kullanıcı metinleri `esc()` ile kaçışlanır. Kayıt kimlikleri nitelik içinde kaçışsız kullanıldığı için `veriOnar` kimlikleri `guvenliId()` ile doğrular. Yeni şablonlarda da `${esc(...)}` kullanın.
 - **`bulut.js`'deki `apiKey` gizli değildir:** Her Firebase web uygulamasında istemci kodunda bulunur; güvenliği kurallar sağlar.
 - **İçerik Güvenlik Politikası (CSP) yok:** Google girişi Google'ın betik ve iframe'lerini kullandığı için bilinçli olarak eklenmedi. Eklenecekse giriş akışıyla birlikte dikkatle test edilmeli.
@@ -420,7 +421,7 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 
 ## 16. Bilinen sınırlamalar ve olası sonraki adımlar
 
-- **Mimari:** Kod 11 dosyaya bölündü ama hâlâ genel kapsamda klasik betikler. İleride ES modüllerine (import/export) geçmek bağımlılıkları açık hale getirir; bunun için önce genel değişkenlerin (`S`, `db`, `q`, `view`…) bir yerde toplanması gerekir.
+- **Mimari:** Kod 13 dosyaya bölündü ama hâlâ genel kapsamda klasik betikler. İleride ES modüllerine (import/export) geçmek bağımlılıkları açık hale getirir; bunun için önce genel değişkenlerin (`S`, `db`, `q`, `view`…) bir yerde toplanması gerekir.
 - **Senkronizasyon:** Son yazan kazanır; iki cihazda aynı anda yapılan farklı değişikliklerden biri kaybolabilir.
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.

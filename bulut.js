@@ -41,8 +41,12 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-// Doğrulama ve şifre sıfırlama e-postaları Türkçe gönderilsin
-auth.languageCode = "tr";
+// Doğrulama ve şifre sıfırlama e-postaları kullanıcının seçtiği dilde gönderilsin
+function authDiliAyarla() {
+  try { auth.languageCode = localStorage.getItem("ayvex-dil") === "en" ? "en" : "tr"; }
+  catch (e) { auth.languageCode = "tr"; }
+}
+authDiliAyarla();
 // Firestore'u bir kez yükleyip başlatır; sonraki çağrılar aynı sözü (promise) döndürür.
 // Kalıcı yerel önbellek: internetsiz yapılan yazmalar sıraya alınır ve
 // bağlantı gelince (sayfa kapatılıp açılsa bile) gönderilir.
@@ -119,6 +123,7 @@ async function girisYap() {
 const donusAdresi = () => ({ url: location.origin + location.pathname });
 
 async function epostaKayit(ad, email, sifre) {
+  authDiliAyarla();
   const sonuc = await createUserWithEmailAndPassword(auth, email, sifre);
   if (ad) await updateProfile(sonuc.user, { displayName: ad });
   await sendEmailVerification(sonuc.user, donusAdresi());
@@ -131,6 +136,7 @@ async function epostaGiris(email, sifre) {
 }
 
 function dogrulamaGonder() {
+  authDiliAyarla();
   if (!auth.currentUser) return Promise.reject(new Error("Oturum yok"));
   return sendEmailVerification(auth.currentUser, donusAdresi());
 }
@@ -148,6 +154,7 @@ async function dogrulamaKontrol() {
 // Kayıtlı olmayan e-postada da hata vermeden başarılı döner (hangi e-postanın kayıtlı
 // olduğu bu yolla öğrenilemesin)
 async function sifreSifirla(email) {
+  authDiliAyarla();
   try { await sendPasswordResetEmail(auth, email, donusAdresi()); }
   catch (e) { if (e && e.code !== "auth/user-not-found") throw e; }
 }
@@ -162,11 +169,18 @@ async function sifreDegistir(eskiSifre, yeniSifre) {
   await updatePassword(auth.currentUser, yeniSifre);
 }
 
-// E-posta hesabını tamamen sil: buluttaki veri + Firebase'deki kullanıcı kaydı
-async function hesabiTamamenSil(uid, sifre) {
+async function paylasimlariTemizle(db, paylasimIdleri) {
+  const idler = [...new Set((paylasimIdleri || []).filter(x => typeof x === "string" && x.length >= 20))];
+  if (!idler.length) return;
+  await Promise.allSettled(idler.map(pid => db.F.deleteDoc(paylasimBelge(db, pid))));
+}
+
+// E-posta hesabını tamamen sil: paylaşımlar + buluttaki veri + Firebase'deki kullanıcı kaydı
+async function hesabiTamamenSil(uid, sifre, paylasimIdleri = []) {
   await yenidenDogrula(sifre);
   dinlemeyiBirak();
   const db = await firestore();
+  await paylasimlariTemizle(db, paylasimIdleri);
   await db.F.deleteDoc(belge(db, uid));
   await deleteUser(auth.currentUser);
 }
@@ -233,9 +247,10 @@ async function cikisYap() {
   await signOut(auth);
 }
 
-async function verimiSil(uid) {
+async function verimiSil(uid, paylasimIdleri = []) {
   dinlemeyiBirak();
   const db = await firestore();
+  await paylasimlariTemizle(db, paylasimIdleri);
   await db.F.deleteDoc(belge(db, uid));
   // Google hesabında Firebase kullanıcı kaydını da silmeyi dene; yakın zamanda giriş
   // yapılmadıysa Firebase izin vermez, o durumda sadece oturum kapatılır (veri zaten silindi)
