@@ -262,14 +262,184 @@ function pomoBindAc() {
   }
 }
 
-// ================= 3D ODAK UZAYI (sahne3d.js köprüsü) =================
+// ================= 3D ODAK UZAYI (sahne3d.js köprüsü + etkileşimli masa + ortam sesi) =================
+function o3dOku(anahtar, varsayilan) {
+  try { const v = localStorage.getItem(anahtar); return v != null ? v : varsayilan; } catch (_) { return varsayilan; }
+}
+function o3dYaz(anahtar, deger) {
+  try { if (deger) localStorage.setItem(anahtar, deger); else localStorage.removeItem(anahtar); } catch (_) {}
+}
+let odak3dSahneTur = (() => { const s = o3dOku("ayvex-odak3d-sahne", "masa"); return (s === "masa" || s === "saat") ? s : "masa"; })();
+let odak3dEkranMod = (() => { const s = o3dOku("ayvex-odak3d-ekran", "gorev"); return ["gorev", "kod", "foto"].includes(s) ? s : "gorev"; })();
+let odak3dLambaMod = (() => { const s = o3dOku("ayvex-odak3d-lamba", "sicak"); return ["sicak", "net", "mor", "kapali"].includes(s) ? s : "sicak"; })();
+let odak3dPcFoto = o3dOku("ayvex-odak3d-pcfoto", "");
+let odak3dCerceveFoto = o3dOku("ayvex-odak3d-cerceve", "");
+let odak3dPcYakin = false;
+let odak3dSesMod = "kapali"; // kapali | yagmur | kahve
+let odak3dBildiriZaman = null;
+
+function odak3dBildir(metin) {
+  const el = $("odak3dBildiri");
+  if (!el) return;
+  el.textContent = metin;
+  el.hidden = false;
+  clearTimeout(odak3dBildiriZaman);
+  odak3dBildiriZaman = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+// Sıfır dış dosyalı Web Audio ortam sesi (Yağmur / Derin Odak kahverengi gürültüsü)
+let o3dSesKaynak = null, o3dSesKazanc = null;
+function odak3dSesDurdur() {
+  try {
+    if (o3dSesKaynak) { o3dSesKaynak.stop(); o3dSesKaynak.disconnect(); }
+    if (o3dSesKazanc) o3dSesKazanc.disconnect();
+  } catch (_) {}
+  o3dSesKaynak = null;
+  o3dSesKazanc = null;
+}
+function odak3dSesUygula(mod) {
+  odak3dSesDurdur();
+  odak3dSesMod = ["yagmur", "kahve"].includes(mod) ? mod : "kapali";
+  if (odak3dSesMod === "kapali") { odak3dHudGuncelle(); return; }
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sesCtx) sesCtx = new AudioCtx();
+    if (sesCtx.state === "suspended") sesCtx.resume();
+    const sr = sesCtx.sampleRate || 44100;
+    const buf = sesCtx.createBuffer(1, sr * 3, sr);
+    const data = buf.getChannelData(0);
+    let son = 0;
+    for (let i = 0; i < data.length; i++) {
+      const beyaz = Math.random() * 2 - 1;
+      son = (son + 0.04 * beyaz) / 1.04;
+      data[i] = odak3dSesMod === "yagmur" ? (beyaz * 0.25 + son * 1.4) : (son * 2.8);
+    }
+    const src = sesCtx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const filtre = sesCtx.createBiquadFilter();
+    filtre.type = odak3dSesMod === "yagmur" ? "bandpass" : "lowpass";
+    filtre.frequency.value = odak3dSesMod === "yagmur" ? 950 : 260;
+    filtre.Q.value = odak3dSesMod === "yagmur" ? 0.55 : 0.7;
+    const gain = sesCtx.createGain();
+    gain.gain.value = odak3dSesMod === "yagmur" ? 0.09 : 0.14;
+    src.connect(filtre);
+    filtre.connect(gain);
+    gain.connect(sesCtx.destination);
+    src.start();
+    o3dSesKaynak = src;
+    o3dSesKazanc = gain;
+  } catch (_) {}
+  odak3dHudGuncelle();
+}
+function odak3dSesDegistir() {
+  const sira = ["kapali", "yagmur", "kahve"];
+  const yeni = sira[(sira.indexOf(odak3dSesMod) + 1) % sira.length];
+  odak3dSesUygula(yeni);
+  const etiket = yeni === "yagmur" ? ceviri("o3d.sesYagmur", null, "🌧️ Yağmur")
+    : yeni === "kahve" ? ceviri("o3d.sesKahve", null, "🌊 Derin Odak")
+    : ceviri("o3d.sesKapali", null, "🔇 Ses");
+  odak3dBildir(etiket);
+}
+
+// Fotoğrafı tarayıcıda küçültüp JPEG data URL olarak hazırla (kotayı şişirmez)
+function odak3dResimKucult(dosya, maksW, maksH) {
+  return new Promise((coz, reddet) => {
+    if (!dosya || !String(dosya.type || "").startsWith("image/")) { reddet(new Error("resim değil")); return; }
+    const adres = URL.createObjectURL(dosya);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = maksW; c.height = maksH;
+        const ctx = c.getContext("2d");
+        const ir = img.naturalWidth / (img.naturalHeight || 1);
+        const cr = maksW / maksH;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (ir > cr) { sw = img.naturalHeight * cr; sx = (img.naturalWidth - sw) / 2; }
+        else { sh = img.naturalWidth / cr; sy = (img.naturalHeight - sh) / 2; }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, maksW, maksH);
+        coz(c.toDataURL("image/jpeg", 0.82));
+      } catch (e) { reddet(e); }
+      finally { URL.revokeObjectURL(adres); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(adres); reddet(new Error("okunamadı")); };
+    img.src = adres;
+  });
+}
+
+function odak3dSahneDegistir(tur) {
+  if (tur !== "masa" && tur !== "saat") return;
+  odak3dSahneTur = tur;
+  odak3dPcYakin = false;
+  o3dYaz("ayvex-odak3d-sahne", tur);
+  odak3dHudGuncelle();
+}
+function odak3dEkranDegistir(mod) {
+  if (!["gorev", "kod", "foto"].includes(mod)) return;
+  odak3dEkranMod = mod;
+  o3dYaz("ayvex-odak3d-ekran", mod);
+  odak3dHudGuncelle();
+}
+function odak3dLambaDegistir() {
+  const sira = ["sicak", "net", "mor", "kapali"];
+  odak3dLambaMod = sira[(sira.indexOf(odak3dLambaMod) + 1) % sira.length];
+  o3dYaz("ayvex-odak3d-lamba", odak3dLambaMod);
+  odak3dHudGuncelle();
+  const etiket = {
+    sicak: ceviri("o3d.lambaSicak", null, "💡 Sıcak"),
+    net: ceviri("o3d.lambaNet", null, "💡 Net"),
+    mor: ceviri("o3d.lambaMor", null, "💡 Gece"),
+    kapali: ceviri("o3d.lambaKapali", null, "💡 Kapalı"),
+  }[odak3dLambaMod];
+  odak3dBildir(etiket);
+}
+function odak3dPcYakinDegistir(deger) {
+  odak3dPcYakin = typeof deger === "boolean" ? deger : !odak3dPcYakin;
+  odak3dHudGuncelle();
+}
+
+// 3D nesneye tıklanınca (sahne3d.js Raycaster'dan çağrılır)
+window.AYVEX_3D_TIK = nesne => {
+  if (nesne === "laptop") {
+    odak3dPcYakinDegistir();
+    odak3dBildir(odak3dPcYakin ? ceviri("o3d.pcYakinMesaj", null, "🖥️ PC ekranına odaklanıldı") : ceviri("o3d.masaGorunum", null, "🪑 Masa görünümüne dönüldü"));
+  } else if (nesne === "lamba") {
+    odak3dLambaDegistir();
+  } else if (nesne === "sayac") {
+    if (pomo.calisiyor) { pomoDurdur(); odak3dBildir(ceviri("o3d.sayacDurdu", null, "⏸️ Sayaç duraklatıldı")); }
+    else { pomoBaslat(); odak3dBildir(ceviri("o3d.sayacBasladi", null, "▶️ Odak sayacı başladı")); }
+  } else if (nesne === "kupa") {
+    odak3dBildir(ceviri("o3d.kahveTaze", null, "☕ Kahve tazelendi, iyi odaklanmalar!"));
+  } else if (nesne === "cerceve") {
+    if ($("odak3dCerceveIn")) $("odak3dCerceveIn").click();
+  }
+};
+
 function odak3dDurumVerisi() {
+  const sure = `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
+  const gorevler = (S && Array.isArray(S.tasks) ? S.tasks : [])
+    .slice()
+    .sort((a, b) => Number(!!a.done) - Number(!!b.done))
+    .slice(0, 5)
+    .map(g => ({ t: g.t, done: !!g.done }));
   return {
     mod: pomo.mod,
     isModu: !!(S && S.mode === "work"),
     oran: pomo.toplam > 0 ? (1 - pomo.kalan / pomo.toplam) : 0,
     calisiyor: !!pomo.calisiyor,
     uydu: pomoBugun().sayi,
+    sahne: odak3dSahneTur,
+    ekranMod: odak3dEkranMod,
+    lambaMod: odak3dLambaMod,
+    pcYakin: odak3dPcYakin,
+    pcFoto: odak3dPcFoto,
+    cerceveFoto: odak3dCerceveFoto,
+    gorevler,
+    sure,
+    fotoIpucu: ceviri("o3d.fotoIpucu", null, "Alttaki PC Foto düğmesinden fotoğraf yükle"),
+    bosGorev: ceviri("o3d.bosGorev", null, "Odaklanmaya hazırsın!"),
   };
 }
 function odak3dHudGuncelle(sureMetni) {
@@ -286,7 +456,40 @@ function odak3dHudGuncelle(sureMetni) {
   }
   if ($("odak3dUydu")) {
     const sayi = pomoBugun().sayi;
-    $("odak3dUydu").textContent = ceviri("o3d.uyduSayi", { sayi }, "🛰️ {sayi} uydu yörüngede");
+    $("odak3dUydu").textContent = odak3dSahneTur === "saat"
+      ? ceviri("o3d.saatTur", { sayi }, "⚙️ {sayi} tur tamamlandı")
+      : ceviri("o3d.masaOdul", { sayi }, "📚 {sayi} kitap masada");
+  }
+  if ($("odak3dMasaBar")) $("odak3dMasaBar").hidden = odak3dSahneTur !== "masa";
+  document.querySelectorAll("[data-o3d-sahne]").forEach(b => {
+    const on = b.dataset.o3dSahne === odak3dSahneTur;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll("[data-o3d-ekran]").forEach(b => {
+    const on = b.dataset.o3dEkran === odak3dEkranMod;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  if ($("odak3dPcFotoSil")) $("odak3dPcFotoSil").hidden = !odak3dPcFoto;
+  if ($("odak3dCerceveSil")) $("odak3dCerceveSil").hidden = !odak3dCerceveFoto;
+  if ($("odak3dLambaBtn")) {
+    $("odak3dLambaBtn").textContent = {
+      sicak: ceviri("o3d.lambaSicak", null, "💡 Sıcak"),
+      net: ceviri("o3d.lambaNet", null, "💡 Net"),
+      mor: ceviri("o3d.lambaMor", null, "💡 Gece"),
+      kapali: ceviri("o3d.lambaKapali", null, "💡 Kapalı"),
+    }[odak3dLambaMod];
+  }
+  if ($("odak3dSesBtn")) {
+    $("odak3dSesBtn").textContent = odak3dSesMod === "yagmur" ? ceviri("o3d.sesYagmur", null, "🌧️ Yağmur")
+      : odak3dSesMod === "kahve" ? ceviri("o3d.sesKahve", null, "🌊 Derin Odak")
+      : ceviri("o3d.sesKapali", null, "🔇 Ses");
+    $("odak3dSesBtn").classList.toggle("on", odak3dSesMod !== "kapali");
+  }
+  if ($("odak3dPcYakinBtn")) {
+    $("odak3dPcYakinBtn").classList.toggle("on", odak3dPcYakin);
+    $("odak3dPcYakinBtn").textContent = odak3dPcYakin ? ceviri("o3d.pcUzak", null, "🪑 Masa") : ceviri("o3d.pcYakin", null, "🔍 PC");
   }
   document.querySelectorAll("[data-o3d-mode]").forEach(b => b.classList.toggle("on", b.dataset.o3dMode === pomo.mod));
   const btn = $("odak3dBaslatBtn");
@@ -319,8 +522,38 @@ function odak3dKapat() {
   const ov = $("odak3dOverlay");
   if (!ov || ov.hidden) return;
   ov.hidden = true;
+  odak3dPcYakin = false;
+  odak3dSesUygula("kapali");
   document.body.removeAttribute("data-odak3d");
   if (window.AYVEX_3D && window.AYVEX_3D.odakKapat) window.AYVEX_3D.odakKapat();
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") odak3dKapat(); });
+if ($("odak3dPcFotoIn")) $("odak3dPcFotoIn").addEventListener("change", async e => {
+  const dosya = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!dosya) return;
+  try {
+    odak3dPcFoto = await odak3dResimKucult(dosya, 640, 400);
+    o3dYaz("ayvex-odak3d-pcfoto", odak3dPcFoto);
+    odak3dEkranMod = "foto";
+    o3dYaz("ayvex-odak3d-ekran", "foto");
+    odak3dHudGuncelle();
+    odak3dBildir(ceviri("o3d.fotoYuklendi", null, "Fotoğraf uygulandı!"));
+  } catch (_) {
+    odak3dBildir(ceviri("o3d.fotoHata", null, "Resim dosyası okunamadı."));
+  }
+});
+if ($("odak3dCerceveIn")) $("odak3dCerceveIn").addEventListener("change", async e => {
+  const dosya = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!dosya) return;
+  try {
+    odak3dCerceveFoto = await odak3dResimKucult(dosya, 360, 450);
+    o3dYaz("ayvex-odak3d-cerceve", odak3dCerceveFoto);
+    odak3dHudGuncelle();
+    odak3dBildir(ceviri("o3d.fotoYuklendi", null, "Fotoğraf uygulandı!"));
+  } catch (_) {
+    odak3dBildir(ceviri("o3d.fotoHata", null, "Resim dosyası okunamadı."));
+  }
+});
 

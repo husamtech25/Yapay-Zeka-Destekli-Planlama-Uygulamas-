@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
   <!-- SÜRÜM: CSS/JS dosyaları her değiştiğinde buradaki ve sayfa sonundaki ?v= değerini
        (tarih.sıra biçiminde) birlikte artır. Tarayıcılar yeni dosyaları önbelleğe takılmadan indirir. -->
-  <link rel="stylesheet" href="dashboard.css?v=20261218.2">
+  <link rel="stylesheet" href="dashboard.css?v=20261218.6">
 </head>
 <body>
   <!-- ============ SVG İKON SPRITE ============ -->
@@ -1705,12 +1705,33 @@
         <span class="odak3d-uydu" id="odak3dUydu"></span>
       </div>
       <div class="odak3d-ust-dugmeler">
+        <div class="odak3d-sahne-sec" role="group" aria-label="3D sahne seçimi" data-i18n-attr="aria-label:o3d.sahneSec">
+          <button type="button" class="on" data-o3d-sahne="masa" data-i18n="o3d.masa">Çalışma Masası</button>
+          <button type="button" data-o3d-sahne="saat" data-i18n="o3d.saat">Mekanik Saat</button>
+        </div>
         <button type="button" class="odak3d-cam-btn" id="odak3dKameraBtn" data-i18n="o3d.kameraSifirla">Kamerayı sıfırla</button>
         <button type="button" class="odak3d-cam-btn odak3d-kapat" id="odak3dKapatBtn" aria-label="Kapat" data-i18n-attr="aria-label:f.kapat"><svg width="16" height="16"><use href="#i-x"/></svg> <span data-i18n="f.kapat">Kapat</span></button>
       </div>
     </div>
     <p class="odak3d-durum" id="odak3dDurum" hidden></p>
+    <div class="odak3d-bildiri" id="odak3dBildiri" role="status" aria-live="polite" hidden></div>
+    <input type="file" id="odak3dPcFotoIn" accept="image/*" hidden>
+    <input type="file" id="odak3dCerceveIn" accept="image/*" hidden>
     <div class="odak3d-alt">
+      <div class="odak3d-masa-bar" id="odak3dMasaBar">
+        <div class="odak3d-grup" role="group" aria-label="PC ekran modu" data-i18n-attr="aria-label:o3d.pcMod">
+          <button type="button" class="on" data-o3d-ekran="gorev" data-i18n="o3d.ekranGorev">Görevler</button>
+          <button type="button" data-o3d-ekran="kod" data-i18n="o3d.ekranKod">Kod</button>
+          <button type="button" data-o3d-ekran="foto" data-i18n="o3d.ekranFoto">Fotoğraf</button>
+        </div>
+        <button type="button" class="odak3d-arac" id="odak3dPcFotoBtn" data-i18n="o3d.pcFoto">🖥️ PC Foto</button>
+        <button type="button" class="odak3d-arac odak3d-sil" id="odak3dPcFotoSil" aria-label="PC fotoğrafını kaldır" data-i18n-attr="aria-label:o3d.pcFotoSil" hidden>×</button>
+        <button type="button" class="odak3d-arac" id="odak3dCerceveBtn" data-i18n="o3d.cerceve">🖼️ Çerçeve</button>
+        <button type="button" class="odak3d-arac odak3d-sil" id="odak3dCerceveSil" aria-label="Çerçeve fotoğrafını kaldır" data-i18n-attr="aria-label:o3d.cerceveSil" hidden>×</button>
+        <button type="button" class="odak3d-arac" id="odak3dLambaBtn" data-i18n="o3d.lambaSicak">💡 Sıcak</button>
+        <button type="button" class="odak3d-arac" id="odak3dSesBtn" data-i18n="o3d.sesKapali">🔇 Ses</button>
+        <button type="button" class="odak3d-arac" id="odak3dPcYakinBtn" data-i18n="o3d.pcYakin">🔍 PC</button>
+      </div>
       <div class="odak3d-hud">
         <div class="odak3d-sekmeler">
           <button type="button" class="on" data-o3d-mode="focus" data-i18n="s.odak">Odak</button>
@@ -1723,7 +1744,7 @@
           <button type="button" class="odak3d-ikon-btn" id="odak3dSifirlaBtn" aria-label="Sıfırla" data-i18n-attr="aria-label:s.sifirla"><svg width="16" height="16"><use href="#i-refresh"/></svg></button>
           <button type="button" class="odak3d-ikon-btn" id="odak3dAtlaBtn" aria-label="Atla" data-i18n-attr="aria-label:s.atla"><svg width="16" height="16"><use href="#i-skip-forward"/></svg></button>
         </div>
-        <small class="odak3d-ipucu" data-i18n="o3d.ipucu">Sürükle: 360° döndür · Tekerlek: yakınlaştır · Esc: çık</small>
+        <small class="odak3d-ipucu" data-i18n="o3d.ipucu">Sürükle: 360° döndür · Nesnelere tıkla · Tekerlek: yakınlaştır · Esc: çık</small>
       </div>
     </div>
   </section>
@@ -1735,20 +1756,20 @@
 
   <!-- Uygulama kodu: sırası önemli (klasik betikler, defer ile bu sırayla çalışır). acilis.js en sonda.
        Yeni dosya eklenirse sw.js > KABUK listesine de eklenmeli (test kontrol eder). -->
-  <script src="js/dil.js?v=20261218.2" defer></script>
-  <script src="js/temel.js?v=20261218.2" defer></script>
-  <script src="js/bulut-giris.js?v=20261218.2" defer></script>
-  <script src="js/arayuz.js?v=20261218.2" defer></script>
-  <script src="js/pomodoro.js?v=20261218.2" defer></script>
-  <script src="js/ogrenci.js?v=20261218.2" defer></script>
-  <script src="js/is-modu.js?v=20261218.2" defer></script>
-  <script src="js/gorevler.js?v=20261218.2" defer></script>
-  <script src="js/ekranlar.js?v=20261218.2" defer></script>
-  <script src="js/kolayliklar.js?v=20261218.2" defer></script>
-  <script src="js/istatistik.js?v=20261218.2" defer></script>
-  <script src="js/olaylar.js?v=20261218.2" defer></script>
-  <script src="js/acilis.js?v=20261218.2" defer></script>
-  <script type="module" src="bulut.js?v=20261218.2"></script>
-  <script type="module" src="sahne3d.js?v=20261218.2"></script>
+  <script src="js/dil.js?v=20261218.6" defer></script>
+  <script src="js/temel.js?v=20261218.6" defer></script>
+  <script src="js/bulut-giris.js?v=20261218.6" defer></script>
+  <script src="js/arayuz.js?v=20261218.6" defer></script>
+  <script src="js/pomodoro.js?v=20261218.6" defer></script>
+  <script src="js/ogrenci.js?v=20261218.6" defer></script>
+  <script src="js/is-modu.js?v=20261218.6" defer></script>
+  <script src="js/gorevler.js?v=20261218.6" defer></script>
+  <script src="js/ekranlar.js?v=20261218.6" defer></script>
+  <script src="js/kolayliklar.js?v=20261218.6" defer></script>
+  <script src="js/istatistik.js?v=20261218.6" defer></script>
+  <script src="js/olaylar.js?v=20261218.6" defer></script>
+  <script src="js/acilis.js?v=20261218.6" defer></script>
+  <script type="module" src="bulut.js?v=20261218.6"></script>
+  <script type="module" src="sahne3d.js?v=20261218.6"></script>
 </body>
 </html>

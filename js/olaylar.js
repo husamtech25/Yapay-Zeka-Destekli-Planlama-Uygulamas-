@@ -46,7 +46,18 @@ document.addEventListener("click", e => {
 
   if (e.target.closest("#pomo3dBtn")) { e.preventDefault(); odak3dAc(); return; }
   if (e.target.closest("#odak3dKapatBtn")) { e.preventDefault(); odak3dKapat(); return; }
-  if (e.target.closest("#odak3dKameraBtn")) { e.preventDefault(); if (window.AYVEX_3D && window.AYVEX_3D.odakKameraSifirla) window.AYVEX_3D.odakKameraSifirla(); return; }
+  if (e.target.closest("#odak3dKameraBtn")) { e.preventDefault(); odak3dPcYakinDegistir(false); if (window.AYVEX_3D && window.AYVEX_3D.odakKameraSifirla) window.AYVEX_3D.odakKameraSifirla(); return; }
+  const o3dSahne = e.target.closest("[data-o3d-sahne]");
+  if (o3dSahne) { e.preventDefault(); odak3dSahneDegistir(o3dSahne.dataset.o3dSahne); return; }
+  const o3dEkran = e.target.closest("[data-o3d-ekran]");
+  if (o3dEkran) { e.preventDefault(); odak3dEkranDegistir(o3dEkran.dataset.o3dEkran); return; }
+  if (e.target.closest("#odak3dPcFotoBtn")) { e.preventDefault(); if ($("odak3dPcFotoIn")) $("odak3dPcFotoIn").click(); return; }
+  if (e.target.closest("#odak3dPcFotoSil")) { e.preventDefault(); odak3dPcFoto = ""; o3dYaz("ayvex-odak3d-pcfoto", ""); odak3dHudGuncelle(); odak3dBildir(ceviri("o3d.fotoKaldirildi", null, "Fotoğraf kaldırıldı.")); return; }
+  if (e.target.closest("#odak3dCerceveBtn")) { e.preventDefault(); if ($("odak3dCerceveIn")) $("odak3dCerceveIn").click(); return; }
+  if (e.target.closest("#odak3dCerceveSil")) { e.preventDefault(); odak3dCerceveFoto = ""; o3dYaz("ayvex-odak3d-cerceve", ""); odak3dHudGuncelle(); odak3dBildir(ceviri("o3d.fotoKaldirildi", null, "Fotoğraf kaldırıldı.")); return; }
+  if (e.target.closest("#odak3dLambaBtn")) { e.preventDefault(); odak3dLambaDegistir(); return; }
+  if (e.target.closest("#odak3dSesBtn")) { e.preventDefault(); odak3dSesDegistir(); return; }
+  if (e.target.closest("#odak3dPcYakinBtn")) { e.preventDefault(); odak3dPcYakinDegistir(); return; }
   const o3dMod = e.target.closest("[data-o3d-mode]");
   if (o3dMod) { e.preventDefault(); pomoModDegistir(o3dMod.dataset.o3dMode); return; }
   if (e.target.closest("#odak3dBaslatBtn")) { e.preventDefault(); if (pomo.calisiyor) pomoDurdur(); else pomoBaslat(); return; }
