@@ -281,7 +281,9 @@ function veriOnar(v, tur, ad) {
   // Pomodoro tur kayıtları (istatistikler): geçerli zaman, sayı dk, bilinen bağ türü; en fazla 400
   v.pomo.oturumlar = (Array.isArray(v.pomo.oturumlar) ? v.pomo.oturumlar : [])
     .filter(o => o && typeof o === "object" && zamanMi(o.z) && +o.dk > 0 && +o.dk <= 240)
-    .map(o => ({ z: String(o.z), dk: +o.dk, ...(["gorev", "ders", "proje"].includes(o.tip) && guvenliId(o.id) ? { tip: o.tip, id: o.id } : {}) }))
+    .map(o => ({ z: String(o.z), dk: +o.dk,
+      ...(o.kismi === true && { kismi: true }),
+      ...(["gorev", "ders", "proje"].includes(o.tip) && guvenliId(o.id) ? { tip: o.tip, id: o.id } : {}) }))
     .slice(-400);
   // Haftalık hedefin haftası bozuksa boş say: çizimde bu haftaya atanır ve ilerleme silinmez
   v.hedefler.forEach(h => { if (h.hafta != null && !tarihMi(h.hafta)) h.hafta = ""; });

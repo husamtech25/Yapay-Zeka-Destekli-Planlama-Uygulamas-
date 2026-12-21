@@ -14,6 +14,7 @@
 - **Görevler:** öncelik, isteğe bağlı son tarih (geciken ve yaklaşan görevler renkli gösterilir, bildirim gelir), tekrarlama (her gün / hafta / ay; tamamlanınca bir sonraki otomatik eklenir), proje bağlantısı, Kanban görünümü, silinen kaydı "Geri al"
 - **Ana sayfayı düzenle** ile günlük akışı, haftalık özeti, görevleri ve diğer bölümleri gizleyebilir veya sıralayabilirsin. Tarayıcı her hesap ve mod için ayrı bir düzen saklar.
 - **Hızlı ekle** üst çubuktaki + düğmesiyle görev, etkinlik ve moda özel kayıtları açar.
+- **Pomodoro** odak sayacını sıfırladığında çalıştığın tam dakikaları toplam süreye ve varsa bağlı göreve ekler. Duraklamalar ve molalar hariç tutulur. Yarım kalan oturum tamamlanan tur sayısını değiştirmez.
 - **Not ortalaması hesaplayıcı** (Akademik): kredi, vize, final ve vize ağırlığına göre ders notu, harf notu ve 4'lük ortalama
 - **Takvime aktar:** sınav, ödev, toplantı, etkinlik, ders programı ve son tarihli görevler `.ics` dosyası olarak (Google / Outlook / Apple Takvim)
 - **Proje paylaşımı:** bir projenin salt okunur özetini bağlantıyla paylaşma (İş modu, bulut hesabı gerekir)

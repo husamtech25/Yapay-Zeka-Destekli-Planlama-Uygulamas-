@@ -155,7 +155,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | `yksKonu`, `yksAlan` | nesne, metin | YKS konu durumları: `{ "tyt\|Matematik\|Kümeler": "calisiyor"\|"bitti"\|"tekrar" }`; AYT alanı `say`/`ea`/`soz`. |
 | `projeler`, `sprint`, `sprintIsleri`, `sprintGecmis`, `toplantilar`, `planItems` | | İş modu verileri. Projelerde `paylasimId` varsa proje paylaşılmıştır. |
 | `hedefler`, `courses`, `deadlines`, `jobs`, `skills`, `notes`, `links`, `basvurular`, `kurslar`, `kariyerHedefler` | dizi | Diğer kartların verileri (bazıları eski sürümlerden kalma). |
-| `pomo` | nesne | Pomodoro ayarları + `stats: { "YYYY-MM-DD": { sayi, dk } }` + `bind` (bağlı görev/ders) + `oturumlar: [{ z: bitiş ISO, dk, tip?, id? }]` (son 400 tur; istatistiklerde günün saatleri ve neye odaklanıldığı için). |
+| `pomo` | nesne | Pomodoro ayarları + `stats: { "YYYY-MM-DD": { sayi, dk } }` + `bind` (bağlı görev/ders) + `oturumlar: [{ z: bitiş ISO, dk, kismi?, tip?, id? }]` (son 400 oturum; istatistiklerde günün saatleri ve neye odaklanıldığı için). |
 | `notifications` | dizi | Uygulama içi bildirimler (en fazla 50). |
 
 ### 5.3 `veriOnar()`: veriye asla güvenme
@@ -274,7 +274,7 @@ Kod `js/` altında 14 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | Tekrarlayan görev | form `select[name=tekrar]` | `gorevTamamla` → `tekrarUret`, `tekrarIleri`, `tekrarGeriAl` | |
 | Alt görevler | (JS üretir) | `altGorevHtml`, `altGorevEkle` | `.alt-*` |
 | Kanban + sürükle-bırak | `#kanban` | `kanbanCiz`; "Kanban sürükle-bırak" (Pointer Events, dokunmatikte `.ki-tasi` tutamacı) | `.kanban-*`, `.ki-*` |
-| Pomodoro | `#pomodoroCard` | POMODORO: `pomoBaslat`, `pomoBitti`, `pomoKaydet` (bağlı göreve `odakDk` yazar) | `.pomo-*` |
+| Pomodoro | `#pomodoroCard` | POMODORO: `pomoBaslat`, `pomoBitti`, `pomoKaydet` (bağlı göreve `odakDk` yazar). `pomoSifirla` yalnızca geçen tam odak dakikalarını `kismi: true` ile kaydeder. Bu kayıtlar tur sayısını artırmaz. | `.pomo-*` |
 | Ders programı | `#v-ders`, `#dlgDers` | DERS PROGRAMI; ana sayfadaki küçük tablo `miniDersGridCiz` | `.ders-*`, `.mdg-*` |
 | Sınav / ödev / geri sayım | `#v-ac`, `#dlgSinav`, `#dlgOdev` | AKADEMİK; SINAV GERİ SAYIMI: `geriSayimCiz` | `.sinav-*`, `.gs-*` |
 | Not ortalaması | `.nh-card` | NOT ORTALAMASI: `notHesapCiz`, `nhDersNotu`, `nhHarf`, `HARF_TABLOSU` | `.nh-*` |

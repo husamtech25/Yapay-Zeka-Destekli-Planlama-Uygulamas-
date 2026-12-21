@@ -125,6 +125,7 @@ const CEVIRI = {
     "m.baslat": "Start",
     "m.duraklat": "Pause",
     "m.bir_odak_turu_bitti_toplam": "A focus round finished. Total:",
+    "m.odak_eklendi": "Added {dk} min to your total focus time.",
     "m.pomodoro_tamamlandi": "Pomodoro complete 🍅",
     "m.uzun_mola": "Long Break",
     "m.kisa_mola": "Short Break",

@@ -131,11 +131,12 @@ function istatistikCiz() {
   oturumlar.forEach(x => {
     const anahtar = x.tip ? x.tip + ":" + x.id : "serbest";
     const k = konular.get(anahtar) || { ...istKonuAdi(x), deger: 0, tur: 0 };
-    k.deger += +x.dk || 0; k.tur++;
+    k.deger += +x.dk || 0;
+    if (!x.kismi) k.tur++;
     konular.set(anahtar, k);
   });
   $("istKonu").innerHTML = istYatay([...konular.values()].sort((a, b) => b.deger - a.deger).slice(0, 8)
-    .map(k => ({ ...k, metin: `${dersSureMetni(k.deger)} · ${k.tur} ${ceviri("m.tur_birim", null, "tur")}` })),
+    .map(k => ({ ...k, metin: dersSureMetni(k.deger) + (k.tur ? ` · ${k.tur} ${ceviri("m.tur_birim", null, "tur")}` : "") })),
     ceviri("m.ist_konu_bos", null, "Henüz tur kaydı yok. Pomodoro'da \"Görev/Ders seç\" ile çalışınca hangi derse ne kadar zaman ayırdığın burada görünür."));
 
   // Görev durumu: bekleyen, geciken, bu dönemde eklenen/tamamlanan, öncelik dağılımı

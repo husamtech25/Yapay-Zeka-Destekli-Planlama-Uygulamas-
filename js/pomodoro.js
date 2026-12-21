@@ -72,42 +72,52 @@ function pomoStatsGuncelle() {
   if ($("pomoBugunDk")) $("pomoBugunDk").textContent = b.dk;
   if ($("pomoHafta")) $("pomoHafta").textContent = hafta;
 }
-function pomoKaydet(tamamlananMod) {
+function pomoKaydet(mod, kismiDk = null) {
   if (!S) return;
   if (!S.pomo) S.pomo = { ...POMO_DEFAULTS, stats: {}, bind: null };
   if (!S.pomo.stats) S.pomo.stats = {};
-  if (tamamlananMod === "focus") {
+  if (mod === "focus") {
     // Turun bittiği günün anahtarı (sayfa gece yarısından önce açıldıysa todayKey eski kalır)
     const gun = tarihKey(new Date());
     const b = S.pomo.stats[gun] || { sayi: 0, dk: 0 };
-    b.sayi += 1;
-    // Ayardaki değil, bu turun başladığı andaki gerçek süre (tur sırasında ayar değişebilir)
-    const dk = Math.max(1, Math.round((+pomo.toplam || 0) / 60)) || (+pomoAyarlari().focus || 25);
+    const tamTur = kismiDk === null;
+    // Tam turda başlangıçtaki süreyi, sıfırlamada yalnızca çalışılan dakikaları ekle.
+    const dk = kismiDk ?? Math.max(1, Math.round(pomo.toplam / 60));
+    if (tamTur) b.sayi += 1;
     b.dk += dk;
     S.pomo.stats[gun] = b;
     // İstatistikler için tur kaydı: ne zaman bitti, kaç dk, neye bağlıydı (son 400 tur)
     const bag = S.pomo.bind && ["gorev", "ders", "proje"].includes(S.pomo.bind.tip) ? S.pomo.bind : null;
     if (!Array.isArray(S.pomo.oturumlar)) S.pomo.oturumlar = [];
-    S.pomo.oturumlar.push({ z: new Date().toISOString(), dk, ...(bag ? { tip: bag.tip, id: bag.id } : {}) });
+    S.pomo.oturumlar.push({ z: new Date().toISOString(), dk, ...(!tamTur && { kismi: true }), ...(bag ? { tip: bag.tip, id: bag.id } : {}) });
     if (S.pomo.oturumlar.length > 400) S.pomo.oturumlar.splice(0, S.pomo.oturumlar.length - 400);
     // Pomodoro bir göreve bağlıysa, odak süresini o göreve de yaz (görev başına toplam çalışma)
     if (S.pomo.bind && S.pomo.bind.tip === "gorev") {
       const g = (S.tasks || []).find(t => t.id === S.pomo.bind.id);
-      if (g) { g.odakDk = (+g.odakDk || 0) + dk; g.pomo = (+g.pomo || 0) + 1; }
+      if (g) {
+        g.odakDk = (+g.odakDk || 0) + dk;
+        if (tamTur) g.pomo = (+g.pomo || 0) + 1;
+      }
     }
-    pomo.tur += 1;
-    bildirimEkle("success", ceviri("m.pomodoro_tamamlandi", null, "Pomodoro tamamlandı 🍅"), `${ceviri("m.bir_odak_turu_bitti_toplam", null, "Bir odak turu bitti. Toplam:")} ${b.sayi}`, "pomo-" + gun + "-" + b.sayi);
+    if (tamTur) {
+      pomo.tur += 1;
+      bildirimEkle("success", ceviri("m.pomodoro_tamamlandi", null, "Pomodoro tamamlandı 🍅"), `${ceviri("m.bir_odak_turu_bitti_toplam", null, "Bir odak turu bitti. Toplam:")} ${b.sayi}`, "pomo-" + gun + "-" + b.sayi);
+    }
   }
   kaydet();
 }
 function cevresiHesapla(cevre, oran) { return cevre * (1 - oran); }
 const SAYFA_BASLIGI = document.title;
 const POMO_CEVRE = 2 * Math.PI * 88;
+function pomoKalanMetni() {
+  const sn = Math.ceil(pomo.kalan);
+  return `${pad(Math.floor(sn / 60))}:${pad(sn % 60)}`;
+}
 // Saniyede bir çalışan hafif güncelleme: sadece süre, halka ve sekme başlığı.
 // (Eskiden her saniye tüm kart, düğmeler ve istatistikler yeniden çiziliyordu.)
 function pomoTick() {
   const timeEl = $("pomoTime");
-  const sure = `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
+  const sure = pomoKalanMetni();
   if (timeEl) timeEl.textContent = sure;
   const ring = $("pomoRingFg");
   if (ring) {
@@ -136,10 +146,10 @@ function pomoRender() {
   pomoStatsGuncelle();
 }
 function pomoModDegistir(mod) {
+  pomoSayaciDurdur();
   pomo.mod = mod;
   pomo.toplam = pomoSure(mod);
   pomo.kalan = pomo.toplam;
-  pomoDurdur();
   document.querySelectorAll(".pomo-tab").forEach(t => t.classList.toggle("on", t.dataset.mode === mod));
   pomoRender();
 }
@@ -148,21 +158,40 @@ function pomoBaslat() {
   pomo.calisiyor = true;
   // Bitiş anını sakla; kalan süre her tikte saatten hesaplanır. Tarayıcı arka plandaki
   // sekmelerde setInterval'i yavaşlattığı için eski "her saniye -1" yöntemi geri kalıyordu.
-  pomo.bitis = Date.now() + pomo.kalan * 1000;
+  pomo.bitis = Date.now() + Math.round(pomo.kalan * 1000);
   pomoRender();
   pomo.interval = setInterval(() => {
-    pomo.kalan = Math.max(0, Math.round((pomo.bitis - Date.now()) / 1000));
+    pomo.kalan = pomoKalanSaniye();
     if (pomo.kalan <= 0) { pomoBitti(true); return; }
     pomoTick();
   }, 250);
 }
-function pomoDurdur() {
+function pomoKalanSaniye() {
+  return Math.min(pomo.toplam, Math.max(0, (pomo.bitis - Date.now()) / 1000));
+}
+function pomoSayaciDurdur() {
+  // Son ekran güncellemesi gecikmiş olabilir. Duraklarken kesirli saniyeyi de koru.
+  if (pomo.calisiyor) pomo.kalan = pomoKalanSaniye();
   pomo.calisiyor = false;
   if (pomo.interval) clearInterval(pomo.interval);
   pomo.interval = null;
+}
+function pomoDurdur() {
+  pomoSayaciDurdur();
   pomoRender();
 }
-function pomoSifirla() { pomoDurdur(); pomo.kalan = pomo.toplam; pomoRender(); }
+function pomoSifirla() {
+  pomoSayaciDurdur();
+  const dk = Math.floor((pomo.toplam - pomo.kalan) / 60);
+  pomo.kalan = pomo.toplam;
+  if (S && pomo.mod === "focus" && dk > 0) {
+    pomoKaydet("focus", dk);
+    const mesaj = ceviri("m.odak_eklendi", { dk }, "Toplam odak sürene {dk} dk eklendi.");
+    if ($("odak3dOverlay") && !$("odak3dOverlay").hidden) odak3dBildir(mesaj);
+    else bilgiGoster(mesaj);
+    ciz();
+  } else pomoRender();
+}
 let sesCtx = null; // Tek bir AudioContext kullan; her seferinde yenisini açmak kaynak sızdırıyordu
 function pomoSesCal() {
   try {
@@ -187,9 +216,7 @@ function pomoSesCal() {
 }
 // tamamlandi=false ise kullanıcı "Atla"ya basmıştır: tur istatistiğe sayılmaz, ses çalmaz.
 function pomoBitti(tamamlandi) {
-  if (pomo.interval) clearInterval(pomo.interval);
-  pomo.interval = null;
-  pomo.calisiyor = false;
+  pomoSayaciDurdur();
   const a = pomoAyarlari();
   if (tamamlandi && a.sound === "on") pomoSesCal();
   if (tamamlandi && pomo.mod === "focus") pomoKaydet("focus");
@@ -417,7 +444,7 @@ window.AYVEX_3D_TIK = nesne => {
 };
 
 function odak3dDurumVerisi() {
-  const sure = `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
+  const sure = pomoKalanMetni();
   // Her saniye tüm listeyi sıralamadan önce açık, sonra biten ilk beş görev.
   const gorevler = [];
   for (const done of [false, true]) {
@@ -447,7 +474,7 @@ function odak3dDurumVerisi() {
 function odak3dHudGuncelle(sureMetni) {
   const ov = $("odak3dOverlay");
   if (!ov || ov.hidden) return;
-  const sure = sureMetni || `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
+  const sure = sureMetni || pomoKalanMetni();
   if ($("odak3dSure")) $("odak3dSure").textContent = sure;
   if ($("odak3dMod")) $("odak3dMod").textContent = pomoModEtiket(pomo.mod);
   const bagEl = $("odak3dBag");
