@@ -183,9 +183,22 @@ function projeSecenekleriDoldur() {
 const projeAdi = id => { const p = id && bul("projeler", id); return p ? p.ad : ""; };
 
 // Projeye bağlı görev + sprint işlerinden ilerleme; bağlı iş yoksa manuel değer
-function projeIlerleme(p) {
-  const gorevler = S.tasks.filter(t => t.proje === p.id);
-  const isler = S.sprintIsleri.filter(s => s.proje === p.id);
+function projeKayitlariniGrupla(toplantilarDahil = false) {
+  // Her çizim veya paylaşım turunda bir kez oluşturulur. Değişen S için önbellek tutulmaz.
+  const gruplar = new Map();
+  function grup(id) {
+    if (!gruplar.has(id)) gruplar.set(id, { gorevler: [], isler: [], toplantilar: [] });
+    return gruplar.get(id);
+  }
+  for (const t of S.tasks) if (t.proje) grup(t.proje).gorevler.push(t);
+  for (const s of S.sprintIsleri) if (s.proje) grup(s.proje).isler.push(s);
+  if (toplantilarDahil) {
+    for (const t of S.toplantilar) if (t.proje) grup(t.proje).toplantilar.push(t);
+  }
+  return grup;
+}
+
+function projeIlerleme(p, { gorevler, isler } = projeKayitlariniGrupla()(p.id)) {
   const puanToplam = isler.reduce((t, s) => t + (+s.puan || 1), 0);
   const toplam = gorevler.length + puanToplam;
   // Açıklama metni: her görev 1 birim, her sprint işi puanı kadar birim sayılır
@@ -220,8 +233,9 @@ function projelerCiz() {
     el.innerHTML = `<p class="plan-empty">${tum.length ? ceviri("m.bu_filtreye_uyan_proje_yok", null, "Bu filtreye uyan proje yok.") : ceviri("m.henuz_proje_yok", null, "Henüz proje yok. Sağ üstteki \"Proje Ekle\" butonuna bas.")}</p>`;
     return;
   }
+  const grup = projeKayitlariniGrupla();
   el.innerHTML = liste.map(p => {
-    const il = projeIlerleme(p);
+    const il = projeIlerleme(p, grup(p.id));
     const gecikti = projeGecikti(p);
     const kalan = p.bitis ? gunFarki(p.bitis) : NaN;
     const kalanMetin = !p.bitis ? ceviri("m.teslim_tarihi_yok", null, "Teslim tarihi yok") : p.durum === "tamam" ? gunEtiket(p.bitis)
@@ -353,7 +367,7 @@ async function sprintBitir() {
   const no = (+sp.no || S.sprintGecmis.length) + 1;
   S.sprint = { no, ad: `Sprint ${no}`, bas: tarihKey(bas), bit: tarihKey(bit), hedef: "", kapasite: sp.kapasite || 20 };
   bildirimEkle("success", `${sp.ad} ${ceviri("m.tamamlandi", null, "tamamlandı")}`, `${p.biten}/${p.toplam} ${ceviri("m.puan_bitirildi", null, "puan bitirildi")}`, "sprint-bitti-" + sp.ad + sp.bit);
-  ciz();
+  veriDegisti();
 }
 
 // ================= İŞ MODU: TOPLANTI TAKVİMİ =================

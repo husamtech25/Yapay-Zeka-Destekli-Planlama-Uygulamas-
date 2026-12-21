@@ -1,5 +1,5 @@
 // ================= Tıklama olayları =================
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const tab = e.target.closest("[data-tab]");
   if (tab) { sekme = tab.dataset.tab; $("authMsg").textContent = ""; if ($("epostaMsg")) $("epostaMsg").textContent = ""; return authCiz(); }
   const acc = e.target.closest("[data-acc]");
@@ -79,11 +79,11 @@ document.addEventListener("click", e => {
     return;
   }
 
-  if (e.target.closest("#menuBtn")) { e.preventDefault(); mobilMenuAc(); return; }
+  if (e.target.closest("#menuBtn")) { e.preventDefault(); mobilMenuAc($("menuBtn")); return; }
   if (e.target.closest("#sidebarClose")) { e.preventDefault(); mobilMenuKapat(); return; }
   if (e.target.closest("#mobileOverlay")) { e.preventDefault(); mobilMenuKapat(); return; }
-  if (e.target.closest("#mobileMoreBtn")) { e.preventDefault(); mobilMenuAc(); return; }
-  if (e.target.closest("#backBtn")) { e.preventDefault(); goView("home"); return ciz(); }
+  if (e.target.closest("#mobileMoreBtn")) { e.preventDefault(); mobilMenuAc($("mobileMoreBtn")); return; }
+  if (e.target.closest("#backBtn")) { e.preventDefault(); return goView("home"); }
 
   if (e.target.closest("#notifClose")) { panelKapat(); return; }
   const panel = $("notifPanel");
@@ -180,7 +180,7 @@ document.addEventListener("click", e => {
     if (!d) { $("dlgDers").close(); return; }
     kayitSilGeriAl("dersler", id);
     $("dlgDers").close();
-    ciz();
+    veriDegisti();
     return;
   }
 
@@ -194,7 +194,7 @@ document.addEventListener("click", e => {
     if (!s) { $("dlgSinav").close(); return; }
     kayitSilGeriAl("sinavlar", id);
     $("dlgSinav").close();
-    ciz();
+    veriDegisti();
     return;
   }
 
@@ -208,7 +208,7 @@ document.addEventListener("click", e => {
     if (!o) { $("dlgOdev").close(); return; }
     kayitSilGeriAl("odevler", id);
     $("dlgOdev").close();
-    ciz();
+    veriDegisti();
     return;
   }
 
@@ -222,7 +222,7 @@ document.addEventListener("click", e => {
     if (!d) { $("dlgYks").close(); return; }
     kayitSilGeriAl("yksDenemeleri", id);
     $("dlgYks").close();
-    ciz();
+    veriDegisti();
     return;
   }
 
@@ -234,9 +234,9 @@ document.addEventListener("click", e => {
       e.preventDefault();
       const id = $(c.dlg).querySelector("[name=id]").value;
       if (id && bul(c.list, id)) {
-        kayitSilGeriAl(c.list, id);
+        if (!await kayitSilGeriAl(c.list, id)) return;
         $(c.dlg).close();
-        ciz();
+        veriDegisti();
       }
       return;
     }
@@ -262,7 +262,7 @@ document.addEventListener("click", e => {
     if (s && ["todo", "doing", "done"].includes(spMove.dataset.to)) {
       s.durum = spMove.dataset.to;
       if (s.durum === "done") s.bitis = new Date().toISOString(); else delete s.bitis;
-      ciz();
+      veriDegisti();
     }
     return;
   }
@@ -294,7 +294,7 @@ document.addEventListener("click", e => {
     const d = bul("yksDenemeleri", yksDel.dataset.id);
     if (!d) return;
     kayitSilGeriAl("yksDenemeleri", yksDel.dataset.id);
-    ciz();
+    veriDegisti();
     return;
   }
 
@@ -408,7 +408,7 @@ document.addEventListener("click", e => {
     onayIste({ baslik: ceviri("m.tamamlanan_gorevler_silinsin_mi", null, "Tamamlanan görevler silinsin mi?"), mesaj: `${sayi} ${ceviri("m.tamamlanmis_gorev_silinecek", null, "tamamlanmış görev silinecek.")}`, onay: ceviri("m.sil", null, "Sil"), tehlikeli: true }).then(ok => {
       if (!ok || !S) return;
       S.tasks = S.tasks.filter(t => !t.done);
-      gorevlerCiz(); kanbanCiz(); kaydet();
+      veriDegisti();
     });
     return;
   }
@@ -417,21 +417,21 @@ document.addEventListener("click", e => {
   if (startBtn) {
     e.preventDefault();
     const t = bul("tasks", startBtn.dataset.id);
-    if (t) { t.doing = true; kanbanCiz(); gorevlerCiz(); kaydet(); }
+    if (t) { t.doing = true; kanbanCiz(); kaydet(); }
     return;
   }
   const doneBtn2 = e.target.closest("[data-act='task-done']");
   if (doneBtn2) {
     e.preventDefault();
     const t = bul("tasks", doneBtn2.dataset.id);
-    if (t) { gorevTamamla(t, true); ciz(); }
+    if (t) { gorevTamamla(t, true); veriDegisti(); }
     return;
   }
   const undoBtn = e.target.closest("[data-act='task-undo']");
   if (undoBtn) {
     e.preventDefault();
     const t = bul("tasks", undoBtn.dataset.id);
-    if (t) { gorevTamamla(t, false); ciz(); }
+    if (t) { gorevTamamla(t, false); veriDegisti(); }
     return;
   }
 
@@ -560,34 +560,35 @@ document.addEventListener("click", e => {
   const nav = e.target.closest("[data-view]");
   if (nav) {
     e.preventDefault();
-    if (nav.hasAttribute("data-today")) { sel = todayKey; view = { y: now.getFullYear(), m: now.getMonth() }; }
-    goView(nav.dataset.view);
-    return ciz();
+    if (nav.hasAttribute("data-today")) {
+      sel = todayKey;
+      view = { y: now.getFullYear(), m: now.getMonth() };
+      miniTakvimCiz();
+    }
+    return goView(nav.dataset.view);
   }
 
   const b = e.target.closest("[data-act]");
   if (!b) return;
-  if (["done", "grade", "status", "skill", "task-toggle", "ders-edit", "sinav-edit", "odev-edit", "odev-toggle",
-       "task-start", "task-done", "task-undo", "hedef-plus", "hedef-minus", "yks-edit",
-       "nh", "nh-oran", "nh-ekle", "nh-sil", "paylas-proje", "alt-ac", "alt-sil", "alt-ekle", "alt-toggle",
-       "ders-sinav-ekle", "ders-odev-ekle", "geciken-bugun", "geciken-yarin", "geciken-goster"].includes(b.dataset.act)) return;
+  if (!["mini", "big", "del", "apply"].includes(b.dataset.act)) return;
   e.preventDefault();
   const { act, id, list } = b.dataset;
   if (act === "mini") {
     sel = b.dataset.date;
     const [y, m] = sel.split("-");
     view = { y: +y, m: +m - 1 };
-    goView("cal");
+    miniTakvimCiz();
+    return goView("cal");
   }
-  if (act === "big") sel = b.dataset.date;
+  if (act === "big") {
+    sel = b.dataset.date;
+    return takvimleriCiz();
+  }
   if (act === "del") {
-    // Silmeden önce kaydın kopyasını al; "Geri al" sadece bu kaydı geri koyar
-    const yedek = silmeYedegi(list, id);
-    sil(list, id);
-    geriAlGoster(SILME_ADI[list] ? ceviri("m.x_silindi", { ad: SILME_ADI[list] }, "{ad} silindi") : ceviri("m.silindi", null, "Silindi"), yedek, yedek && yedek.kayit);
+    if (!await kayitSilGeriAl(list, id)) return;
   }
-  if (act === "apply") { const j = bul("jobs", id); if (j) j.st = "Beklemede"; }
-  ciz();
+  else if (act === "apply") { const j = bul("jobs", id); if (j) j.st = "Beklemede"; }
+  veriDegisti();
 });
 
 // ================= Ay gezinme =================
@@ -595,13 +596,13 @@ const ayGit = d => {
   view.m += d;
   if (view.m < 0) { view.m = 11; view.y--; }
   if (view.m > 11) { view.m = 0; view.y++; }
-  ciz();
+  takvimleriCiz();
 };
 if ($("prev")) $("prev").onclick = () => ayGit(-1);
 if ($("next")) $("next").onclick = () => ayGit(1);
 if ($("bPrev")) $("bPrev").onclick = () => ayGit(-1);
 if ($("bNext")) $("bNext").onclick = () => ayGit(1);
-if ($("bToday")) $("bToday").onclick = () => { sel = todayKey; view = { y: now.getFullYear(), m: now.getMonth() }; ciz(); };
+if ($("bToday")) $("bToday").onclick = () => { sel = todayKey; view = { y: now.getFullYear(), m: now.getMonth() }; takvimleriCiz(); };
 if ($("closeSettings")) $("closeSettings").onclick = () => $("settingsDlg").close();
 
 let aramaZamani;
@@ -612,7 +613,7 @@ if ($("q")) {
     if ($("mobilAraBtn")) $("mobilAraBtn").classList.toggle("aktif", !!q);
     aramaPaneliCiz(); // kutunun altındaki genel sonuç listesi
     clearTimeout(aramaZamani);
-    aramaZamani = setTimeout(ciz, 150);
+    aramaZamani = setTimeout(aktifSayfaCiz, 150);
   };
 }
 if ($("miniCalToggle")) {
@@ -642,14 +643,38 @@ document.addEventListener("click", e => {
 });
 temaUygula();
 
-if ($("setName")) $("setName").onchange =e => { const ad = e.target.value.trim().slice(0, 30); if (ad && S) { S.name = ad; ciz(); } };
+if ($("setName")) $("setName").onchange =e => { const ad = e.target.value.trim().slice(0, 30); if (ad && S) { S.name = ad; veriDegisti(); } };
+// Eski yedekler kapatılmış bağlantıları yeniden etkinleştirmemeli.
+// Sıfırlama ve geri yükleme öncesinde geçerli paylaşımları kapat.
+async function paylasimlariKapat() {
+  const veri = S;
+  const idler = aktifPaylasimIdleri();
+  if (!idler.length || !bulutHesabiMi(db.aktif)) return true;
+  if (!await onayIste({
+    baslik: ceviri("m.paylasim_kapat_onay", null, "Proje paylaşımları kapatılsın mı?"),
+    mesaj: ceviri("m.paylasim_kapat_bilgi", null, "Devam edersen mevcut paylaşım bağlantıları kalıcı olarak kapanacak. Yedeğe dönmek bağlantıları yeniden açmaz."),
+    onay: ceviri("m.paylasim_kapat_devam", null, "Kapat ve devam et"), tehlikeli: true
+  }) || S !== veri) return false;
+  try {
+    await window.AYVEX_BULUT.paylasimSil(idler);
+    if (S !== veri) return false;
+    for (const p of S.projeler) if (idler.includes(p.paylasimId)) delete p.paylasimId;
+    kaydet();
+    return aktifPaylasimIdleri().length === 0;
+  } catch (e) {
+    bilgiGoster(ceviri("m.paylasimlar_kapatilamadi", null, "Paylaşımlar kapatılamadı. İşlem iptal edildi."));
+    return false;
+  }
+}
+
 if ($("reset")) $("reset").onclick = async () => {
   const hesap = db.aktif;
   if (!await onayIste({ baslik: ceviri("m.tum_veriler_sifirlansin_mi", null, "Tüm veriler sıfırlansın mı?"), mesaj: ceviri("m.bu_hesabin_tum_verileri_silinecek_bu", null, "Bu hesabın tüm verileri silinecek. Bu işlem geri alınamaz."), onay: ceviri("m.sifirla", null, "Sıfırla"), tehlikeli: true })) return;
   if (!S || db.aktif !== hesap) return;
+  if (!await paylasimlariKapat()) return;
   db.users[db.aktif].data = S = yeniVeri(S.mode, S.name);
   $("settingsDlg").close();
-  ciz();
+  veriDegisti();
 };
 // ================= YEDEKLE / GERİ YÜKLE =================
 // Tüm hesap verisini bir JSON dosyası olarak indirir; aynı dosyadan geri yüklenebilir.
@@ -746,25 +771,28 @@ if ($("yedekDosya")) $("yedekDosya").onchange = async e => {
 };
 // Onarılmış bir veriyi hesabın verisi yapar (yedekten geri yükleme). Önce mevcut hali otomatik
 // yedeklere "geri yüklemeden önce" olarak kaydedilir, böylece geri yükleme de geri alınabilir.
-// Bulut hesabında yeni hal buluta da gönderilir (ciz → kaydet).
+// Bulut hesabında yeni hal buluta da gönderilir (kaydet).
 async function veriyiGeriYukle(v) {
   const h = db.users[db.aktif];
   if (!S || !h || !gecerli(v)) return false;
   await otomatikYedekAl("geri-yukleme-oncesi");
+  if (h !== db.users[db.aktif] || !S || !await paylasimlariKapat()) return false;
+  for (const p of v.projeler) delete p.paylasimId;
   const eski = h.data, eskiTur = h.tur;
   try {
     h.data = v; h.tur = v.mode;
     S = v;
     pomoAyarlaraGoreSifirla();
     modUygula();
-    goView("home");
+    gorunumSec("home");
+    otomatikBildirimler();
     ciz();
   } catch (err) {
     // Beklenmedik bozuk veri: eski hale dön, bozuk veriyi kaydetme
     console.error("[AYVEX] yedek uygulanamadı:", err);
     clearTimeout(kaydetZamani); clearTimeout(bulutZamani); bulutZamani = null;
     h.data = eski; h.tur = eskiTur; S = eski;
-    modUygula(); goView("home"); ciz();
+    modUygula(); gorunumSec("home"); ciz();
     bilgiGoster(ceviri("m.yedekteki_veri_bozuk_oldugu_icin_yuk", null, "Yedekteki veri bozuk olduğu için yüklenemedi. Mevcut verilerin değişmedi."));
     return false;
   }
@@ -786,8 +814,7 @@ if ($("profileSave")) $("profileSave").onclick = () => {
     profilResimBekleyen = undefined;
   }
   $("profileDlg").close();
-  ciz();
-  kaydet();
+  veriDegisti();
 };
 
 document.addEventListener("change", e => {
@@ -803,7 +830,7 @@ document.addEventListener("change", e => {
     if (it) { it.done = e.target.checked; odevlerCiz(); acOzetCiz(); kaydet(); return; }
   }
   else return;
-  ciz();
+  veriDegisti();
 });
 
 document.addEventListener("input", e => {
@@ -842,9 +869,7 @@ function adDegistir(e) {
     const yeni = giris.value.trim();
     if (kaydetsin && yeni && yeni !== item[alan]) {
       item[alan] = yeni;
-      kaydet();
-      ciz();
-      if (el.dataset.list === "tasks") { gorevlerCiz(); kanbanCiz(); }
+      veriDegisti();
     } else {
       el.innerHTML = eski;
     }
@@ -1036,7 +1061,7 @@ document.addEventListener("submit", e => {
       S.pomo.sound = v.sound || "on";
       S.pomo.auto = v.auto || "off";
       if (!pomo.calisiyor) { pomo.toplam = pomoSure(pomo.mod); pomo.kalan = pomo.toplam; }
-      pomoRender();
+      if (aktifView !== "home") pomoRender();
       break;
     }
     default: return;
@@ -1050,7 +1075,7 @@ document.addEventListener("submit", e => {
   f.reset();
   const parentDlg = f.closest("dialog");
   if (parentDlg && AUTOCLOSE.includes(parentDlg.id)) parentDlg.close();
-  ciz();
+  veriDegisti();
 });
 
 // Sadece gerçekten diyalogun DIŞINA (arka plana) tıklanınca kapat. Eskiden diyalog içindeki

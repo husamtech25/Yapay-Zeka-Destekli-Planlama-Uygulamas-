@@ -174,6 +174,9 @@ function basla() {
   h.data = veriOnar(h.data, h.tur, h.ad);
   if (!gecerli(h.data)) h.data = yeniVeri(h.tur, h.ad);
   S = h.data;
+  if (bulutHesabiMi(db.aktif) && !h.senkronTaban && h.senkronOzet && !yerelDegisiklikVar()) {
+    h.senkronTaban = JSON.parse(JSON.stringify(S));
+  }
 
   pomo.mod = "focus";
   pomo.toplam = pomoSure("focus");
@@ -190,10 +193,9 @@ function basla() {
   if ($("auth")) $("auth").hidden = true;
   modUygula();
   demoSeritCiz();
-  goView("home");
-  ciz();
+  gorunumSec("home");
   otomatikBildirimler();
-  bildirimRozetiGuncelle();
+  ciz();
 }
 
 async function cikis(mesaj) {
@@ -202,9 +204,12 @@ async function cikis(mesaj) {
   if (bulutId && S) {
     // Önce bekleyen değişiklikleri buluta gönder; oturum kapandıktan sonra gönderilemezler
     dbYaz();
-    bulutKaydetHemen();
-    if (bulutHazir() && !mesaj) {
-      const gitti = await window.AYVEX_BULUT.bekleyenleriGonder();
+    const kayit = bulutKaydetHemen();
+    if (!mesaj) {
+      const gitti = bulutHazir() && await Promise.race([
+        kayit.then(() => window.AYVEX_BULUT.bekleyenleriGonder()),
+        new Promise(coz => setTimeout(() => coz(false), 4000))
+      ]) && !yerelDegisiklikVar();
       if (!gitti && !await onayIste({ baslik: ceviri("m.yine_de_cikilsin_mi", null, "Yine de çıkılsın mı?"), mesaj: ceviri("m.bazi_degisiklikler_henuz_buluta_gond", null, "Bazı değişiklikler henüz buluta gönderilemedi (internet bağlantısı olmayabilir). Gönderilmemiş değişiklikler kaybolabilir."), onay: ceviri("m.cikis_yap", null, "Çıkış yap"), tehlikeli: true })) return;
     }
   }

@@ -6,11 +6,11 @@
 // 2) Bildirime tıklanınca açık uygulama sekmesine geçilir (yoksa yeni sekme açılır).
 // Kullanıcı verisi burada tutulmaz; veri tarayıcıda (localStorage) ve Firestore'da.
 // =====================================================================
-const ONBELLEK = "ayvex-v6"; // v3: dashboard.js js/ altına bölündü; v4: istatistik.js; v5: dil.js; v6: sahne3d.js (Three.js)
+const ONBELLEK = "ayvex-v7"; // v3: dashboard.js js/ altına bölündü; v4: istatistik.js; v5: dil.js; v6: sahne3d.js (Three.js); v7: gorunum.js
 // Uygulama kodu index.html'deki sırayla js/ altında; yeni dosya eklenirse buraya da eklenmeli (test kontrol eder)
 const KABUK = ["./", "index.html", "dashboard.css", "bulut.js", "sahne3d.js", "manifest.webmanifest",
   "js/dil.js", "js/temel.js", "js/bulut-giris.js", "js/arayuz.js", "js/pomodoro.js", "js/ogrenci.js", "js/is-modu.js",
-  "js/gorevler.js", "js/ekranlar.js", "js/kolayliklar.js", "js/istatistik.js", "js/olaylar.js", "js/acilis.js",
+  "js/gorevler.js", "js/ekranlar.js", "js/kolayliklar.js", "js/istatistik.js", "js/gorunum.js", "js/olaylar.js", "js/acilis.js",
   "assets/ayvex-logo.webp", "assets/icon-192.png"];
 
 self.addEventListener("install", e => {

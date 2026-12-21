@@ -19,8 +19,12 @@ let bulutZamani = null;
 // buluttan ilk veri gelene kadar buluttaki durumu bilmiyoruz.
 let sonBulutVerisi = null;
 
-// Kısa özet (FNV-1a + uzunluk): verinin tamamını ikinci kez saklamadan "son senkrondan beri
-// değişti mi?" sorusunu cevaplamak için. Hesapta (db.users[...].senkronOzet) saklanır.
+// Ham sunucu değeri işlem sırasında karşılaştırılır. Onarılmış taban birleştirmede kullanılır.
+let sunucuMetni = null;
+let yazim = null;
+let kayitHatasi = "";
+let bekleyenUzak = null;
+
 function metinOzeti(s) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
@@ -28,7 +32,11 @@ function metinOzeti(s) {
 }
 function senkronIsaretle(veri) {
   const h = db.users[db.aktif];
-  if (h) { h.senkronOzet = metinOzeti(veri); dbYaz(); }
+  if (h) {
+    h.senkronOzet = metinOzeti(veri);
+    h.senkronTaban = JSON.parse(veri);
+    dbYaz();
+  }
 }
 // Bu cihazda buluta henüz gönderilmemiş GERÇEK bir değişiklik var mı? (Sadece ekranın yeniden
 // çizilmesi ya da kaydet() çağrılması değişiklik sayılmaz.) Buluttaki durum henüz bilinmiyorsa
@@ -63,43 +71,101 @@ function ilkSenkronBirlestir(yerel, uzak) {
   return uzak;
 }
 
+// Ortak tabana göre sadece değişen alanları uygula. Aynı alan çakışırsa
+// yerel değer öncelikli. Bir cihazın kaldırdığı paylaşımı geri açma.
+function degisiklikleriBirlestir(taban, yerel, uzak) {
+  const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (ayni(yerel, taban)) return uzak;
+  if (ayni(uzak, taban) || ayni(yerel, uzak)) return yerel;
+  if (Array.isArray(yerel) && Array.isArray(uzak) && Array.isArray(taban ?? [])) {
+    const kimlik = x => x?.id || x?.uid;
+    const dizin = liste => new Map(liste.map(x => [kimlik(x), x]));
+    const once = dizin(taban || []), burasi = dizin(yerel), orasi = dizin(uzak);
+    if ([once, burasi, orasi].some(m => m.has(undefined))) return yerel;
+    const sonuc = [];
+    for (const id of new Set([...orasi.keys(), ...burasi.keys()])) {
+      if (once.has(id) && (!burasi.has(id) || !orasi.has(id))) continue;
+      const kayit = degisiklikleriBirlestir(once.get(id), burasi.get(id), orasi.get(id));
+      if (kayit) sonuc.push(kayit);
+    }
+    return sonuc;
+  }
+  const nesne = x => x && typeof x === "object" && !Array.isArray(x);
+  if (nesne(yerel) && nesne(uzak) && (taban === undefined || nesne(taban))) {
+    const sonuc = {};
+    for (const k of new Set([...Object.keys(uzak), ...Object.keys(yerel)])) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+      const deger = degisiklikleriBirlestir(taban?.[k], yerel[k], uzak[k]);
+      if (deger !== undefined) sonuc[k] = deger;
+    }
+    return sonuc;
+  }
+  return yerel;
+}
+
 function bulutKaydetPlanla() {
   if (!S || !bulutHesabiMi(db.aktif)) return;
   clearTimeout(bulutZamani);
   bulutZamani = setTimeout(bulutKaydetHemen, 1500);
   bulutDurumCiz();
 }
-function bulutKaydetHemen() {
+async function bulutKaydetHemen() {
   clearTimeout(bulutZamani);
   bulutZamani = null;
   if (!S || !bulutHesabiMi(db.aktif) || !bulutHazir()) return;
+  if (yazim) return yazim;
   const veri = JSON.stringify(S);
-  if (veri === sonBulutVerisi) return; // değişiklik yok
-  // Sayfa yeni açıldı ve buluttan henüz veri gelmedi: buluttaki durumu bilmeden yazma. Buluttan
-  // ilk veri gelince bu cihazdaki değişiklikler onunla birleştirilip gönderilir (uzakVeriyiUygula).
-  // (Eskiden açılışta bu cihazdaki ESKİ kopya buluta yazılıyor, başka cihazdan, ör. telefondan
-  // eklenen görevleri siliyordu.)
-  if (sonBulutVerisi === null) { bulutDurumCiz(); return; }
-  sonBulutVerisi = veri;
-  const h = db.users[db.aktif];
-  window.AYVEX_BULUT.kaydet(bulutUid(db.aktif), { veri, ad: S.name, tur: S.mode });
-  senkronIsaretle(veri);
-  if (h) h.guncel = Date.now();
+  if (veri === sonBulutVerisi) kayitHatasi = "";
+  if (veri === sonBulutVerisi || sonBulutVerisi === null) {
+    bulutDurumCiz();
+    return;
+  }
+  const hesap = db.aktif, h = db.users[hesap];
+  kayitHatasi = "";
+  if (kaydetZamani || yerelKayitHatasi) dbYaz();
+  const islem = async () => {
+    try {
+      const sonuc = await window.AYVEX_BULUT.kaydet(bulutUid(hesap), {
+        veri, ad: S.name, tur: S.mode, beklenen: sunucuMetni
+      });
+      if (!S || db.users[db.aktif] !== h) return;
+      if (sonuc?.cakisma) {
+        bekleyenUzak = sonuc.cakisma;
+        return;
+      }
+      sunucuMetni = sonBulutVerisi = veri;
+      h.guncel = Date.now();
+      senkronIsaretle(veri);
+      if (JSON.stringify(S) === veri) paylasimlariGuncelle();
+    } catch (e) {
+      kayitHatasi = ceviri("m.kayit_hatasi", null, "Buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene.");
+    }
+  };
+  yazim = islem();
   bulutDurumCiz();
-  paylasimlariGuncelle();
+  await yazim;
+  yazim = null;
+  if (!S || db.users[db.aktif] !== h) return;
+  const uzak = bekleyenUzak;
+  bekleyenUzak = null;
+  if (uzak && uzak !== sunucuMetni) uzakVeriyiUygula(uzak);
+  if (yerelDegisiklikVar() && (!kayitHatasi || JSON.stringify(S) !== veri)) bulutKaydetPlanla();
+  bulutDurumCiz();
 }
+window.addEventListener("online", bulutKaydetPlanla);
 
 // ================= PROJE PAYLAŞIMI (salt okunur bağlantı) =================
 // Paylaşılan projenin özeti ayrı bir Firestore belgesine yazılır; hesabın geri kalanı paylaşılmaz.
 const sonPaylasim = {}; // paylasimId → son yazılan JSON (değişmediyse tekrar yazma)
-function projePaylasimVerisi(p) {
-  const il = projeIlerleme(p);
+function projePaylasimVerisi(p, grup) {
+  if (!grup) grup = projeKayitlariniGrupla(true)(p.id);
+  const il = projeIlerleme(p, grup);
   return JSON.stringify({
     ad: p.ad, durum: p.durum, oncelik: p.oncelik, bas: p.bas || "", bitis: p.bitis || "", ekip: p.ekip || "",
     ilerleme: il.yuzde,
-    gorevler: S.tasks.filter(t => t.proje === p.id).map(t => ({ t: t.t, done: !!t.done, son: t.son || "", p: gorevOncelik(t.p) })),
-    isler: S.sprintIsleri.filter(s => s.proje === p.id && !s.arsiv).map(s => ({ baslik: s.baslik, durum: s.durum, puan: s.puan })),
-    toplantilar: S.toplantilar.filter(t => t.proje === p.id).map(t => ({ baslik: t.baslik, tarih: t.tarih, saat: t.saat })),
+    gorevler: grup.gorevler.map(t => ({ t: t.t, done: !!t.done, son: t.son || "", p: gorevOncelik(t.p) })),
+    isler: grup.isler.filter(s => !s.arsiv).map(s => ({ baslik: s.baslik, durum: s.durum, puan: s.puan })),
+    toplantilar: grup.toplantilar.map(t => ({ baslik: t.baslik, tarih: t.tarih, saat: t.saat })),
   });
 }
 function paylasimLinki(id) { return `${location.origin}${location.pathname}?paylasim=${encodeURIComponent(id)}`; }
@@ -113,11 +179,16 @@ function aktifPaylasimIdleri() {
 }
 function paylasimlariGuncelle() {
   if (!S || !bulutHesabiMi(db.aktif) || !window.AYVEX_BULUT || !window.AYVEX_BULUT.paylasimYaz) return;
-  (S.projeler || []).filter(p => p.paylasimId).forEach(p => {
-    const veri = projePaylasimVerisi(p);
+  const paylasilan = S.projeler.filter(p => p.paylasimId);
+  if (!paylasilan.length) return;
+  const grup = projeKayitlariniGrupla(true);
+  paylasilan.forEach(p => {
+    const veri = projePaylasimVerisi(p, grup(p.id));
     if (sonPaylasim[p.paylasimId] === veri) return;
-    sonPaylasim[p.paylasimId] = veri;
-    window.AYVEX_BULUT.paylasimYaz(p.paylasimId, { baslik: p.ad, veri }).catch(e => console.warn("[AYVEX] paylaşım güncellenemedi:", e));
+    const id = p.paylasimId;
+    window.AYVEX_BULUT.paylasimYaz(id, { baslik: p.ad, veri }, true)
+      .then(() => { sonPaylasim[id] = veri; })
+      .catch(() => bilgiGoster(ceviri("m.paylasim_hata", null, "Paylaşım güncellenemedi. Bağlantıyı kontrol et.")));
   });
 }
 function paylasimKutusu(p) {
@@ -146,8 +217,14 @@ document.addEventListener("click", async e => {
   t.disabled = true;
   try {
     if (t.id === "paylasProje") {
-      if (!p.paylasimId) p.paylasimId = window.AYVEX_BULUT.paylasimIdUret();
-      await projePaylas(p);
+      if (p.paylasimId) { paylasimKutusu(p); return; }
+      const id = window.AYVEX_BULUT.paylasimIdUret();
+      await projePaylas({ ...p, paylasimId: id });
+      if (!S || bul("projeler", p.id) !== p) {
+        await window.AYVEX_BULUT.paylasimSil(id);
+        return;
+      }
+      p.paylasimId = id;
       kaydet();
       paylasimKutusu(p);
       bilgiGoster(ceviri("m.paylasim_baglantisi_hazir", null, "Paylaşım bağlantısı hazır."));
@@ -220,47 +297,54 @@ function bulutDurumCiz() {
   const bulutta = bulutHesabiMi(db.aktif);
   el.hidden = !bulutta;
   if (!bulutta) return;
-  const d = bulutDurumu;
-  el.className = "bulut-durum" + (d.hata ? " hata" : d.bekleyen || bulutZamani ? " bekliyor" : " tamam");
+  const d = { ...bulutDurumu, hata: kayitHatasi || bulutDurumu.hata,
+    bekleyen: yazim || bulutZamani || bulutDurumu.bekleyen || (sonBulutVerisi !== null && yerelDegisiklikVar()) };
+  el.className = "bulut-durum" + (d.hata ? " hata" : d.bekleyen ? " bekliyor" : " tamam");
   el.textContent = d.hata ? `⚠️ ${d.hata}`
     : d.cevrimdisi ? ceviri("m.cevrimdisi_degisiklikler_baglanti_ge", null, "📴 Çevrimdışı: değişiklikler bağlantı gelince gönderilecek")
     : sonBulutVerisi === null ? ceviri("m.bulutla_esitleniyor", null, "⏳ Bulutla eşitleniyor…")
-    : d.bekleyen || bulutZamani ? ceviri("m.buluta_kaydediliyor", null, "⏳ Buluta kaydediliyor…")
+    : d.bekleyen ? ceviri("m.buluta_kaydediliyor", null, "⏳ Buluta kaydediliyor…")
     : ceviri("m.tum_degisiklikler_buluta_kaydedildi", null, "☁️ Tüm değişiklikler buluta kaydedildi");
 }
 
 // Uzak veriyi (başka cihazdan gelen) mevcut hesaba uygula
 function uzakVeriyiUygula(veriMetni) {
   if (!bulutHesabiMi(db.aktif)) return;
+  if (yazim) {
+    if (veriMetni !== sunucuMetni) bekleyenUzak = veriMetni;
+    return;
+  }
+  if (veriMetni === sunucuMetni && sonBulutVerisi !== null) {
+    if (yerelDegisiklikVar()) bulutKaydetPlanla();
+    return;
+  }
   let v;
   try { v = JSON.parse(veriMetni); } catch (e) { return; }
   const h = db.users[db.aktif];
   v = veriOnar(v, h.tur, h.ad);
   if (!gecerli(v)) return;
-  // Bu cihazda henüz gönderilmemiş GERÇEK bir değişiklik varsa onu ezmeyelim; bizim yazmamız
-  // kazanır. Sadece kayıt zamanlayıcısı kurulu diye (ör. ekran yeniden çizildi) gelen veriyi yok
-  // saymak, başka cihazdan gelen değişikliği kalıcı olarak kaybettiriyordu.
-  // Bu sayfa açıldıktan sonra buluttan gelen İLK veri: bu cihazdaki değişiklikler (açılıştan önce
-  // çevrimdışıyken ya da ilk veri gelene kadar yapılanlar) kaybolmasın diye birleştirilir.
-  const ilkVeri = sonBulutVerisi === null;
-  if (!ilkVeri && bulutZamani && yerelDegisiklikVar()) return;
-  const birlestir = ilkVeri && S && yerelDegisiklikVar();
+  const birlestir = S && yerelDegisiklikVar();
   clearTimeout(bulutZamani);
   bulutZamani = null;
-  // Onarılmış (normalize edilmiş) hali bilinen bulut durumu say: aynısını geri yazmayalım
   const bulutHali = JSON.stringify(v);
-  if (birlestir) v = veriOnar(ilkSenkronBirlestir(S, v), h.tur, h.ad) || v;
-  // Gelen veri bu cihazdaki kayıtları kaldıracaksa önce şimdiki hali yedekle (Ayarlar > Otomatik yedekler)
-  else if (S && kaldirilacakKayitSayisi(S, v) > 0) otomatikYedekAl("senkron", S);
-  h.data = v; h.tur = v.mode;
-  S = v;
+  if (birlestir) {
+    const taban = h.senkronTaban || (sonBulutVerisi ? JSON.parse(sonBulutVerisi) : null);
+    const sonuc = taban ? degisiklikleriBirlestir(taban, S, v) : ilkSenkronBirlestir(S, v);
+    v = veriOnar(sonuc, h.tur, h.ad);
+  }
+  if (S && kaldirilacakKayitSayisi(S, v) > 0) otomatikYedekAl("senkron", S);
+  const eskiSure = pomoSure(pomo.mod);
+  h.data = S = v;
+  h.tur = v.mode;
+  sunucuMetni = veriMetni;
   sonBulutVerisi = bulutHali;
   senkronIsaretle(bulutHali);
-  // Birleştirmede yerel kayıt eklendiyse buluta da gönderilsin (ciz() kaydet() çağırır)
-  pomoAyarlaraGoreSifirla();
+  if (eskiSure !== pomoSure(pomo.mod)) pomoAyarlaraGoreSifirla();
   modUygula();
-  goView(aktifView);
+  gorunumSec(aktifView);
+  otomatikBildirimler();
   ciz();
+  if (yerelDegisiklikVar()) bulutKaydetPlanla();
 }
 
 // Google girişinden sonra hesabı aç (gerekirse yerel veriyi aktarma seçeneği sun)
@@ -298,7 +382,7 @@ async function oturumAcIc(sonuc) {
     try { veri = JSON.parse(uzak.veri); } catch (e) { veri = null; }
     veri = veriOnar(veri, uzak.tur, uzak.ad || kullanici.ad);
     if (!gecerli(veri)) { msg(ceviri("m.buluttaki_veri_okunamadi_yedekten_ge", null, "Buluttaki veri okunamadı. Yedekten geri yükleyebilirsin.")); veri = yeniVeri(uzak.tur || "student", kullanici.ad); }
-    sonBulutVerisi = uzak.veri;
+    sunucuMetni = uzak.veri;
   } else {
     // İlk giriş: bu cihazdaki yerel hesaplardan biri aktarılabilir ya da sıfırdan başlanır.
     // E-posta ile kayıtta mod zaten seçildiyse ve aktarılacak yerel hesap yoksa tekrar sorulmaz.
@@ -313,13 +397,15 @@ async function oturumAcIc(sonuc) {
     } else {
       veri = yeniVeri(secim.tur, kullanici.ad || "Kullanıcı");
     }
-    sonBulutVerisi = ""; // bulut boş olduğu biliniyor: ilk kayıt hemen gönderilsin
+    sunucuMetni = null; sonBulutVerisi = ""; // bulut boş olduğu biliniyor: ilk kayıt hemen gönderilsin
   }
   db.users[id] = { ad: kullanici.ad || veri.name, email: kullanici.email, saglayici: kullanici.saglayici, tur: veri.mode, bulut: true, data: veri };
   db.aktif = id;
   // Buluttan okunan veri bu cihazın bildiği son bulut durumu (onarılmış haliyle)
-  if (uzak && typeof uzak.veri === "string") { sonBulutVerisi = JSON.stringify(veri); db.users[id].senkronOzet = metinOzeti(sonBulutVerisi); }
-  dbYaz();
+  if (uzak && typeof uzak.veri === "string") {
+    sonBulutVerisi = JSON.stringify(veri);
+    senkronIsaretle(sonBulutVerisi);
+  } else dbYaz();
   msg("");
   basla();
   bulutKaydetHemen();
@@ -386,6 +472,17 @@ window.AYVEX = {
   googleGirisSonucu: sonuc => { if (!PAYLASIM_ID) googleOturumAc(sonuc); },
   // Yönlendirmeli girişten kullanıcı olmadan dönüldüyse (vazgeçti / hata) bekleme göstergesini kapat
   googleBeklemeBitti: () => googleBekliyor(false),
+  bulutBos() {
+    if (!S || !bulutHesabiMi(db.aktif) || PAYLASIM_ID || yazim) return;
+    if (db.users[db.aktif].senkronOzet) {
+      kayitHatasi = ceviri("m.bulut_yok", null, "Bulut kaydı bulunamadı. Yerel verilerini yedekle.");
+      bulutDurumCiz();
+      return;
+    }
+    sunucuMetni = null;
+    sonBulutVerisi = "";
+    bulutKaydetPlanla();
+  },
   uzakVeriGeldi: veri => { if (!PAYLASIM_ID) uzakVeriyiUygula(veri); },
   bulutDurum(d) { bulutDurumu = d || {}; bulutDurumCiz(); },
 };

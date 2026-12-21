@@ -68,21 +68,21 @@ test("açık uygulama: sadece ekran çizildi diye (gerçek değişiklik yok) gel
   const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "A")] });
   uzakGonder([gorev("A", "A"), gorev("B", "B")]);
   assert.deepEqual(gorevler(), ["A", "B"]);
-  js(`ciz(); kaydet();`); // zamanlayıcı kurulur ama değişiklik yok
+  js(`ciz(); kaydet();`);
   uzakGonder([gorev("A", "A"), gorev("B", "B"), gorev("D", "D")]);
   assert.deepEqual(gorevler(), ["A", "B", "D"], "İkinci telefon görevi de gelmeli");
   js(`bulutKaydetHemen()`);
   assert.deepEqual(yazilan, [], "Aynı veriyi geri yazmaya gerek yok");
 });
 
-test("açık uygulama: bu cihazda gönderilmemiş gerçek değişiklik varsa o kazanır (son yazan kazanır)", () => {
+test("açık uygulama: iki cihazın eklediği farklı görevler korunur", () => {
   const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "A")] });
   uzakGonder([gorev("A", "A")]);
   js(`S.tasks.push(${JSON.stringify(gorev("P", "PC'de yeni"))}); kaydet();`);
   uzakGonder([gorev("A", "A"), gorev("T", "Telefonda yeni")]);
-  assert.deepEqual(gorevler(), ["A", "P"], "Yazılmakta olan yerel değişiklik ezilmez");
+  assert.deepEqual(gorevler(), ["A", "T", "P"]);
   js(`bulutKaydetHemen()`);
-  assert.deepEqual(yazilan, [["A", "P"]]);
+  assert.deepEqual(yazilan, [["A", "T", "P"]]);
 });
 
 test("eski sürümden kalan hesap (senkron özeti yok): açılışta eski kopya yazılmaz, bulut beklenir", () => {
@@ -95,14 +95,131 @@ test("eski sürümden kalan hesap (senkron özeti yok): açılışta eski kopya 
   assert.ok(js(`!!db.users["g:u1"].senkronOzet`), "Buluttan veri gelince özet saklanır");
 });
 
-test("eski sürümden kalan hesap: ilk senkronda bulutta olmayan yerel görevler kaybolmaz, buluta gönderilir", () => {
+test("eski sürümden kalan hesap: ilk senkronda bulutta olmayan yerel görevler kaybolmaz, buluta gönderilir", async () => {
   const { js, yazilan, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [gorev("A", "A"), gorev("X", "Telefonda kalan")], senkronlu: false });
   js(`window.AYVEX.authDegisti({ uid: "u1" })`);
   uzakGonder([gorev("A", "A"), gorev("B", "Bilgisayardan")]);
   assert.deepEqual(gorevler(), ["A", "B", "X"], "Bulut + bulutta olmayan yerel görev");
-  js(`bulutKaydetHemen()`);
+  await js(`bulutKaydetHemen()`);
   assert.deepEqual(yazilan, [["A", "B", "X"]], "Birleşmiş hali buluta gider");
   // İkinci senkron artık normal: bulut geçerli, birleştirme yok
   uzakGonder([gorev("A", "A")]);
   assert.deepEqual(gorevler(), ["A"]);
+});
+
+test("yeniden açılışta çevrimdışı düzenleme, silme ve uzak ekleme korunur", () => {
+  const { js, uzakGonder, gorevler } = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","eski"), gorev("B","sil")]);
+  js('S.tasks[0].t="yeni"; S.tasks.pop(); dbYaz(); sonBulutVerisi=null;');
+  uzakGonder([gorev("A","eski"), gorev("B","sil"), gorev("C","telefon")]);
+  assert.deepEqual(gorevler(), ["A","C"]);
+  assert.equal(js("S.tasks[0].t"), "yeni");
+});
+
+test("onay beklerken kayıt başarılı görünmez, ret sonrası tekrar gönderilebilir", async () => {
+  const { js, w, uzakGonder } = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","eski")]);
+  let reddet;
+  w.AYVEX_BULUT.kaydet = () => new Promise((_, reject) => { reddet = reject; });
+  const islem = js('S.tasks[0].t="yeni"; bulutKaydetHemen()');
+  assert.match(js('$("bulutDurum").textContent'), /kaydediliyor/);
+  reddet(new Error("ret"));
+  await islem;
+  assert.ok(js("yerelDegisiklikVar()"));
+  assert.match(js('$("bulutDurum").textContent'), /kaydedilemedi/);
+  w.AYVEX_BULUT.kaydet = async () => true;
+  await js("bulutKaydetHemen()");
+  assert.equal(js("yerelDegisiklikVar()"), false);
+});
+
+test("duraklatılmış Pomodoro uzak görev gelince sıfırlanmaz", () => {
+  const { js, uzakGonder } = bulutluAc({ yerelGorevler: [] });
+  js("pomo.kalan=420");
+  uzakGonder([gorev("A","telefon")]);
+  assert.equal(js("pomo.kalan"), 420);
+});
+
+test("yerel depolama hatası kullanıcıya gösterilir", () => {
+  const { js } = uygulamaYukle();
+  js('Storage.prototype.setItem=()=>{throw Error("kota")}; dbYaz()');
+  assert.match(js('$("toastMetin").textContent'), /cihaza kaydedilemedi/);
+});
+
+test("paylaşım silinemezse proje korunur, başarılı silmeyi geri almak bağlantıyı açmaz", async () => {
+  const { js, w } = bulutluAc({ yerelGorevler: [] });
+  js('S.projeler=[{id:"P",ad:"Proje",paylasimId:"link"}]');
+  w.AYVEX_BULUT.paylasimSil = async () => { throw Error("ret"); };
+  await js('kayitSilGeriAl("projeler","P")');
+  assert.equal(js("S.projeler.length"), 1);
+  let silinen;
+  w.AYVEX_BULUT.paylasimSil = async id => { silinen=id; };
+  await js('kayitSilGeriAl("projeler","P")');
+  assert.equal(silinen,"link");
+  assert.equal(js("S.projeler.length"), 0);
+  assert.equal(js("geriAlVerisi.yedek.kayit.paylasimId"), undefined);
+});
+
+test("işlem çakışmasında aynı görevin farklı alanları korunur ve yeni tabanla gönderilir", async () => {
+  const { js, w, uzakGonder } = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","ilk")]);
+  const uzak = JSON.parse(js("JSON.stringify(S)"));
+  uzak.tasks[0].p = "high";
+  const cakisma = JSON.stringify(uzak);
+  w.AYVEX_BULUT.kaydet = async () => ({ cakisma });
+  await js('S.tasks[0].t="yerel"; bulutKaydetHemen()');
+  assert.equal(js('S.tasks[0].p'), "high");
+  assert.equal(js('S.tasks[0].t'), "yerel");
+  let yazilan;
+  w.AYVEX_BULUT.kaydet = async (_, o) => { yazilan = o; };
+  await js('bulutKaydetHemen()');
+  assert.equal(yazilan.beklenen, cakisma);
+  assert.equal(JSON.parse(yazilan.veri).tasks[0].t, "yerel");
+  assert.equal(js('yerelDegisiklikVar()'), false);
+});
+
+test("kayıt sürerken yapılan ikinci düzenleme ilk onayla kaydedilmiş sayılmaz", async () => {
+  const { js, w, uzakGonder } = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","ilk")]);
+  let onay;
+  w.AYVEX_BULUT.kaydet = () => new Promise(coz => { onay = coz; });
+  const islem = js('S.tasks[0].t="ikinci"; bulutKaydetHemen()');
+  js('S.tasks[0].t="son"; kaydet()');
+  onay();
+  await islem;
+  assert.ok(js('yerelDegisiklikVar()'));
+  assert.equal(js('db.users[db.aktif].senkronTaban.tasks[0].t'), "ikinci");
+  assert.equal(js('S.tasks[0].t'), "son");
+});
+
+test("kayıt reddedilince çıkış iptali yerel veriyi korur", async () => {
+  const { js, w, uzakGonder } = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","ilk")]);
+  w.AYVEX_BULUT.kaydet = async () => { throw Error("ret"); };
+  await js('let soruldu=false; onayIste=async()=>{soruldu=true; return false}; S.tasks[0].t="son"; cikis()');
+  assert.ok(js("soruldu"));
+  assert.equal(js("S.tasks[0].t"), "son");
+});
+
+test("yedek yükleme bağlantı kapatma iptaline uyar ve eski bağlantıyı canlandırmaz", async () => {
+  const { js, w } = bulutluAc({ yerelGorevler: [] });
+  js('S.projeler=[{id:"P",ad:"Proje",paylasimId:"aktif"}]; const kopya=JSON.parse(JSON.stringify(S)); kopya.projeler[0].paylasimId="eski"');
+  let silinen;
+  w.AYVEX_BULUT.paylasimSil = async ids => { silinen = Array.from(ids); };
+  assert.equal(await js('onayIste=async()=>false; veriyiGeriYukle(kopya)'), false);
+  assert.equal(silinen, undefined);
+  assert.equal(await js('onayIste=async()=>true; veriyiGeriYukle(kopya)'), true);
+  assert.deepEqual(silinen, ["aktif"]);
+  assert.equal(js("S.projeler[0].paylasimId"), undefined);
+});
+
+test("aynı Firestore bildirimi tekrar gelirse tekrar onarma, çizim veya kayıt yapılmaz", () => {
+  const {js, uzakGonder} = bulutluAc({ yerelGorevler: [] });
+  uzakGonder([gorev("A","Plan")]);
+  js(`let onarim = 0, cizim = 0, planlama = 0;
+      const onar = veriOnar;
+      veriOnar = (...a) => { onarim++; return onar(...a); };
+      ciz = () => cizim++;
+      bulutKaydetPlanla = () => planlama++;
+      window.AYVEX.uzakVeriGeldi(sunucuMetni);`);
+  assert.equal(js("onarim + cizim + planlama"), 0);
 });

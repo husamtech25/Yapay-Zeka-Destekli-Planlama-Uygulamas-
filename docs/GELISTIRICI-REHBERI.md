@@ -84,7 +84,7 @@ Bu profil sadece o tarayıcının `localStorage`'ında durur, buluta gitmez. Say
 ```
 index.html ──► dashboard.css      (tüm stiller)
      │
-     ├──► js/*.js (13 klasik betik, defer,      Uygulamanın tamamı: veri, çizim, olaylar
+     ├──► js/*.js (14 klasik betik, defer,      Uygulamanın tamamı: veri, çizim, olaylar
      │          index.html'deki sırayla)
      │         ▲  window.AYVEX (geri çağrılar)
      │         │
@@ -100,7 +100,9 @@ manifest.webmanifest   Telefona / masaüstüne kurulum
 **Temel döngü:** Tüm uygulama durumu tek bir nesnede, `S`'de durur. Kullanıcı bir şey değiştirince kod `S`'yi günceller, sonra:
 
 1. `kaydet()` çağrılır: 150 ms sonra `localStorage`'a yazar, 1,5 sn sonra buluta gönderir (ikisi de debounce'lu).
-2. `ciz()` çağrılır: Ekranı `S`'den baştan çizer (her bölümün `...Ciz()` işlevini çağırır).
+2. `ciz()` üst çubuğu, ortak form seçeneklerini, küçük takvimi ve açık sayfayı günceller.
+
+Genel veri değişikliklerinde `veriDegisti()` bildirimleri kontrol eder ve bu iki adımı çalıştırır. Sayfa geçişlerinde `goView()`, arama sırasında `aktifSayfaCiz()` kullanılır. Ay değişince yalnızca görünür takvimler çizilir. Bu gezinme işlemleri kaydı tetiklemez.
 
 Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır. Bu yüzden kullanıcıdan gelen her metin `esc()` ile kaçışlanmalıdır (bkz. [Güvenlik](#11-güvenlik-ve-firestore-kuralları)).
 
@@ -111,7 +113,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 | Dosya | Satır | Görevi |
 |---|---|---|
 | `index.html` | ~1.580 | Tüm sayfalar (`.view`), pencereler (`<dialog>`), giriş ekranı, SVG simge tanımları. `<head>`'de iki küçük satır içi betik: eski adreslerden yönlendirme ve temanın çizimden önce uygulanması. |
-| `js/*.js` | ~6.050 (13 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 13 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
+| `js/*.js` | ~6.050 (14 dosya) | Uygulamanın tüm mantığı, sırayla yüklenen 14 klasik betik. Hangi dosyada ne var: [7.4](#74-dosyalar-ve-bölümler); özellik haritası: [8](#8-özellik-haritası-hangi-kod-nerede). |
 | `dashboard.css` | ~1.850 | Stiller. Renk değişkenleri en üstte; sonradan eklenen özelliklerin stilleri dosyanın sonuna bloklar halinde eklendi. |
 | `bulut.js` | ~315 | Firebase Auth + Firestore. Firestore kütüphanesi tembel yüklenir (bkz. [6](#6-giriş-ve-bulut-senkronizasyonu)). |
 | `sw.js` | ~70 | Service worker. |
@@ -173,10 +175,10 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 
 ### 6.2 Senkronizasyon
 
-- **Yazma:** `kaydet()` → `bulutKaydetPlanla()` (1,5 sn bekler) → `bulutKaydetHemen()` → `AYVEX_BULUT.kaydet()`. Değişiklik yoksa gönderilmez (`sonBulutVerisi` karşılaştırması). Sayfa kapanırken (`pagehide`) hemen gönderilir.
-- **Okuma:** `dinle(uid)` Firestore'daki belgeyi canlı dinler; başka cihazdan gelen değişiklik `uzakVeriyiUygula()` ile uygulanır. **Çakışma kuralı:** Bu cihazda henüz gönderilmemiş bir değişiklik varsa uzaktan gelen yok sayılır; son yazan kazanır. Alan bazlı birleştirme yoktur.
-- **Açılış ve "gerçek değişiklik":** `sonBulutVerisi` bu cihazın bildiği son bulut durumudur; sayfa açıldığında `null` (bilinmiyor), ilk girişte bulut boşsa `""`. Son başarılı senkronun özeti (`metinOzeti`) hesapta `senkronOzet` olarak saklanır. `yerelDegisiklikVar()` buna göre gönderilmemiş GERÇEK değişiklik olup olmadığını söyler. Açılışta yerel kopya değişmemişse buluta yazılmaz, buluttan gelen beklenir (eskiden açılışta eski kopya yazılıp başka cihazda eklenenler siliniyordu). Uzaktan gelen veri yalnızca gerçek yerel değişiklik varken yok sayılır; sadece `kaydet()`/`ciz()` çağrıldı diye yok sayılmaz. Testler: `tests/senkron.test.js`.
-- **Çevrimdışı:** Firestore kalıcı önbelleği (`persistentLocalCache`) yazmaları sıraya alır, bağlantı gelince gönderir.
+- **Yazma** 1,5 saniye sonra veya sayfa kapanırken denenir. Firestore işlemi sunucudaki ham metni beklenen sürümle karşılaştırır. Fark varsa güncel veri birleştirilir ve gerekirse tekrar yazılır. Yalnızca onaylanan sürüm kaydedildi sayılır.
+- **Çevrimdışı kullanım** sırasında güncel veri ve son onaylı kopya (`senkronTaban`) yerel depolamada tutulur. Sunucuya yeniden bağlanınca iki sürüm arasındaki farklar uzak veriye uygulanır. Tabanı olmayan eski hesaplarda ilk birleştirme yalnızca eksik kayıtları ekler.
+- **Çakışmalar** kimlikli listelerde kayıt ve alan düzeyinde çözülür. Silme düzenlemeye göre, aynı alandaki yerel düzenleme uzak düzenlemeye göre önceliklidir. Kimliksiz diziler bir bütün olarak ele alınır. Testler `tests/senkron.test.js` dosyasındadır.
+- **Paylaşım** proje silinmeden önce kapatılır. Geri alma eski bağlantıyı açmaz. Hesabı sıfırlamak veya yedek yüklemek mevcut bağlantıları kapatır. Otomatik güncellemeler silinmiş paylaşımı yeniden oluşturamaz.
 - **Tembel yükleme:** Firestore kütüphanesi (~440 KB) ilk ekranı yavaşlatmasın diye `firestore()` ile dinamik `import()` edilir. Ama girişte bekletmesin diye: cihazda bulut hesabı açıksa ya da yönlendirmeli girişten dönülüyorsa hemen; değilse giriş ekranı çizildikten sonra tarayıcı boştayken (`veritabaniOnYukle`) ve "Google ile devam et"e basılınca indirilir.
 
 ### 6.3 İki dosya arasındaki köprü
@@ -191,7 +193,7 @@ Sanal DOM yoktur; çizim, şablon metinleriyle `innerHTML` üzerinden yapılır.
 
 ### 7.1 Açılış
 
-Dosyanın en sonundaki `try { ... }` bloğu: giriş ekranını hazırlar; `?paylasim=` varsa salt okunur paylaşım sayfasını açar; `db.aktif` varsa `basla()` ile uygulamayı açar, yoksa giriş ekranını gösterir. `basla()` → `S`'yi yükler/onarır, `modUygula()`, `goView("home")`, `ciz()`.
+Dosyanın en sonundaki `try { ... }` bloğu: giriş ekranını hazırlar; `?paylasim=` varsa salt okunur paylaşım sayfasını açar; `db.aktif` varsa `basla()` ile uygulamayı açar, yoksa giriş ekranını gösterir. `basla()` → `S`'yi yükler/onarır, `modUygula()`, `gorunumSec("home")`, `otomatikBildirimler()`, `ciz()`.
 
 ### 7.2 Önemli global değişkenler ve yardımcılar
 
@@ -205,7 +207,8 @@ Dosyanın en sonundaki `try { ... }` bloğu: giriş ekranını hazırlar; `?payl
 | `uid()`, `guvenliId(id)` | Kimlik üretme ve doğrulama (`[A-Za-z0-9_-]`). |
 | `tarihKey(Date)`, `tarihOku("YYYY-MM-DD")`, `gunFarki(k)`, `gunEtiket(k)`, `saatDk("HH:MM")` | Tarih yardımcıları (yerel saatle). |
 | `bul(liste, id)` | `S[liste]` içinde kimliğe göre kayıt bulur. |
-| `kaydet()`, `ciz()` | Kaydet ve yeniden çiz. |
+| `veriDegisti()` | Bildirimleri denetle, kaydı planla ve görünümü yenile. |
+| `kaydet()`, `ciz()` | İlki kaydı planlar. İkincisi yalnızca ekranı günceller. |
 | `goView(v)`, `modUygula()` | Sayfa değiştir; moda göre etiketleri ayarla. |
 | `bilgiGoster(mesaj)`, `geriAlGoster(...)` | Alttaki kısa bildirim (toast); silmede "Geri al". Uzun mesaj daha uzun kalır. |
 | `kayitSilGeriAl(liste, id)` | Kaydı siler ve "Geri al" bildirimini gösterir. Tek kayıt silmede onay yerine bunu kullanın. |
@@ -228,13 +231,13 @@ Olaylar tek tek düğmelere değil, `document`'a bağlanır (event delegation). 
 | `data-act="del"` + `data-list` + `data-id` | Silme (+ Geri al). Diğer `data-act` değerleri: `task-toggle`, `task-start`, `task-done`, `ders-edit`, `proje-edit` ... | Genel `[data-act]` tıklama işleyicisi |
 | `data-rename` + `data-list` + `data-id` + `data-field` | Çift tıklayınca yerinde düzenleme. | `adDegistir()` |
 
-**Kritik kural:** Genel `[data-act]` tıklama işleyicisi en sonda `ciz()` çağırır ve ekranı yeniden çizer. Kendi işleyicisi olan bir eylem (alt görev, not hesaplayıcı, paylaşım gibi) eklerseniz, o işleyicinin başındaki **istisna listesine** eklemeniz gerekir. Aksi halde ekran yeniden çizilir ve odak kaybolur. Listeyi bulmak için `"nh-ekle", "nh-sil"` metnini arayın.
+Genel `[data-act]` işleyicisi yalnızca `mini`, `big`, `del` ve `apply` eylemlerini işler. Diğer eylemler kendi işleyicilerinde kalır.
 
 **Düzenleme pencereleri:** Proje, plan, toplantı, başvuru, kurs, kariyer hedefi için ortak düzenleme altyapısı `DUZENLE_DLG` sabitindedir (`kayitDuzenleAc(tip, id)`, `kayitGuncelle(liste, kayit)`). Yeni bir düzenlenebilir kayıt türü eklemek için oraya bir satır eklemek çoğu zaman yeterlidir.
 
 ### 7.4 Dosyalar ve bölümler
 
-Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
+Kod `js/` altında 14 dosyadadır. Hepsi **klasik betik** (modül değil) ve aynı genel kapsamı paylaşır: bir dosyada tanımlanan işlev ya da sabit diğerlerinde doğrudan kullanılır. `index.html` onları `defer` ile bu sırayla yükler:
 
 | Dosya | İçerik (`// ===== BÖLÜM =====` başlıkları) |
 |---|---|
@@ -246,9 +249,10 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | `ogrenci.js` | DERS PROGRAMI, AKADEMİK, KARİYER |
 | `is-modu.js` | İŞ PLANI, PROJELER, SPRINT, TOPLANTI, ÖNCELİKLİ İŞLER, İŞ MODU ÖZETİ |
 | `gorevler.js` | GÖREVLER (tekrar, alt görevler, Kanban) |
-| `ekranlar.js` | Not ortalaması, YKS, seri, Bugün ekranı, aylık rapor, hızlı ekle, haftalık özet, sınav geri sayımı, `ciz()` |
+| `ekranlar.js` | Not ortalaması, YKS, seri, Bugün ekranı, aylık rapor, hızlı ekle, haftalık özet, sınav geri sayımı |
 | `kolayliklar.js` | Otomatik yedek, genel arama, ders bağlantıları, geciken şeridi, hatırlatıcı, görev adından tarih, klavye kısayolları |
 | `istatistik.js` | İSTATİSTİKLER sayfası (`istatistikCiz`, kütüphanesiz çubuk grafikler) |
+| `gorunum.js` | Sayfa yönlendirme ve çizimi, takvimler, veri değişikliği sonrasında yenileme |
 | `olaylar.js` | Tıklama ve form olayları, ay gezinme, tema, yedekle/geri yükle, takvime aktar |
 | `acilis.js` | Giriş / çıkış ve açılış bloğu (`basla()`). **Her zaman en sonda.** |
 
@@ -262,8 +266,9 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 
 | Özellik | HTML | JS (bölüm / işlev) | CSS |
 |---|---|---|---|
-| Bugün kartı, seri, akış | `#v-home .bugun-kart` | BUGÜN EKRANI: `bugunCiz`, `bugunAkisi`; SERİ: `seriHesapla`, `aktifGunler` | `.bugun-*`, `.seri-chip` |
-| Hızlı ekle (+) | `#hizliEkle`, `#dlgGorev` | HIZLI EKLE: `hizliMenuAc`; menü öğeleri `data-open` kullanır | `.hizli-*` |
+| Ana sayfa düzeni | `#anaDuzenAc`, `#anaDuzenDlg`, `[data-ana]` | `gorunum.js` içinde `anaDuzenUygula`. Tercihler `localStorage` içinde `ayvex-ana-v1:<hesap>:<mod>` anahtarıyla saklanır. | `#anaDuzenListe` |
+| Bugün kartı, seri, akış | `#v-home .bugun-kart`, `.akis-kart` | BUGÜN EKRANI: `bugunCiz`, `bugunAkisi`; SERİ: `seriHesapla`, `aktifGunler` | `.bugun-*`, `.seri-chip` |
+| Hızlı ekle (+) | `.topbar #hizliEkle`, `#dlgGorev` | HIZLI EKLE: `hizliMenuAc`; menü öğeleri `data-open` kullanır | `.hizli-*` |
 | Aylık rapor | `#dlgRapor`, `#aylikRaporBtn` | AYLIK RAPOR: `aylikRaporCiz` | `.rapor-*` |
 | Görev listesi | `#v-tasks` | GÖREVLER: `gorevlerCiz`, `gorevSonEtiketi` | `.task-*` |
 | Tekrarlayan görev | form `select[name=tekrar]` | `gorevTamamla` → `tekrarUret`, `tekrarIleri`, `tekrarGeriAl` | |
@@ -277,7 +282,7 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | Haftalık özet | `.haftalik-ozet-card` | HAFTALIK ÖZET: `haftalikOzetCiz` | `.ozet-*` |
 | Projeler + paylaşım | `#v-proje`, `#dlgProje`, `#paylasimSayfa` | İŞ MODU: PROJELER; PROJE PAYLAŞIMI: `projePaylasimVerisi`, `paylasimSayfasiAc` | `.proje-*`, `.paylasim-*` |
 | Sprint, toplantılar, iş planı | `#v-sprint`, `#v-toplanti` | İŞ MODU bölümleri | |
-| Takvim | `#v-cal` | `ciz()` içindeki takvim kısmı, `gunListesi` | `.cal-*`, `.big-grid` |
+| Takvim | `#v-cal` | `miniTakvimCiz()`, `buyukTakvimCiz()`, `gunListesi` | `.cal-*`, `.big-grid` |
 | Takvime aktar (.ics) | Ayarlar `#takvimAktar` | TAKVİME AKTAR: `takvimDosyasi` | |
 | Tema | Ayarlar `[data-tema-sec]` | TEMA: `temaUygula`; ayrıca `<head>`'deki satır içi betik | `:root[data-tema="koyu"]` blokları |
 | Cihaz bildirimleri | Ayarlar `#sistemBildirimBtn` | SİSTEM BİLDİRİMLERİ: `sistemBildirimiGoster` | |
@@ -285,7 +290,7 @@ Kod `js/` altında 13 dosyadadır. Hepsi **klasik betik** (modül değil) ve ayn
 | Ders ↔ sınav/ödev bağlantısı | `#dersAdlari` (datalist), `#dersIliski` (ders penceresi) | DERS BAĞLANTILARI: `dersAdlari`, `derseAitMi` (ada göre, kelime olarak), `dersIliskileri`, `dersIliskiCiz`, kartta rozet `dersYakinSinav` | `.ders-iliski`, `.mdg-sinav` |
 | Dersi birden çok güne ekleme | `#dersEkGunler` (`name=ekGun`, sadece yeni derste) | submit `case "ders"` | `.ek-gun*` |
 | Geciken görevler şeridi | `[data-geciken]` (ana sayfa, Görevler) | GECİKEN GÖREVLER ŞERİDİ: `gecikenSeritCiz`, `gecikenleriTasi`; geri al `geriAl` içinde `tip: "toplu-son"` | `.geciken-serit` |
-| İstatistikler | `#v-istatistik` (menüde iki modda da) | İSTATİSTİKLER: `istatistikCiz` (sadece sayfa açıkken, `ciz()` içinden), `istDonemVerisi`, `istOturumlar`; dönem tercihi `localStorage` `ayvex-ist-donem` | `.ist-*` |
+| İstatistikler | `#v-istatistik` (menüde iki modda da) | İSTATİSTİKLER: `istatistikCiz` (sadece sayfa açıkken, `aktifSayfaCiz()` içinden), `istDonemVerisi`, `istOturumlar`; dönem tercihi `localStorage` `ayvex-ist-donem` | `.ist-*` |
 | Otomatik yedekler | Ayarlar `#yedeklerBtn`, `#dlgYedekler` | OTOMATİK YEDEK: `otomatikYedekAl` (kaydet → `otomatikYedekPlanla`, en fazla saatte bir), senkron öncesi `kaldirilacakKayitSayisi`, geri yükleme `veriyiGeriYukle` (elle yedekten yüklemeyle ortak; önce şimdiki hali yedekler) | `.yedek-*`, `.yo-*` |
 | Genel arama (üst çubuk) | `#q` (combobox), `#aramaSonuc` | GENEL ARAMA: `aramaSonuclari` (görev, ders, sınav, ödev, etkinlik; iş modunda proje, toplantı, sprint işi, plan), `aramaPaneliCiz`, `aramaSec` (sonucu açar, aramayı temizler). `q` ayrıca açık sayfadaki listeleri süzer. | `.arama-sonuc`, `.as-*` |
 | Profil resmi | `#profileDlg`: `#profilResimDosya`, `#profilResimGoogle`, `#profilResimKaldir` | `resimKucult` (canvas, kare kırpma), `avatarKutuCiz`, `profilResimBekleyen` (Kaydet'e kadar bekler), `googleFotografi` (`bulut.js` `kullaniciBilgi.foto`) | `.avatar-resim`, `.resimli` |
@@ -366,7 +371,7 @@ npm test              # node --test tests/
 ### 14.2 Yeni bir sayfa (view) eklemek
 1. `index.html` → `<main class="content">` içine `<div class="view" id="v-yeni">…</div>` ekleyin (moda özelse `menu-ogrenci`/`menu-is` sınıfını ekleyin).
 2. Yan menüye (`.side-nav`) ve gerekirse alt menüye (`.mobile-nav`) `data-view="yeni"` bağlantısı ekleyin.
-3. Çizim işlevini yazın ve `ciz()` içinden çağırın.
+3. Çizim işlevini yazın ve `gorunum.js` içinde `aktifSayfaCiz()` yönlendirmesine ekleyin.
 
 ### 14.3 Yeni bir pencere (dialog) eklemek
 1. `index.html` → `<dialog id="dlgYeni">` içinde `.dlg-head` (başlık + `data-dialog-close` X düğmesi) ve `<form data-form="yeni" class="dialog-form">…<div class="dialog-actions">…</div></form>` oluşturun.
@@ -374,7 +379,7 @@ npm test              # node --test tests/
 3. `submit` işleyicisine `case "yeni":` ekleyin; gönderimden sonra otomatik kapanması için `AUTOCLOSE` listesine `"dlgYeni"` ekleyin.
 
 ### 14.4 Kendi tıklama işleyicisi olan bir düğme eklemek
-`document.addEventListener("click", e => { const b = e.target.closest('[data-act="benim-eylem"]'); ... })` yazın ve `"benim-eylem"`'i genel `[data-act]` işleyicisinin istisna listesine ekleyin (bkz. [7.3](#73-olay-sistemi-en-önemli-kısım)).
+`document.addEventListener("click", e => { const b = e.target.closest('[data-act="benim-eylem"]'); ... })` yazın. Kullanıcı verisi değiştiyse `veriDegisti()` çağırın. Odak korunacaksa `kaydet()` çağırıp yalnızca ilgili alanı güncelleyin.
 
 ### 14.5 Kısa bir bildirim göstermek, onay istemek
 `bilgiGoster("Kaydedildi.")`. Form hatası için `alanHatasi(form, "alanAdi", "Mesaj")` kullanın.
@@ -413,7 +418,7 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 5. **Firestore kuralları:** Repoyu değiştirmek yetmez, konsola da yayınlanmalı.
 6. **`todayKey`:** Sayfa açılışında sabitlenir; uzun süre açık kalan sekmede gece yarısından sonra "bugün" eski kalır. Gerçek anın tarihi gerektiğinde `tarihKey(new Date())` kullanın.
 7. **Ekranı yeniden çizmek odağı kaybettirir:** Bir giriş kutusu yazılırken `ciz()` çağırmayın; sadece ilgili kısmı güncelleyin (not hesaplayıcı ve alt görevler böyle yapar).
-8. **Genel tıklama işleyicisinin istisna listesi:** Bkz. [7.3](#73-olay-sistemi-en-önemli-kısım).
+8. **Genel tıklama işleyicisinin desteklediği eylemler:** Bkz. [7.3](#73-olay-sistemi-en-önemli-kısım).
 9. **Yerel hesaplar kapalı:** `YEREL_GIRIS_AKTIF = false`. Açık kalmış eski yerel oturumlar açılışta kapatılır.
 10. **Alan adları:** Google girişi yalnızca `ayvex-7697a.firebaseapp.com`'da yönlendirmeyle çalışır. Yeni bir alan adı eklenirse Google Cloud Console'daki OAuth istemcisinin izinli dönüş adreslerine `https://<alan>/__/auth/handler` eklenmeli ve Firebase Authentication'ın yetkili alan adlarına eklenmeli.
 
@@ -421,8 +426,8 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 
 ## 16. Bilinen sınırlamalar ve olası sonraki adımlar
 
-- **Mimari:** Kod 13 dosyaya bölündü ama hâlâ genel kapsamda klasik betikler. İleride ES modüllerine (import/export) geçmek bağımlılıkları açık hale getirir; bunun için önce genel değişkenlerin (`S`, `db`, `q`, `view`…) bir yerde toplanması gerekir.
-- **Senkronizasyon:** Son yazan kazanır; iki cihazda aynı anda yapılan farklı değişikliklerden biri kaybolabilir.
+- **Mimari:** Kod 14 dosyaya bölündü ama hâlâ genel kapsamda klasik betikler. İleride ES modüllerine (import/export) geçmek bağımlılıkları açık hale getirir; bunun için önce genel değişkenlerin (`S`, `db`, `q`, `view`…) bir yerde toplanması gerekir.
+- **Senkronizasyon** aynı alan için iki farklı değeri birlikte tutmaz. Yerel taban ek tarayıcı alanı, Firestore işlemleri ek belge okuması gerektirir.
 - **Bildirimler:** Uygulama kapalıyken bildirim yok (sunucu gerekir).
 - **Otomatik yayın:** GitHub Actions ile Firebase'e otomatik yayın için anahtar eklenmedi.
 - **Güvenlik başlığı:** CSP yok.

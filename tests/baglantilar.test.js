@@ -88,8 +88,10 @@ test("geciken görevler şeridi: sayı, bugüne al, yarına ertele ve geri al", 
   const serit = belge.querySelector("#v-home [data-geciken]");
   assert.ok(!serit.hidden);
   assert.match(serit.textContent.replace(/\s+/g, " "), /2 görevin gecikti: Rapor, Fatura/);
+  js('goView("tasks")');
   assert.ok(belge.querySelector('#v-tasks [data-geciken] [data-act="geciken-bugun"]'), "Görevler sayfasında da var");
   assert.equal(belge.querySelector('#v-tasks [data-geciken] [data-act="geciken-goster"]'), null, "Görevler sayfasında 'Göster' yok");
+  js('goView("home")');
   const son = () => JSON.parse(js(`JSON.stringify(Object.fromEntries(S.tasks.map(t => [t.id, t.son || ""])))`));
   tikla(w, serit.querySelector('[data-act="geciken-yarin"]'));
   assert.deepEqual(son(), { a: gunEkle(1), b: gunEkle(1), c: gunEkle(-5), d: gunEkle(2), e: "" });

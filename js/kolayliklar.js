@@ -228,7 +228,7 @@ function aramaSonuclari(aranan) {
   const tarihAlt = k => tarihGecerli(k) ? gunEtiket(k) : "";
   grup(ceviri("m.gorevler", null, "Görevler"), (S.tasks || []).filter(t => uyar(t.t)).sort((a, b) => a.done - b.done).map(t => ({
     ikon: t.done ? "✅" : "☑️", baslik: t.t, alt: [t.done ? ceviri("m.tamamlandi_3", null, "Tamamlandı") : "", t.son ? ceviri("m.son_2", null, "Son: ") + tarihAlt(t.son) : ""].filter(Boolean).join(" · "),
-    ac: () => { goView("tasks"); ciz(); aramaVurgulaOge(`#v-tasks [data-task-id="${t.id}"]`); },
+    ac: () => { goView("tasks"); aramaVurgulaOge(`#v-tasks [data-task-id="${t.id}"]`); },
   })));
   if (S.mode === "student") {
     grup(ceviri("m.dersler", null, "Dersler"), (S.dersler || []).filter(d => uyar(d.ad, d.kod, d.hoca, d.sinif)).sort(dersSirala).map(d => ({
@@ -237,24 +237,24 @@ function aramaSonuclari(aranan) {
     })));
     grup(ceviri("m.sinavlar", null, "Sınavlar"), (S.sinavlar || []).filter(s => uyar(s.ad, s.tur, sinavTurAdi(s.tur))).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(s => ({
       ikon: "📝", baslik: `${s.ad} (${sinavTurAdi(s.tur)})`, alt: `${tarihAlt(s.tarih)} · ${sinavGeriSayim(s.tarih)}`,
-      ac: () => { goView("ac"); ciz(); aramaEylemTikla("sinav-edit", s.id); },
+      ac: () => { goView("ac"); aramaEylemTikla("sinav-edit", s.id); },
     })));
     grup(ceviri("m.odevler", null, "Ödevler"), (S.odevler || []).filter(o => uyar(o.ad, o.ders)).sort((a, b) => a.done - b.done || a.tarih.localeCompare(b.tarih)).map(o => ({
       ikon: o.done ? "✅" : "📚", baslik: o.ad, alt: [o.ders, tarihAlt(o.tarih)].filter(Boolean).join(" · "),
-      ac: () => { goView("ac"); ciz(); aramaEylemTikla("odev-edit", o.id); },
+      ac: () => { goView("ac"); aramaEylemTikla("odev-edit", o.id); },
     })));
   } else {
     grup(ceviri("m.projeler", null, "Projeler"), (S.projeler || []).filter(p => uyar(p.ad, p.ekip)).map(p => ({
       ikon: "📁", baslik: p.ad, alt: p.bitis ? ceviri("m.teslim_3", null, "Teslim: ") + tarihAlt(p.bitis) : "",
-      ac: () => { goView("proje"); ciz(); kayitDuzenleAc("proje", p.id); },
+      ac: () => { goView("proje"); kayitDuzenleAc("proje", p.id); },
     })));
     grup(ceviri("m.toplantilar", null, "Toplantılar"), (S.toplantilar || []).filter(t => uyar(t.baslik, t.katilimcilar)).sort((a, b) => a.tarih.localeCompare(b.tarih)).map(t => ({
       ikon: "👥", baslik: t.baslik, alt: [tarihAlt(t.tarih), t.saat].filter(Boolean).join(" · "),
-      ac: () => { goView("toplanti"); ciz(); kayitDuzenleAc("toplanti", t.id); },
+      ac: () => { goView("toplanti"); kayitDuzenleAc("toplanti", t.id); },
     })));
     grup(ceviri("m.sprint_isleri", null, "Sprint işleri"), (S.sprintIsleri || []).filter(s => !s.arsiv && uyar(s.baslik)).map(s => ({
       ikon: "⚡", baslik: s.baslik, alt: s.durum === "done" ? ceviri("m.bitti", null, "Bitti") : s.durum === "doing" ? ceviri("m.yapiliyor", null, "Yapılıyor") : ceviri("m.yapilacak", null, "Yapılacak"),
-      ac: () => { goView("sprint"); ciz(); },
+      ac: () => { goView("sprint"); },
     })));
     grup(ceviri("m.haftalik_plan", null, "Haftalık plan"), (S.planItems || []).filter(p => uyar(p.baslik)).map(p => ({
       ikon: "🗂️", baslik: p.baslik, alt: [GUNLER[+p.gun] || "", p.saat].filter(Boolean).join(" "),
@@ -266,7 +266,7 @@ function aramaSonuclari(aranan) {
   etkinlikler.sort((a, b) => a.gun.localeCompare(b.gun) || String(a.e.time).localeCompare(String(b.e.time)));
   grup(ceviri("m.etkinlikler", null, "Etkinlikler"), etkinlikler.map(({ gun, e }) => ({
     ikon: "📅", baslik: e.t, alt: `${tarihAlt(gun)} · ${e.time}`,
-    ac: () => { const [y, m] = gun.split("-"); view = { y: +y, m: +m - 1 }; sel = gun; goView("cal"); ciz(); },
+    ac: () => { const [y, m] = gun.split("-"); view = { y: +y, m: +m - 1 }; sel = gun; miniTakvimCiz(); goView("cal"); },
   })));
   return gruplar;
 }
@@ -312,6 +312,7 @@ function aramaSec(no) {
   if (!s) return;
   const girdi = $("q");
   girdi.value = "";
+  clearTimeout(aramaZamani);
   q = "";
   if ($("mobilAraBtn")) $("mobilAraBtn").classList.remove("aktif");
   aramaPaneliKapat();
@@ -435,7 +436,7 @@ function gecikenGorevler() {
 }
 function gecikenSeritCiz() {
   const g = gecikenGorevler();
-  document.querySelectorAll("[data-geciken]").forEach(el => {
+  document.querySelectorAll(".view.on [data-geciken]").forEach(el => {
     if (!g.length) { el.hidden = true; el.innerHTML = ""; return; }
     const adlar = g.length <= 2 ? `: ${g.map(t => esc(t.t)).join(", ")}` : "";
     const gorevSayfasi = el.closest("#v-tasks");
@@ -455,8 +456,7 @@ function gecikenleriTasi(gunSonra) {
   const yeni = tarihKey(d);
   const yedek = { tip: "toplu-son", eski: g.map(t => ({ id: t.id, son: t.son })) };
   g.forEach(t => { t.son = yeni; });
-  kaydet();
-  ciz();
+  veriDegisti();
   geriAlGoster(`${g.length} ${ceviri("m.gorev", null, "görev")} ${gunSonra ? ceviri("m.yarina_ertelendi", null, "yarına ertelendi") : ceviri("m.bugune_alindi", null, "bugüne alındı")}`, yedek, null);
   return g.length;
 }
@@ -466,8 +466,8 @@ document.addEventListener("click", e => {
   e.preventDefault();
   if (b.dataset.act === "geciken-goster") {
     S.taskFilter = "pending";
+    kaydet();
     goView("tasks");
-    ciz();
     return;
   }
   gecikenleriTasi(b.dataset.act === "geciken-yarin" ? 1 : 0);
@@ -602,7 +602,7 @@ function kisayolAktifMi(e) {
   if (document.body.dataset.paylasim === "true" || !document.body.hasAttribute("data-logged-in")) return false;
   const t = e.target;
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return false;
-  if (document.querySelector("dialog[open]")) return false;
+  if (document.querySelector("dialog[open], #sidebar.open")) return false;
   return true;
 }
 function menuSayfalari() {

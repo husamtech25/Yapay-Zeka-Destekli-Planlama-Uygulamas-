@@ -72,7 +72,20 @@ function bilgiGoster(mesaj) {
 }
 // Bir kaydı siler ve "Geri al" bildirimini gösterir. Tek kayıt silmede onay sorulmaz: yanlışlıkla
 // silineni geri almak, her seferinde onay vermekten kolay (görevler zaten böyle çalışıyordu).
-function kayitSilGeriAl(list, id) {
+async function kayitSilGeriAl(list, id) {
+  const proje = list === "projeler" && bul(list, id);
+  if (proje?.paylasimId) {
+    const link = proje.paylasimId;
+    try {
+      await window.AYVEX_BULUT.paylasimSil(link);
+    } catch (e) {
+      bilgiGoster(ceviri("m.paylasim_sil_hata", null, "Paylaşım durdurulamadığı için proje silinmedi. Bağlantını kontrol edip tekrar dene."));
+      return false;
+    }
+    if (!S || bul(list, id) !== proje || proje.paylasimId !== link) return false;
+    delete sonPaylasim[link];
+    delete proje.paylasimId;
+  }
   const yedek = silmeYedegi(list, id);
   if (!yedek) return false;
   sil(list, id);
@@ -123,7 +136,7 @@ function geriAl() {
   // Toplu tarih değişikliği (geciken görevleri bugüne al / ertele): eski tarihlere dön
   if (y.tip === "toplu-son") {
     y.eski.forEach(({ id, son }) => { const t = bul("tasks", id); if (t) t.son = son; });
-    ciz();
+    veriDegisti();
     return;
   }
   const yerine = (dizi, kayit, index) => {
@@ -138,7 +151,7 @@ function geriAl() {
     if (y.baglar) Object.entries(y.baglar).forEach(([l, idler]) => (S[l] || []).forEach(x => { if (idler.includes(x.id) && !x.proje) x.proje = y.id; }));
   }
   if (y.pomoBind && S.pomo && !S.pomo.bind) S.pomo.bind = y.pomoBind;
-  ciz();
+  veriDegisti();
 }
 document.addEventListener("click", e => { if (e.target.closest("#toastGeriAl")) { e.preventDefault(); geriAl(); } });
 
@@ -165,21 +178,41 @@ const ad = (list, id, field, text) =>
 const gunEvents = k => ((S && S.events[k]) || []).slice().sort((a, b) => a.time.localeCompare(b.time));
 
 // ============ MOBİL MENÜ ============
-function mobilMenuAc() {
-  const sb = $("sidebar"); const ov = $("mobileOverlay");
-  if (sb) sb.classList.add("open");
-  if (ov) ov.classList.add("on");
-  document.body.style.overflow = "hidden";
+let menuTetikleyici = null;
+function menuDurumu(acik) {
+  $("sidebar").classList.toggle("open", acik);
+  $("mobileOverlay").classList.toggle("on", acik);
+  for (const id of ["menuBtn", "mobileMoreBtn"]) $(id).setAttribute("aria-expanded", String(acik));
+  document.querySelector(".main").inert = acik;
+  $("mobileNav").inert = acik;
+  document.body.style.overflow = acik ? "hidden" : "";
 }
-function mobilMenuKapat() {
-  const sb = $("sidebar"); const ov = $("mobileOverlay");
-  if (sb) sb.classList.remove("open");
-  if (ov) ov.classList.remove("on");
-  document.body.style.overflow = "";
+function mobilMenuAc(tetikleyici) {
+  menuTetikleyici = tetikleyici;
+  panelKapat();
+  mobilAramaAc(false);
+  menuDurumu(true);
+  $("sidebarClose").focus();
 }
+function mobilMenuKapat(odakla = true) {
+  if (!$("sidebar").classList.contains("open")) return;
+  menuDurumu(false);
+  if (odakla) menuTetikleyici?.focus();
+  menuTetikleyici = null;
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !document.querySelector("dialog[open]")) mobilMenuKapat();
+});
+window.matchMedia?.("(max-width: 760px)").addEventListener?.("change", () => mobilMenuKapat(false));
 
 // ============ GÖRÜNÜM ============
 function goView(v) {
+  gorunumSec(v);
+  aktifSayfaCiz();
+  document.querySelector("main.content").focus({ preventScroll: true });
+}
+
+function gorunumSec(v) {
   // Var olmayan ya da bu moda ait olmayan bir sayfaya gidilirse ana sayfaya dön
   // (aksi halde tüm görünümler gizlenip ekran boş kalıyor).
   const hedefEl = $("v-" + v);
@@ -188,10 +221,14 @@ function goView(v) {
       (mod !== "work" && hedefEl.classList.contains("menu-is"))) v = "home";
   aktifView = v;
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
-  document.querySelectorAll(".side-nav [data-view]").forEach(a => a.classList.toggle("active", a.dataset.view === v));
-  document.querySelectorAll(".mobile-nav-item").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+  document.querySelectorAll(".side-nav [data-view], .mobile-nav-item[data-view]").forEach(a => {
+    const secili = a.dataset.view === v;
+    a.classList.toggle("active", secili);
+    if (secili) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   document.body.dataset.page = v;
-  mobilMenuKapat();
+  mobilMenuKapat(false);
   window.scrollTo({ top: 0 });
 }
 
@@ -219,7 +256,6 @@ function avatarUygula() {
   if (!el || !S) return;
   const i = (typeof S.avatar === "number") ? S.avatar : 0;
   avatarKutuCiz(el, i, S.avatarResim);
-  avatarKutuCiz($("avatarXL"), i, S.avatarResim);
 }
 
 function guvenliAc(dlg) {
@@ -340,6 +376,7 @@ function rozetCiz() {
   const el = $("welcomeRozet");
   if (!el) return;
   const r = bugunRozet();
+  el.title = r.desc;
   el.innerHTML = `<div class="rozet-badge ${r.stil}">
     <span class="rozet-emoji">${r.emoji}</span>
     <div class="rozet-body">
@@ -505,6 +542,7 @@ function panelAc() {
   bildirimRozetiGuncelle();
   panel.classList.add("on");
   panel.setAttribute("aria-hidden", "false");
+  $("bellBtn").setAttribute("aria-expanded", "true");
   kaydet();
 }
 
@@ -513,6 +551,7 @@ function panelKapat() {
   if (!panel) return;
   panel.classList.remove("on");
   panel.setAttribute("aria-hidden", "true");
+  $("bellBtn").setAttribute("aria-expanded", "false");
 }
 
 function gunListesi(el, k) {

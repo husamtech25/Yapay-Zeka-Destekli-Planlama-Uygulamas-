@@ -12,7 +12,8 @@
 
 - **İki mod:** Öğrenci (akademik, ders programı, kariyer) ve İş (projeler, sprint planı, toplantılar)
 - **Görevler:** öncelik, isteğe bağlı son tarih (geciken ve yaklaşan görevler renkli gösterilir, bildirim gelir), tekrarlama (her gün / hafta / ay; tamamlanınca bir sonraki otomatik eklenir), proje bağlantısı, Kanban görünümü, silinen kaydı "Geri al"
-- **Ana sayfa:** bu haftanın özeti (tamamlanan görevler, odak süresi, en verimli gün) ve sıradaki sınava geri sayım
+- **Ana sayfayı düzenle** ile günlük akışı, haftalık özeti, görevleri ve diğer bölümleri gizleyebilir veya sıralayabilirsin. Tarayıcı her hesap ve mod için ayrı bir düzen saklar.
+- **Hızlı ekle** üst çubuktaki + düğmesiyle görev, etkinlik ve moda özel kayıtları açar.
 - **Not ortalaması hesaplayıcı** (Akademik): kredi, vize, final ve vize ağırlığına göre ders notu, harf notu ve 4'lük ortalama
 - **Takvime aktar:** sınav, ödev, toplantı, etkinlik, ders programı ve son tarihli görevler `.ics` dosyası olarak (Google / Outlook / Apple Takvim)
 - **Proje paylaşımı:** bir projenin salt okunur özetini bağlantıyla paylaşma (İş modu, bulut hesabı gerekir)
@@ -29,7 +30,7 @@
 | Dosya | Görevi |
 |---|---|
 | `index.html` | Sayfa yapısı, giriş ekranı ve tüm görünümler |
-| `js/*.js` | Uygulamanın tüm mantığı (veri, çizim, formlar); 13 dosya, `index.html`'deki sırayla yüklenir. Ayrıntı: `docs/GELISTIRICI-REHBERI.md` §7.4 |
+| `js/*.js` | Uygulamanın tüm mantığı (veri, çizim, formlar); 14 dosya, `index.html`'deki sırayla yüklenir. Ayrıntı: `docs/GELISTIRICI-REHBERI.md` §7.4 |
 | `dashboard.css` | Stiller |
 | `bulut.js` | Firebase Auth + Firestore köprüsü |
 | `firestore.rules` | Firestore güvenlik kuralları (kullanıcı verisi + paylaşım bağlantıları); değişiklikte `npx firebase-tools deploy --only firestore:rules` ile ya da Firebase konsolundan yayınlanmalı |

@@ -254,16 +254,16 @@ function bugunAkisi() {
   const ogeler = [];
   const ekle = o => ogeler.push(o);
   if (S.mode === "student") {
-    bugunDersler().forEach(d => ekle({ saat: d.bas, bitis: d.bit, ikon: "🎓", baslik: d.ad, alt: [d.sinif, d.hoca].filter(Boolean).join(" · "), tur: "ders" }));
-    (S.sinavlar || []).filter(s => s.tarih === todayKey).forEach(s => ekle({ saat: s.saat || "", ikon: "📝", baslik: s.ad, alt: sinavTurAdi(s.tur) + (s.yer ? " · " + s.yer : ""), tur: "sinav", vurgu: true }));
-    (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).forEach(o => ekle({ saat: "", ikon: "📚", baslik: o.ad, alt: (o.ders ? o.ders + " · " : "") + ceviri("m.bugun_teslim_2", null, "bugün teslim"), tur: "odev", vurgu: true }));
+    bugunDersler().forEach(d => ekle({ saat: d.bas, bitis: d.bit, baslik: d.ad, alt: [d.sinif, d.hoca].filter(Boolean).join(" · "), tur: "ders" }));
+    (S.sinavlar || []).filter(s => s.tarih === todayKey).forEach(s => ekle({ saat: s.saat || "", baslik: s.ad, alt: sinavTurAdi(s.tur) + (s.yer ? " · " + s.yer : ""), tur: "sinav", vurgu: true }));
+    (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).forEach(o => ekle({ saat: "", baslik: o.ad, alt: (o.ders ? o.ders + " · " : "") + ceviri("m.bugun_teslim_2", null, "bugün teslim"), tur: "odev", vurgu: true }));
   } else {
-    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", ikon: "👥", baslik: t.baslik, alt: t.sure ? t.sure + " " + ceviri("m.dk_birim", null, "dk") : "", tur: "toplanti" }));
-    (S.planItems || []).filter(p => +p.gun === bugunGunNo).forEach(p => ekle({ saat: p.saat || "", ikon: "🗂️", baslik: p.baslik, alt: planKategoriEtiket(p.kategori), tur: "plan" }));
+    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", baslik: t.baslik, alt: t.sure ? t.sure + " " + ceviri("m.dk_birim", null, "dk") : "", tur: "toplanti" }));
+    (S.planItems || []).filter(p => +p.gun === bugunGunNo).forEach(p => ekle({ saat: p.saat || "", baslik: p.baslik, alt: planKategoriEtiket(p.kategori), tur: "plan" }));
   }
-  (S.events[todayKey] || []).forEach(e => ekle({ saat: e.time && e.time !== "00:00" ? e.time : "", ikon: "📅", baslik: e.t, alt: ceviri("tur." + e.type, null, e.type), tur: "etkinlik" }));
+  (S.events[todayKey] || []).forEach(e => ekle({ saat: e.time && e.time !== "00:00" ? e.time : "", baslik: e.t, alt: ceviri("tur." + e.type, null, e.type), tur: "etkinlik" }));
   (S.tasks || []).filter(t => !t.done && t.son && t.son <= todayKey).forEach(t => ekle({
-    saat: "", ikon: "", baslik: t.t, alt: t.son < todayKey ? `${ceviri("m.gecikti_3", null, "Gecikti ·")} ${gunEtiket(t.son)}` : ceviri("m.son_gun_bugun_2", null, "Son gün bugün"),
+    saat: "", baslik: t.t, alt: t.son < todayKey ? `${ceviri("m.gecikti_3", null, "Gecikti ·")} ${gunEtiket(t.son)}` : ceviri("m.son_gun_bugun_2", null, "Son gün bugün"),
     tur: "gorev", gorev: t, gecikti: t.son < todayKey,
   }));
   // Saatliler saat sırasıyla önce (dakikaya çevrilerek: "9:00" metin olarak "10:00"dan sonra gelirdi),
@@ -272,7 +272,7 @@ function bugunAkisi() {
     || (a.saat && b.saat ? saatDk(a.saat) - saatDk(b.saat) : 0)
     || ((a.gorev && a.gorev.son) || "").localeCompare((b.gorev && b.gorev.son) || ""));
 }
-function bugunCiz() {
+function bugunCiz(akisGoster = true) {
   const akisEl = $("bugunAkis");
   if (!akisEl || !S) return;
   const { seri, enUzun, bugunAktif } = seriHesapla();
@@ -287,24 +287,31 @@ function bugunCiz() {
   const tamamBugun = (S.tasks || []).filter(t => t.done && t.bitis && tarihKey(new Date(t.bitis)) === todayKey).length;
   const odakDk = (S.pomo && S.pomo.stats && S.pomo.stats[todayKey] && +S.pomo.stats[todayKey].dk) || 0;
   const bekleyen = (S.tasks || []).filter(t => !t.done).length;
-  const stat = (sayi, etiket, ikon, view) => `<button type="button" class="bugun-stat" ${view ? `data-view="${view}"` : ""}><span class="bs-ikon">${ikon}</span><b>${sayi}</b><span>${etiket}</span></button>`;
+  const stat = (sayi, etiket, ikon, view) => {
+    const etiketAdi = view ? "button" : "div";
+    return `<${etiketAdi} class="bugun-stat" ${view ? 'type="button" data-view="' + view + '"' : ""}>
+      <span class="bs-ikon"><svg width="19" height="19" aria-hidden="true"><use href="#i-${ikon}"/></svg></span>
+      <b>${sayi}</b><span>${etiket}</span></${etiketAdi}>`;
+  };
   if ($("bugunStatlar")) $("bugunStatlar").innerHTML =
-    stat(akis.length, ceviri("m.bugunun_akisi", null, "bugünün akışı"), "🗓️", "") +
-    stat(tamamBugun, ceviri("m.bugun_tamamlanan", null, "bugün tamamlanan"), "✅", "tasks") +
-    stat((odakDk || 0) + " " + ceviri("m.dk_birim", null, "dk"), ceviri("m.bugun_odak", null, "bugün odak"), "⏱️", "") +
-    stat(bekleyen, ceviri("m.bekleyen_gorev", null, "bekleyen görev"), "📋", "tasks");
+    stat(akis.length, ceviri("m.bugunun_akisi", null, "bugünün akışı"), "calendar", "") +
+    stat(tamamBugun, ceviri("m.bugun_tamamlanan", null, "bugün tamamlanan"), "check-circle", "tasks") +
+    stat((odakDk || 0) + " " + ceviri("m.dk_birim", null, "dk"), ceviri("m.bugun_odak", null, "bugün odak"), "clock", "istatistik") +
+    stat(bekleyen, ceviri("m.bekleyen_gorev", null, "bekleyen görev"), "clipboard", "tasks");
+  if (!akisGoster) return;
   if ($("bugunAkisSayi")) $("bugunAkisSayi").textContent = akis.length ? ceviri("m.akis_oge", { n: akis.length }, "{n} öğe") : ceviri("m.bos_2", null, "Boş");
   if (!akis.length) {
-    akisEl.innerHTML = `<li class="bugun-bos"><span>🎉</span><div><b>${ceviri("m.bugun_plan_yok", null, "Bugün için planlanmış bir şey yok.")}</b><small>${S.mode === "work" ? ceviri("m.bugun_bos_ipucu_is", null, "Sağ alttaki + ile görev, etkinlik ya da toplantı ekleyebilirsin.") : ceviri("m.bugun_bos_ipucu_ogr", null, "Sağ alttaki + ile görev, etkinlik ya da sınav ekleyebilirsin.")}</small></div></li>`;
+    akisEl.innerHTML = `<li class="bugun-bos"><span>🎉</span><div><b>${ceviri("m.bugun_plan_yok", null, "Bugün için planlanmış bir şey yok.")}</b><small>${S.mode === "work" ? ceviri("m.bugun_bos_ipucu_is", null, "Üstteki + ile görev, etkinlik ya da toplantı ekleyebilirsin.") : ceviri("m.bugun_bos_ipucu_ogr", null, "Üstteki + ile görev, etkinlik ya da sınav ekleyebilirsin.")}</small></div></li>`;
     return;
   }
   const simdi = new Date(); const simdiDk = simdi.getHours() * 60 + simdi.getMinutes();
+  const simgeler = { ders: "graduation", sinav: "note", odev: "book-open", toplanti: "users", plan: "list", etkinlik: "calendar" };
   akisEl.innerHTML = akis.map(o => {
     const gecti = o.saat && (o.bitis ? saatDk(o.bitis) : saatDk(o.saat) + 60) < simdiDk;
     const suAn = o.saat && o.bitis && saatDk(o.saat) <= simdiDk && simdiDk < saatDk(o.bitis);
     const sol = o.tur === "gorev"
       ? `<input type="checkbox" data-act="task-toggle" data-id="${o.gorev.id}" aria-label="${esc(ceviri("m.tamamla_x", { ad: o.baslik }, "Tamamla: {ad}"))}">`
-      : `<span class="ba-ikon">${o.ikon}</span>`;
+      : `<span class="ba-ikon"><svg width="18" height="18" aria-hidden="true"><use href="#i-${simgeler[o.tur]}"/></svg></span>`;
     return `<li class="bugun-oge tur-${o.tur} ${o.vurgu ? "vurgu" : ""} ${o.gecikti ? "gecikti" : ""} ${gecti ? "gecti" : ""} ${suAn ? "su-an" : ""}">
       <span class="ba-saat">${o.saat ? esc(o.saat) + (o.bitis ? `<small>${esc(o.bitis)}</small>` : "") : "—"}</span>
       ${sol}
@@ -382,6 +389,7 @@ document.addEventListener("click", e => {
 function hizliMenuAc(acik) {
   const menu = $("hizliMenu"), btn = $("hizliBtn");
   if (!menu || !btn) return;
+  if (acik) { mobilAramaAc(false); panelKapat(); }
   menu.hidden = !acik;
   btn.setAttribute("aria-expanded", String(acik));
   btn.classList.toggle("acik", acik);
@@ -389,10 +397,19 @@ function hizliMenuAc(acik) {
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
   if (e.target.closest("#hizliBtn")) { hizliMenuAc($("hizliMenu").hidden); return; }
+  if (e.target.closest("#hizliMenu [data-open]") && !$("hizliMenu").hidden) $("hizliBtn").focus();
   // Menüden bir şey seçilince ya da dışarı tıklanınca kapat (seçim, data-open ile pencereyi açar)
   if (!e.target.closest("#hizliMenu") || e.target.closest("[data-open]")) hizliMenuAc(false);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") hizliMenuAc(false); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("hizliMenu").hidden) {
+    hizliMenuAc(false);
+    $("hizliBtn").focus();
+  }
+});
+$("hizliEkle").addEventListener("focusout", e => {
+  if (e.relatedTarget && !$("hizliEkle").contains(e.relatedTarget)) hizliMenuAc(false);
+});
 
 // ================= HAFTALIK ÖZET =================
 // Bu hafta (Pzt–Paz) tamamlanan görevler ve Pomodoro odak dakikaları, gün gün.
@@ -450,138 +467,3 @@ function geriSayimCiz() {
       <span>${esc(sinavTurAdi(sinav.tur) || ceviri("m.sinav_2", null, "Sınav"))} · ${gunEtiket(sinav.tarih)}${sinav.saat ? " · " + esc(sinav.saat) : ""}${sinav.yer ? " · " + esc(sinav.yer) : ""}</span>
     </div>`;
 }
-
-function ciz() {
-  if (!S) return;
-  // Bildirimleri her çizimde güncelle (yinelenenleri bildirimEkle zaten eliyor);
-  // eskiden sadece girişte ve zil açılınca üretildiği için rozet geç güncelleniyordu
-  otomatikBildirimler();
-
-  const k = karsilamaMetni();
-  const ilkAd = S.name.split(" ")[0];
-  if ($("hello")) $("hello").textContent = `${k.metin}, ${ilkAd}! ${k.emoji}`;
-  if ($("uname")) $("uname").textContent = S.name;
-  const bugun = new Date();
-  if ($("welcomeDate")) $("welcomeDate").textContent = `${gunlerKisa[bugun.getDay()]}, ${bugun.getDate()} ${aylar[bugun.getMonth()]} ${bugun.getFullYear()}`;
-
-  avatarUygula();
-  ozetCiz();
-  rozetCiz();
-  haftalikOzetCiz();
-  geriSayimCiz();
-  bugunCiz();
-  yksKonuCiz();
-
-  if ($("calTitle")) $("calTitle").textContent = `${aylar[view.m]} ${view.y}`;
-  const cal = $("calendar");
-  if (cal) {
-    // Tek seferde yaz: her gün için ayrı insertAdjacentHTML çağrısı ~40 kez DOM'u yeniden düzenliyordu
-    let h = [1, 2, 3, 4, 5, 6, 0].map(i => GUNLER_KISA[i].charAt(0)).map(g => `<span class="dow">${g}</span>`).join("");
-    const bosluk = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
-    const gunler = new Date(view.y, view.m + 1, 0).getDate();
-    const onceki = new Date(view.y, view.m, 0).getDate();
-    for (let i = bosluk - 1; i >= 0; i--) h += `<span class="dim">${onceki - i}</span>`;
-    for (let g = 1; g <= gunler; g++) {
-      const kk = key(view.y, view.m, g);
-      const cls = ["d", kk === todayKey && "today", kk === sel && "sel", (S.events[kk] || []).length && "has"].filter(Boolean).join(" ");
-      h += `<button type="button" class="${cls}" data-act="mini" data-date="${kk}">${g}</button>`;
-    }
-    cal.innerHTML = h;
-  }
-
-  if ($("bigTitle")) $("bigTitle").textContent = `${aylar[view.m]} ${view.y}`;
-  const bigGrid = $("bigGrid");
-  if (bigGrid) {
-    const bosluk = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
-    const gunler = new Date(view.y, view.m + 1, 0).getDate();
-    const onceki = new Date(view.y, view.m, 0).getDate();
-    let h = [1, 2, 3, 4, 5, 6, 0].map(i => GUNLER_KISA[i]).map(g => `<div class="dow">${g}</div>`).join("");
-    for (let i = bosluk - 1; i >= 0; i--) h += `<div class="cell dim"><span class="n">${onceki - i}</span></div>`;
-    for (let g = 1; g <= gunler; g++) {
-      const kk = key(view.y, view.m, g);
-      const ev = gunEvents(kk);
-      h += `<button type="button" class="cell ${kk === todayKey ? "today" : ""} ${kk === sel ? "sel" : ""} ${ev.length ? "has" : ""}" data-act="big" data-date="${kk}"><span class="n">${g}</span>` +
-        ev.slice(0, 3).map(e => `<span class="ce ${sinif[e.type] || "event"}">${esc(e.time)} ${esc(e.t)}</span>`).join("") +
-        (ev.length > 3 ? `<small>+${ev.length - 3} ${ceviri("m.daha", null, "daha")}</small>` : "") + `</button>`;
-    }
-    for (let i = (bosluk + gunler) % 7; i && i < 7; i++) h += `<div class="cell dim"></div>`;
-    bigGrid.innerHTML = h;
-  }
-
-  if ($("dayTitle")) $("dayTitle").textContent = gunEtiket(sel);
-  gunListesi($("dayList"), sel);
-  gunListesi($("timeline"), todayKey);
-
-  if ($("bars")) {
-    $("bars").innerHTML = S.courses.length
-      ? S.courses.map((c, i) => `<span title="${esc(c.n)}: ${c.g}" style="background:${renkler[i % renkler.length]};height:${Math.max(c.g, 3)}%"></span>`).join("")
-      : `<div class="bars-empty">${ceviri("m.ekleyince_grafik_burada_gorunur", null, "Ekleyince grafik burada görünür.")}</div>`;
-  }
-  const ort = S.courses.length ? S.courses.reduce((t, c) => t + c.g, 0) / S.courses.length : 0;
-  if ($("gpa")) {
-    $("gpa").textContent = !S.courses.length ? ceviri("m.henuz_kayit_yok", null, "Henüz kayıt yok")
-      : S.mode === "work" ? `${ceviri("m.ortalama_ilerleme", null, "Ortalama ilerleme: %")}${ort.toFixed(0)}`
-      : `${ceviri("m.ortalama_2", null, "Ortalama:")} ${ort.toFixed(0)} ${ceviri("m.100_gp", null, "/ 100  (GP:")} ${(ort / 25).toFixed(2)})`;
-  }
-  notHesapCiz();
-  if ($("courses")) {
-    $("courses").innerHTML = S.courses.map(c =>
-      `<li>${ad("courses", c.id, "n", c.n)}<input type="number" min="0" max="100" value="${c.g}" data-act="grade" data-id="${c.id}">${delBtn("courses", c.id)}</li>`
-    ).join("") || `<li class="empty">${ceviri("m.henuz_kayit_yok_2", null, "Henüz kayıt yok.")}</li>`;
-  }
-  if ($("deadlines")) {
-    $("deadlines").innerHTML = [...S.deadlines].sort((a, b) => a.d.localeCompare(b.d)).map(d =>
-      `<li>${ad("deadlines", d.id, "t", d.t)}<span>${gunEtiket(d.d)}</span>${delBtn("deadlines", d.id)}</li>`
-    ).join("") || `<li class="empty">${ceviri("m.teslim_yok", null, "Teslim yok.")}</li>`;
-  }
-
-  const durumlar = ["Beklemede", "Mülakat", "Kabul", "Red"];
-  if ($("jobs")) {
-    $("jobs").innerHTML = S.jobs.filter(j => eslesir(j.n)).map(j =>
-      `<li>${ad("jobs", j.id, "n", j.n)}` +
-      (j.st ? `<select data-act="status" data-id="${j.id}">${durumlar.map(s => `<option value="${s}" ${s === j.st ? "selected" : ""}>${esc(ceviri("isdurum." + s, null, s))}</option>`).join("")}</select>`
-            : `<button type="button" class="apply" data-act="apply" data-id="${j.id}">${ceviri("m.basvur", null, "Başvur")}</button>`) +
-      delBtn("jobs", j.id) + `</li>`
-    ).join("") || `<li class="empty">${ceviri("m.henuz_kayit_yok_2", null, "Henüz kayıt yok.")}</li>`;
-  }
-  if ($("skills")) {
-    $("skills").innerHTML = S.skills.map((s, i) =>
-      `<li>${ad("skills", s.id, "n", s.n)}<input type="range" min="0" max="100" value="${s.p}" data-act="skill" data-id="${s.id}" style="accent-color:${renkler[(i + 4) % renkler.length]}"><span class="pct">%${s.p}</span>${delBtn("skills", s.id)}</li>`
-    ).join("") || `<li class="empty">${ceviri("m.henuz_beceri_yok", null, "Henüz beceri yok.")}</li>`;
-  }
-
-  bildirimRozetiGuncelle();
-  kanbanCiz();
-  hedeflerCiz();
-  kisayolCiz();
-  miniDersGridCiz();
-  dersAdListesiCiz();
-  gecikenSeritCiz();
-  miniPlanCiz();
-  isBugunCiz();
-  pomoRender();
-  gorevlerCiz();
-  haftalikGridCiz();
-  // İstatistikler sadece o sayfa açıkken hesaplanır (90 günlük grafikler her çizimde gereksiz)
-  if (aktifView === "istatistik") istatistikCiz();
-  planHaftalikCiz();
-  planPerformansCiz();
-  planToplantilarCiz();
-  sinavlarCiz();
-  odevlerCiz();
-  yksGrafikCiz();
-  yksListeCiz();
-  yksOzetCiz();
-  acOzetCiz();
-  kariyerCiz();
-  if (S.mode === "work") {
-    projeSecenekleriDoldur();
-    projelerCiz();
-    sprintCiz();
-    sprintMiniCiz();
-    toplantiHaftaCiz();
-    oncelikCiz();
-  }
-  kaydet();
-}
-

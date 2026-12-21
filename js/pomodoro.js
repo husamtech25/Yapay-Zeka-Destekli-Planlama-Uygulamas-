@@ -125,6 +125,7 @@ function pomoRender() {
   card.classList.add("mode-" + pomo.mod);
   if (labelEl) labelEl.textContent = pomoModEtiket(pomo.mod);
   if (ring) ring.style.strokeDasharray = POMO_CEVRE;
+  pomoBindRender();
   pomoTick();
   const startBtn = $("pomoStart");
   if (startBtn) {
@@ -133,8 +134,6 @@ function pomoRender() {
       : `<svg width="18" height="18"><use href="#i-play"/></svg><span id="pomoStartLabel">${ceviri("m.baslat", null, "Başlat")}</span>`;
   }
   pomoStatsGuncelle();
-  pomoBindRender();
-  odak3dHudGuncelle();
 }
 function pomoModDegistir(mod) {
   pomo.mod = mod;
@@ -419,11 +418,14 @@ window.AYVEX_3D_TIK = nesne => {
 
 function odak3dDurumVerisi() {
   const sure = `${pad(Math.floor(pomo.kalan / 60))}:${pad(pomo.kalan % 60)}`;
-  const gorevler = (S && Array.isArray(S.tasks) ? S.tasks : [])
-    .slice()
-    .sort((a, b) => Number(!!a.done) - Number(!!b.done))
-    .slice(0, 5)
-    .map(g => ({ t: g.t, done: !!g.done }));
+  // Her saniye tüm listeyi sıralamadan önce açık, sonra biten ilk beş görev.
+  const gorevler = [];
+  for (const done of [false, true]) {
+    for (const g of S?.tasks || []) {
+      if (gorevler.length === 5) break;
+      if (!!g.done === done) gorevler.push({ t: g.t, done });
+    }
+  }
   return {
     mod: pomo.mod,
     isModu: !!(S && S.mode === "work"),

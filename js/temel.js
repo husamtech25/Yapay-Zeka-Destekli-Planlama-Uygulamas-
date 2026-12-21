@@ -309,7 +309,20 @@ function dbOku() {
 }
 let db = dbOku();
 let S = null;
-function dbYaz() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
+let yerelKayitHatasi = false;
+function dbYaz() {
+  clearTimeout(kaydetZamani);
+  kaydetZamani = null;
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    yerelKayitHatasi = false;
+    return true;
+  } catch (e) {
+    if (!yerelKayitHatasi) bilgiGoster(ceviri("m.yerel_hata", null, "Değişiklikler bu cihaza kaydedilemedi. Yedek indir ve depolama alanını kontrol et."));
+    yerelKayitHatasi = true;
+    return false;
+  }
+}
 let kaydetZamani;
 function kaydet() {
   if (!S) return;

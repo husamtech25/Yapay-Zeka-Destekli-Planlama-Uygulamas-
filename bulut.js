@@ -48,8 +48,7 @@ function authDiliAyarla() {
 }
 authDiliAyarla();
 // Firestore'u bir kez yükleyip başlatır; sonraki çağrılar aynı sözü (promise) döndürür.
-// Kalıcı yerel önbellek: internetsiz yapılan yazmalar sıraya alınır ve
-// bağlantı gelince (sayfa kapatılıp açılsa bile) gönderilir.
+// Çevrimdışı düzenlemeleri uygulama yerelde tutar. İşlemler sunucu bağlantısı gerektirir.
 let firestoreSozu = null;
 function firestore() {
   if (!firestoreSozu) {
@@ -74,8 +73,6 @@ const belge = ({ fs, F }, uid) => F.doc(fs, "users", uid);
 
 let aboneIptal = null;
 let dinlenenUid = null;
-let sonYazilan = null; // kendi yazdığımız veri geri geldiğinde yok saymak için
-
 function durumBildir(durum) {
   if (window.AYVEX && window.AYVEX.bulutDurum) window.AYVEX.bulutDurum(durum);
 }
@@ -172,7 +169,10 @@ async function sifreDegistir(eskiSifre, yeniSifre) {
 async function paylasimlariTemizle(db, paylasimIdleri) {
   const idler = [...new Set((paylasimIdleri || []).filter(x => typeof x === "string" && x.length >= 20))];
   if (!idler.length) return;
-  await Promise.allSettled(idler.map(pid => db.F.deleteDoc(paylasimBelge(db, pid))));
+  await db.F.runTransaction(db.fs, async islem => {
+    const belgeler = await Promise.all(idler.map(pid => islem.get(paylasimBelge(db, pid))));
+    for (const kayit of belgeler) if (kayit.exists()) islem.delete(kayit.ref);
+  });
 }
 
 // E-posta hesabını tamamen sil: paylaşımlar + buluttaki veri + Firebase'deki kullanıcı kaydı
@@ -202,10 +202,13 @@ async function dinle(uid) {
       bekleyen: snap.metadata.hasPendingWrites,
       cevrimdisi: snap.metadata.fromCache && !navigator.onLine,
     });
-    if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || dinlenenUid !== uid) return;
+    if (!snap.exists()) {
+      window.AYVEX?.bulutBos?.();
+      return;
+    }
     const veri = snap.data().veri;
-    if (typeof veri !== "string" || veri === sonYazilan) return;
-    sonYazilan = veri;
+    if (typeof veri !== "string") return;
     if (window.AYVEX && window.AYVEX.uzakVeriGeldi) window.AYVEX.uzakVeriGeldi(veri);
   }, hata => {
     console.error("[AYVEX] bulut dinleme hatası:", hata);
@@ -219,16 +222,21 @@ function dinlemeyiBirak() {
   dinlenenUid = null;
 }
 
-// Yazma; promise sunucu onayını bekler, internet yoksa sıraya alınır.
-// Arayüz bu promise'i beklemez.
-function kaydet(uid, { veri, ad, tur }) {
-  sonYazilan = veri;
-  return firestore()
-    .then(db => db.F.setDoc(belge(db, uid), { veri, ad: String(ad || "").slice(0, 80), tur, surum: 1, guncelleme: db.F.serverTimestamp() }))
-    .catch(e => {
-      console.error("[AYVEX] bulut kayıt hatası:", e);
-      durumBildir({ hata: e.code === "permission-denied" ? "Buluta kaydetme izni reddedildi." : "Buluta kaydedilemedi." });
-    });
+// Okuma ve yazma tek işlemde. Arada başka bir cihaz yazarsa Firestore
+// işlemi yeniden çalıştırır, yeni sürüm istemcide birleştirilir.
+async function kaydet(uid, { veri, ad, tur, beklenen }) {
+  const db = await firestore();
+  const ref = belge(db, uid);
+  return db.F.runTransaction(db.fs, async islem => {
+    const kayit = await islem.get(ref);
+    const mevcut = kayit.exists() ? kayit.data().veri : null;
+    if (mevcut === veri) return;
+    if (mevcut !== beklenen) {
+      if (!mevcut) throw new Error("Bulut kaydı artık yok.");
+      return { cakisma: mevcut };
+    }
+    islem.set(ref, { veri, ad: String(ad || "").slice(0, 80), tur, surum: 1, guncelleme: db.F.serverTimestamp() });
+  });
 }
 
 // Bekleyen yazmaların gönderilmesini en fazla `ms` kadar bekle
@@ -267,21 +275,21 @@ function paylasimIdUret() {
   crypto.getRandomValues(b);
   return [...b].map(x => x.toString(36).padStart(2, "0")).join("").slice(0, 24);
 }
-async function paylasimYaz(id, { baslik, veri }) {
+async function paylasimYaz(id, { baslik, veri }, guncelle = false) {
   const u = auth.currentUser;
   if (!u) throw new Error("Oturum yok");
   const db = await firestore();
-  await db.F.setDoc(paylasimBelge(db, id), {
+  const yaz = guncelle ? db.F.updateDoc : db.F.setDoc;
+  await yaz(paylasimBelge(db, id), {
     sahip: u.uid, tur: "proje", baslik: String(baslik || "").slice(0, 120), veri, guncelleme: db.F.serverTimestamp(),
   });
 }
 async function paylasimSil(id) {
-  const db = await firestore();
-  await db.F.deleteDoc(paylasimBelge(db, id));
+  await paylasimlariTemizle(await firestore(), Array.isArray(id) ? id : [id]);
 }
 async function paylasimOku(id) {
   const db = await firestore();
-  const snap = await db.F.getDoc(paylasimBelge(db, id));
+  const snap = await db.F.getDocFromServer(paylasimBelge(db, id));
   if (!snap.exists()) return null;
   const d = snap.data();
   return { baslik: d.baslik, veri: d.veri, guncelleme: d.guncelleme && d.guncelleme.toDate ? d.guncelleme.toDate() : null };

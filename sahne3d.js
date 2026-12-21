@@ -25,7 +25,8 @@ function threeYukle() {
   return threeSozu;
 }
 
-const azHareketMi = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const hareketTercihi = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const azHareketMi = () => !!hareketTercihi?.matches;
 
 // Yumuşak radyal parıltılı parçacık dokusu
 function pariltiDokusu(THREE) {
@@ -174,7 +175,9 @@ function yuvarlakLevhaGeo(THREE, genislik, derinlik, kalinlik, r) {
 // WebGL bağlamını güvenli kur
 function rendererKur(THREE, canvas, golgeli) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Dokunmatik ekranlarda yüksek piksel yoğunluğunun GPU maliyetini sınırla.
+  const dokunmatik = window.matchMedia?.("(pointer: coarse)")?.matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dokunmatik ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   if (golgeli) {
@@ -215,11 +218,11 @@ let girisSahne = null;
 async function girisArkaPlanBaslat() {
   const auth = document.getElementById("auth");
   const canvas = document.getElementById("auth3dCanvas");
-  if (!auth || !canvas || girisSahne) return;
+  if (!auth || auth.hidden || !canvas || girisSahne) return;
 
   let THREE;
   try { THREE = await threeYukle(); } catch (e) { return; }
-  if (!document.body.contains(canvas)) return;
+  if (auth.hidden || girisSahne || !document.body.contains(canvas)) return;
 
   let renderer;
   try { renderer = rendererKur(THREE, canvas, false); } catch (e) { return; }
@@ -314,13 +317,13 @@ async function girisArkaPlanBaslat() {
     sagGrup.scale.setScalar(olcek);
   };
   boyutla();
-  window.addEventListener("resize", boyutla);
+  window.addEventListener("resize", () => { if (!auth.hidden) { boyutla(); devamEt(); } });
   auth.addEventListener("pointermove", e => {
     fareX = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
     fareY = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
   });
 
-  const azHareket = azHareketMi();
+
   let sonAn = performance.now();
 
   const dongu = simdi => {
@@ -328,10 +331,11 @@ async function girisArkaPlanBaslat() {
     if (auth.hidden || document.hidden) return;
     const dt = Math.min(0.05, (simdi - sonAn) / 1000);
     sonAn = simdi;
+    const azHareket = azHareketMi();
     if (!azHareket) zaman += dt;
 
     const hedef = auth.dataset.tur === "work" ? PALET.work : PALET.student;
-    const karis = Math.min(1, dt * 4.5);
+    const karis = azHareket ? 1 : Math.min(1, dt * 4.5);
     aktifAna.lerp(hedef.ana, karis);
     aktifVurgu.lerp(hedef.vurgu, karis);
     aktifAcik.lerp(hedef.acik, karis);
@@ -377,8 +381,9 @@ async function girisArkaPlanBaslat() {
     }
   };
   document.addEventListener("visibilitychange", devamEt);
+  hareketTercihi?.addEventListener?.("change", devamEt);
   if (typeof MutationObserver === "function") {
-    new MutationObserver(devamEt).observe(auth, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(devamEt).observe(auth, { attributes: true, attributeFilter: ["hidden", "data-tur"] });
   }
   girisSahne = { devamEt };
   devamEt();
@@ -1215,6 +1220,33 @@ function saatSahnesiKur(THREE) {
 // 2) 3D ODAK UZAYI ORTAK KONTROLCÜ ("masa" ↔ "saat" + Raycaster)
 // =====================================================================
 let odakSahne = null;
+let odakKurulum = null;
+let odakIstek = 0;
+
+// Sekme arka plandayken bekleyen kareyi iptal et. Yeniden görünür olduğunda
+// yalnızca açık sahneyi başlat ve gizli geçen süreyi animasyona ekleme.
+function odakDongusu(cizKare) {
+  let acik = false, raf = null, sonAn = 0;
+  function kare(simdi) {
+    raf = null;
+    if (!acik || document.hidden) return;
+    const dt = Math.min(0.05, Math.max(0, (simdi - sonAn) / 1000));
+    sonAn = simdi;
+    cizKare(dt);
+    if (acik && !document.hidden) raf = requestAnimationFrame(kare);
+  }
+  function esitle() {
+    if (!acik || document.hidden) {
+      if (raf !== null) cancelAnimationFrame(raf);
+      raf = null;
+    } else if (raf === null) {
+      sonAn = performance.now();
+      raf = requestAnimationFrame(kare);
+    }
+  }
+  document.addEventListener("visibilitychange", esitle);
+  return goster => { acik = goster; esitle(); };
+}
 
 async function odakSahneKur(canvas) {
   const THREE = await threeYukle();
@@ -1301,7 +1333,7 @@ async function odakSahneKur(canvas) {
     acik: MOD_PALET.focusStudent.acik.clone(),
   };
 
-  let acik = false, raf = 0, zaman = 0, kutlama = 0, sonAn = performance.now();
+  let acik = false, zaman = 0, kutlama = 0;
   let aktifTur = "masa";
   let durum = {
     mod: "focus", isModu: false, oran: 0, calisiyor: false, uydu: 0,
@@ -1380,11 +1412,7 @@ async function odakSahneKur(canvas) {
   };
   window.addEventListener("resize", () => { if (acik) boyutla(); });
 
-  const dongu = simdi => {
-    raf = 0;
-    if (!acik || document.hidden) return;
-    const dt = Math.min(0.05, (simdi - sonAn) / 1000);
-    sonAn = simdi;
+  const dongu = odakDongusu(dt => {
     if (!azHareketMi()) zaman += dt;
 
     const palet = durum.mod === "short" ? MOD_PALET.short
@@ -1413,8 +1441,7 @@ async function odakSahneKur(canvas) {
     kameraGuncelle();
 
     renderer.render(scene, camera);
-    raf = requestAnimationFrame(dongu);
-  };
+  });
 
   return {
     goster(yeniDurum) {
@@ -1422,11 +1449,11 @@ async function odakSahneKur(canvas) {
       boyutla();
       sahneSec(yeniDurum && yeniDurum.sahne, true);
       this.guncelle(yeniDurum);
-      if (!raf) { sonAn = performance.now(); raf = requestAnimationFrame(dongu); }
+      dongu(true);
     },
     gizle() {
       acik = false;
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      dongu(false);
     },
     guncelle(d) {
       if (!d) return;
@@ -1454,7 +1481,12 @@ async function odakAc(durum) {
   const canvas = document.getElementById("odak3dCanvas");
   if (!overlay || !canvas) return false;
   try {
-    if (!odakSahne) odakSahne = await odakSahneKur(canvas);
+    const istek = ++odakIstek;
+    if (!odakSahne) {
+      if (!odakKurulum) odakKurulum = odakSahneKur(canvas).finally(() => { odakKurulum = null; });
+      odakSahne = await odakKurulum;
+    }
+    if (istek !== odakIstek || overlay.hidden) return false;
     odakSahne.goster(durum);
     return true;
   } catch (e) {
@@ -1463,7 +1495,7 @@ async function odakAc(durum) {
   }
 }
 
-function odakKapat() { if (odakSahne) odakSahne.gizle(); }
+function odakKapat() { odakIstek++; if (odakSahne) odakSahne.gizle(); }
 function odakGuncelle(durum) { if (odakSahne) odakSahne.guncelle(durum); }
 function odakKameraSifirla() { if (odakSahne) odakSahne.kameraSifirla(); }
 

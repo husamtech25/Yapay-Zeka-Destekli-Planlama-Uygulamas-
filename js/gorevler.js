@@ -63,7 +63,7 @@ document.addEventListener("click", e => {
     const i = document.querySelector(`.alt-yeni[data-id="${t.id}"]`);
     if (!altGorevEkle(t.id, i && i.value)) return;
   }
-  kaydet(); ciz();
+  veriDegisti();
   if (b.dataset.act === "alt-ekle") { const i = document.querySelector(`.alt-yeni[data-id="${t.id}"]`); if (i) i.focus(); }
 });
 document.addEventListener("keydown", e => {
@@ -71,7 +71,7 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
   const id = e.target.dataset.id;
   if (!altGorevEkle(id, e.target.value)) return;
-  kaydet(); ciz();
+  veriDegisti();
   const i = document.querySelector(`.alt-yeni[data-id="${id}"]`); if (i) i.focus();
 });
 document.addEventListener("change", e => {
@@ -80,7 +80,7 @@ document.addEventListener("change", e => {
   const a = t && (t.alt || []).find(x => x.id === e.target.dataset.alt);
   if (!a) return;
   a.done = e.target.checked;
-  kaydet(); ciz();
+  veriDegisti();
 });
 
 // ---- Kanban sürükle-bırak ----
@@ -154,7 +154,7 @@ function surukleBitir(e) {
   const t = bul("tasks", s.id);
   if (!t || !hedef) return;
   kanbanTasi(t, hedef);
-  kaydet(); ciz();
+  veriDegisti();
   // Sürüklemeden sonra gelen tıklama kartın düğmelerini tetiklemesin
   const engelle = ev => { ev.stopPropagation(); ev.preventDefault(); };
   document.addEventListener("click", engelle, { capture: true, once: true });
