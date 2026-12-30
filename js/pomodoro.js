@@ -71,6 +71,27 @@ function pomoStatsGuncelle() {
   if ($("pomoBugun")) $("pomoBugun").textContent = b.sayi;
   if ($("pomoBugunDk")) $("pomoBugunDk").textContent = b.dk;
   if ($("pomoHafta")) $("pomoHafta").textContent = hafta;
+  if ($("pomoGecmisDlg")?.open) pomoGecmisCiz();
+}
+function pomoGecmisCiz() {
+  const alan = $("pomoGecmis");
+  if (!alan || !S) return;
+  const gun = tarihKey(new Date());
+  const { dk = 0, sayi: tur = 0 } = S.pomo?.stats?.[gun] || {};
+  const kayitlar = istOturumlar([gun]).sort((a, b) => Date.parse(b.z) - Date.parse(a.z));
+  const ozet = ceviri("m.odak_ozet", { dk, tur }, "{dk} dk odak · {tur} tamamlanan tur");
+  const satirlar = kayitlar.map(o => {
+    const bitis = new Date(o.z);
+    const durum = o.kismi ? ceviri("m.odak_kismi", null, "Erken bitirildi") : ceviri("m.odak_tam", null, "Tamamlandı");
+    const sure = ceviri("m.odak_dk", { dk: o.dk }, "{dk} dk");
+    return `<li><time datetime="${bitis.toISOString()}">${pad(bitis.getHours())}:${pad(bitis.getMinutes())}</time>
+      <span>${esc(istKonuAdi(o).ad)}<small>${esc(durum)}</small></span><strong>${esc(sure)}</strong></li>`;
+  }).join("");
+  // Eski yedeklerde veya 400 kayıt sınırında günlük toplam ayrıntılardan fazla olabilir.
+  const eksik = dk - kayitlar.reduce((toplam, o) => toplam + Number(o.dk), 0);
+  const not = eksik > 0 ? ceviri("m.odak_eksik", { dk: eksik }, "{dk} dk için oturum ayrıntısı yok.")
+    : !satirlar ? ceviri("m.odak_bos", null, "Bugün henüz odak oturumu kaydedilmedi.") : "";
+  alan.innerHTML = `<strong>${esc(ozet)}</strong>${satirlar ? `<ol>${satirlar}</ol>` : ""}${not ? `<p>${esc(not)}</p>` : ""}`;
 }
 function pomoKaydet(mod, kismiDk = null) {
   if (!S) return;

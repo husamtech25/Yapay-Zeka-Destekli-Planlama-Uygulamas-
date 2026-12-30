@@ -536,6 +536,7 @@ document.addEventListener("click", async e => {
     // Pomodoro ayar düğmesi data-dlg kullanıyor; kayıtlı ayarları forma burada doldur
     // (eskiden sadece data-open dalında dolduruluyordu, form hep varsayılanları gösteriyordu)
     if (dlgBtn.dataset.dlg === "pomodoroAyarDlg") pomoAyarFormDoldur();
+    if (dlgBtn.dataset.dlg === "pomoGecmisDlg") pomoGecmisCiz();
     if (dlgBtn.dataset.dlg === "settingsDlg" && S) {
       $("setName").value = S.name;
       sistemBildirimDugmesi();

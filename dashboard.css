@@ -802,6 +802,14 @@ p{line-height:1.55}
 .pomo-bind-btn.active{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
 .pomo-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--border-2)}
 .pomo-stat{text-align:center}
+.pomo-history-btn{align-self:center;margin:0 auto var(--s3)}
+#pomoGecmis{padding:var(--s4);color:var(--ink)}
+#pomoGecmis ol{list-style:none;padding:0;margin:var(--s3) 0 0;max-height:52vh;overflow:auto}
+#pomoGecmis li{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--border-2);font-variant-numeric:tabular-nums}
+#pomoGecmis li span{flex:1;min-width:0;overflow-wrap:anywhere}
+#pomoGecmis small,#pomoGecmis time,#pomoGecmis p{display:block;color:var(--ink-2);font-size:.82rem}
+#pomoGecmis small{margin-top:3px}
+#pomoGecmis li strong{white-space:nowrap}
 .pomo-stat-num{display:block;font-size:1.1rem;font-weight:800;color:var(--ink);line-height:1;margin-bottom:2px}
 .pomo-stat-label{display:block;font-size:.68rem;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
 .pomo-bind-hint{color:var(--ink-3);font-size:.85rem;margin-bottom:var(--s3)}

@@ -4,6 +4,34 @@ const { uygulamaYukle, hepsiniKapat } = require("./yardimci");
 
 test.afterEach(hepsiniKapat);
 
+test("Bugünün oturumları son kaydı önce gösterir ve erken biten turu ayırır", () => {
+  const { js, belge, tikla } = kur();
+  js(`S.tasks[0].t = "<b>Matematik</b>";
+    pomoKaydet("focus");
+    S.pomo.oturumlar[0].z = new Date(new Date().setHours(0,0,0,0)).toISOString();
+    S.pomo.oturumlar.push({z: new Date(Date.now()-86400000).toISOString(), dk: 30})`);
+  tikla("pomoStart");
+  js("simdi += 7 * 60000");
+  tikla("pomoReset");
+  belge.querySelector('[data-dlg="pomoGecmisDlg"]').click();
+  const alan = belge.getElementById("pomoGecmis");
+  assert.match(alan.textContent, /67 dk odak · 1 tamamlanan tur/);
+  const satir = alan.querySelectorAll("li");
+  assert.equal(satir.length, 2);
+  assert.match(satir[0].textContent, /<b>Matematik<\/b>Erken bitirildi7 dk/);
+  assert.equal(alan.querySelector("b"), null);
+  assert.match(satir[1].textContent, /Tamamlandı60 dk/);
+});
+
+test("Boş geçmiş ile ayrıntısı eksik günlük toplam ayrı gösterilir", () => {
+  const { js, belge } = kur();
+  js("pomoGecmisCiz()");
+  const alan = belge.getElementById("pomoGecmis");
+  assert.match(alan.textContent, /henüz/);
+  js("S.pomo.stats[todayKey] = { dk: 25, sayi: 1 }; pomoGecmisCiz()");
+  assert.match(alan.textContent, /25 dk için oturum ayrıntısı yok/);
+});
+
 function kur() {
   const app = uygulamaYukle();
   app.js(`let simdi = Date.now(); Date.now = () => simdi;
