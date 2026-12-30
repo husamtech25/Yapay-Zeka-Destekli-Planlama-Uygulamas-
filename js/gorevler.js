@@ -32,9 +32,10 @@ function gorevTamamla(t, done) {
   else delete t.bitis;
   if (t.done && !once) {
     tekrarUret(t);
-    gorevKutla();
+    if (dunya.acik("motion")) gorevKutla();
   }
   if (!t.done && once) tekrarGeriAl(t);
+  if (t.done !== once) dunya.seviyeKontrol(t.done);
 }
 
 // ---- Alt görevler ----

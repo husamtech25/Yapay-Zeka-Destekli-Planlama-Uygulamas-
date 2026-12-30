@@ -439,14 +439,14 @@ document.addEventListener("click", async e => {
   if (hedefPlus) {
     e.preventDefault();
     const h = bul("hedefler", hedefPlus.dataset.id);
-    if (h) { h.mevcut = Math.min(h.hedef, h.mevcut + 1); hedeflerCiz(); kaydet(); }
+    if (h) { h.mevcut = Math.min(h.hedef, h.mevcut + 1); hedeflerCiz(); dunya.ciz(); kaydet(); }
     return;
   }
   const hedefMinus = e.target.closest("[data-act='hedef-minus']");
   if (hedefMinus) {
     e.preventDefault();
     const h = bul("hedefler", hedefMinus.dataset.id);
-    if (h) { h.mevcut = Math.max(0, h.mevcut - 1); hedeflerCiz(); kaydet(); }
+    if (h) { h.mevcut = Math.max(0, h.mevcut - 1); hedeflerCiz(); dunya.ciz(); kaydet(); }
     return;
   }
 

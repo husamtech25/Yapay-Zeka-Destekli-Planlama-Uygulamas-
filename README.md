@@ -10,6 +10,8 @@
 
 ## Özellikler
 
+- **Dünyam** panelinde uçan adayı, Misket’i, ışığı, hava efektlerini, temaları, animasyonları, XP’yi, kutuyu, madalyaları ve galaksiyi ayrı ayrı açıp kapatabilirsin. Tamamlanan görevler 20 XP, haftalık hedefler 50 XP verir. Her 100 XP bir seviye kazandırır. Tercihler, günlük hediyeler ve önceki haftaların gezegenleri bu tarayıcıda hesap başına saklanır.
+
 - **İki mod:** Öğrenci (akademik, ders programı, kariyer) ve İş (projeler, sprint planı, toplantılar)
 - **Görevler:** öncelik, isteğe bağlı son tarih (geciken ve yaklaşan görevler renkli gösterilir, bildirim gelir), tekrarlama (her gün / hafta / ay; tamamlanınca bir sonraki otomatik eklenir), proje bağlantısı, Kanban görünümü, silinen kaydı "Geri al"
 - **Ana sayfayı düzenle** ile günlük akışı, haftalık özeti, görevleri ve diğer bölümleri gizleyebilir veya sıralayabilirsin. Tarayıcı her hesap ve mod için ayrı bir düzen saklar.

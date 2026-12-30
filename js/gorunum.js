@@ -55,6 +55,7 @@ function anaSayfaCiz() {
   if (gorunur("odak")) { pomoRender(); hedeflerCiz(); }
   if (gorunur("is")) { sprintMiniCiz(); oncelikCiz(); }
   if (gorunur("ders")) miniDersGridCiz();
+  dunya.ciz();
 }
 
 // Düzen kullanıcı verisine eklenmez. Aynı cihazdaki hesaplar ve modlar ayrı tutulur.
