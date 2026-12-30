@@ -1,5 +1,27 @@
 // ================= GÖREVLER =================
 function gorevOncelik(p) { return ONCELIK[p] ? p : "mid"; }
+function gorevKutla() {
+  if (!document.body.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const hedef = document.activeElement;
+  const kutu = hedef?.closest("input,button")?.getBoundingClientRect();
+  const x = kutu ? kutu.left + kutu.width / 2 : innerWidth / 2;
+  const y = kutu ? kutu.top + kutu.height / 2 : innerHeight / 2;
+  const renkler = ["#ff8670", "#ffd25f", "#40d3ad", "#b194ff", "#64bcff"];
+  for (let i = 0; i < 16; i++) {
+    const parca = document.createElement("i");
+    parca.setAttribute("aria-hidden", "true");
+    parca.style.cssText = `position:fixed;pointer-events:none;z-index:9999;left:${x}px;top:${y}px;width:6px;height:10px;border-radius:2px;background:${renkler[i % renkler.length]}`;
+    document.body.append(parca);
+    const dx = (Math.random() - .5) * 200;
+    const h = 30 + Math.random() * 65;
+    const anim = parca.animate([
+      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${dx * .65}px,-${h}px) rotate(160deg)`, opacity: 1, offset: .4 },
+      { transform: `translate(${dx}px,36px) rotate(400deg)`, opacity: 0 }
+    ], { duration: 650 + Math.random() * 250, easing: "ease-out" });
+    anim.onfinish = anim.oncancel = () => parca.remove();
+  }
+}
 // Görevin tamamlanma durumunu değiştirir ve tamamlanma zamanını kaydeder.
 // (İstatistikler eskiden görevin OLUŞTURULMA tarihine bakıyordu.)
 function gorevTamamla(t, done) {
@@ -8,7 +30,10 @@ function gorevTamamla(t, done) {
   t.doing = false;
   if (t.done) t.bitis = new Date().toISOString();
   else delete t.bitis;
-  if (t.done && !once) tekrarUret(t);
+  if (t.done && !once) {
+    tekrarUret(t);
+    gorevKutla();
+  }
   if (!t.done && once) tekrarGeriAl(t);
 }
 

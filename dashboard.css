@@ -1724,6 +1724,25 @@ body[data-mode="work"] .bugun-kart{background:
     linear-gradient(135deg,#1f2937,#334155)}
 .bugun-ust{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4)}
 .bugun-selam{min-width:0;flex:1}
+#filiz{display:grid;justify-items:center;flex:none;color:white;border-radius:16px;padding:0 5px 4px;align-self:center}
+#filiz:hover,#filiz[aria-expanded=true]{background:rgba(255,255,255,.1)}
+#filiz svg{width:82px;height:auto;overflow:visible}
+#filiz span{font-size:.75rem;font-weight:700}
+#filiz b{color:#cbf594}
+#filizNot{background:rgba(255,255,255,.12);padding:10px 15px;border-radius:14px;font-size:.9rem;align-self:flex-end}
+.filiz-dal{transform-origin:48px 58px}
+[data-adim="0"] .filiz-dal{transform:scale(.67)}
+[data-adim="0"] .filiz-yaprak,#filiz:not([data-adim="2"]) .filiz-tomurcuk,#filiz:not([data-adim="3"]) .filiz-cicek{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #filiz[aria-expanded=true] svg{animation:filiz-selam .55s ease-in-out;transform-origin:bottom}
+  @keyframes filiz-selam{30%{transform:rotate(-10deg)}65%{transform:rotate(8deg)}}
+}
+@media(max-width:600px){
+  .bugun-ust{gap:8px}
+  #filiz{padding:0 1px 3px}
+  #filiz svg{width:58px}
+  #filiz span{font-size:.68rem}
+}
 .bugun-kart .welcome-date{margin:0 0 6px;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
 .bugun-kart h1{font-size:1.9rem;color:#fff;margin-bottom:4px;overflow-wrap:anywhere}
 .bugun-kart #helloSub{display:none}

@@ -94,6 +94,24 @@ test("Akış toplantının gerçek süresini kullanır ve yalnızca saati olan k
   assert.match(etkinlik.textContent, /Saati geçti/);
 });
 
+test("Filiz sadece bugünkü tamamlamalarla büyür ve görev geri alınırsa küçülür", () => {
+  const { js, belge } = uygulamaYukle();
+  js(`S.tasks = [{id:"dun",done:true,bitis:"2020-01-01T12:00:00Z"}]; bugunCiz()`);
+  const filiz = belge.getElementById("filiz");
+  assert.equal(filiz.dataset.adim, "0");
+  filiz.click();
+  assert.equal(filiz.getAttribute("aria-expanded"), "true");
+  for (let i = 1; i <= 4; i++) {
+    js(`S.tasks.push({id:"g${i}",done:true,bitis:new Date().toISOString()}); bugunCiz()`);
+    assert.equal(filiz.dataset.adim, String(Math.min(i, 3)));
+  }
+  assert.match(belge.getElementById("filizNot").textContent, /çiçek açtım/);
+  js("S.tasks.slice(-2).forEach(t => gorevTamamla(t,false)); bugunCiz()");
+  assert.equal(filiz.dataset.adim, "2");
+  filiz.click();
+  assert.ok(belge.getElementById("filizNot").hidden);
+});
+
 test("Bugün tamamlanan görev akışta kalır ve tekrar açılabilir", () => {
   const { js, belge } = uygulamaYukle();
   js('S.tasks = [{ id:"g", t:"Oku", son:todayKey, done:false }]; bugunCiz()');

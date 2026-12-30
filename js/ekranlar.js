@@ -272,6 +272,27 @@ function bugunAkisi() {
     || (a.saat && b.saat ? saatDk(a.saat) - saatDk(b.saat) : 0)
     || ((a.gorev && a.gorev.son) || "").localeCompare((b.gorev && b.gorev.son) || ""));
 }
+function filizCiz(tamamBugun) {
+  const btn = $("filiz");
+  if (!btn) return;
+  const n = Math.min(3, tamamBugun);
+  btn.dataset.adim = n;
+  $("filizAdim").textContent = n + "/3";
+  btn.setAttribute("aria-label", ceviri("m.filiz_adim", { n }, "Filiz, günlük ilerleme {n}/3. Mesajı göster veya gizle"));
+  const not = $("filizNot");
+  const mesaj = [
+    ceviri("m.filiz_0", null, "Ben Filiz! Bugün üç görev tamamla, çiçek açayım."),
+    ceviri("m.filiz_1", null, "Yeni yapraklarım çıktı! İki görev daha, sonra çiçek açıyorum."),
+    ceviri("m.filiz_2", null, "İlk tomurcuğum! Çiçek açmama bir görev kaldı."),
+    ceviri("m.filiz_3", null, "Başardık, çiçek açtım! İkimiz de biraz su içsek mi?")
+  ][n];
+  if (not.textContent !== mesaj) not.textContent = mesaj;
+  btn.onclick = () => {
+    not.hidden = !not.hidden;
+    btn.setAttribute("aria-expanded", String(!not.hidden));
+  };
+}
+
 function bugunCiz(akisGoster = true) {
   const akisEl = $("bugunAkis");
   if (!akisEl || !S) return;
@@ -285,6 +306,7 @@ function bugunCiz(akisGoster = true) {
   }
   const akis = bugunAkisi();
   const tamamBugun = (S.tasks || []).filter(t => t.done && t.bitis && tarihKey(new Date(t.bitis)) === todayKey).length;
+  filizCiz(tamamBugun);
   const odakDk = (S.pomo && S.pomo.stats && S.pomo.stats[todayKey] && +S.pomo.stats[todayKey].dk) || 0;
   const bekleyen = (S.tasks || []).filter(t => !t.done).length;
   const stat = (sayi, etiket, ikon, view) => {
