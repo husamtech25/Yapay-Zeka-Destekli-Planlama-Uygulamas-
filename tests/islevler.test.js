@@ -78,6 +78,34 @@ test("seri: ardışık aktif günler sayılır, bugün boşsa dünden başlar", 
   assert.ok(gunEkle(0));
 });
 
+test("Akış toplantının gerçek süresini kullanır ve yalnızca saati olan kaydı ayırır", () => {
+  const { js, belge } = uygulamaYukle();
+  js(`S.mode = "work";
+    S.toplantilar = [{ tarih: todayKey, saat: "09:00", sure: 20, baslik: "Ekip" }];
+    S.events[todayKey] = [{time:"09:05", t:"Ara", type:"event"}];
+    bugunCiz(); akisSaatGuncelle(new Date(2026, 0, 1, 9, 4))`);
+  const toplanti = belge.querySelector("#bugunAkis .tur-toplanti");
+  const etkinlik = belge.querySelector("#bugunAkis .tur-etkinlik");
+  assert.ok(toplanti.classList.contains("su-an"));
+  assert.ok(etkinlik.querySelector(".ba-etiket").hidden);
+  js("akisSaatGuncelle(new Date(2026, 0, 1, 9, 20))");
+  assert.ok(toplanti.classList.contains("gecti"));
+  assert.match(toplanti.textContent, /Bitti/);
+  assert.match(etkinlik.textContent, /Saati geçti/);
+});
+
+test("Bugün tamamlanan görev akışta kalır ve tekrar açılabilir", () => {
+  const { js, belge } = uygulamaYukle();
+  js('S.tasks = [{ id:"g", t:"Oku", son:todayKey, done:false }]; bugunCiz()');
+  const kutu = () => belge.querySelector("#bugunAkis .tur-gorev input");
+  kutu().click();
+  assert.ok(kutu().checked);
+  assert.match(belge.querySelector("#bugunAkis .tamam").textContent, /Tamamlandı/);
+  kutu().click();
+  assert.equal(js("S.tasks[0].done"), false);
+  assert.equal(belge.querySelector("#bugunAkis .tamam"), null);
+});
+
 test("bugünün akışı: saatliler saat sırasıyla önce, gecikmiş görevler sonra", () => {
   const { js, gunEkle } = uygulamaYukle();
   js(`S.dersler.push({ id: "x1", ad: "Fizik", gun: String(bugunGunNo), bas: "13:00", bit: "14:00", renk: "blue" },

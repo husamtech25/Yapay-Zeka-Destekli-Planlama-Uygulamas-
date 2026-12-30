@@ -1769,7 +1769,10 @@ body[data-mode="work"] .bugun-kart{background:
 .bugun-oge.vurgu .ba-metin b,.bugun-oge.vurgu .ba-saat{color:#3a2480}
 .bugun-oge.vurgu .ba-metin small{color:#6b4ba8}
 .bugun-oge.gecikti .ba-metin small{color:var(--coral);font-weight:700}
-.bugun-oge.gecti .ba-metin b{color:var(--ink-2)}
+.bugun-oge.gecti .ba-metin b,.bugun-oge.tamam .ba-metin b{color:var(--ink-2);text-decoration:line-through}
+.bugun-oge.gecti .ba-etiket{background:var(--surface-2);color:var(--ink-2)}
+.bugun-oge.tamam .ba-etiket{background:#d8f5ef;color:#12635c}
+.bugun-oge .ba-etiket[hidden]{display:none}
 .bugun-oge.su-an{background:rgba(43,184,168,.12);box-shadow:inset 3px 0 0 var(--teal)}
 .ba-etiket{font-size:.68rem;font-weight:800;color:#fff;background:var(--teal);padding:3px 8px;border-radius:var(--r-full);text-transform:uppercase}
 .bugun-bos{display:flex;align-items:center;gap:var(--s3);padding:var(--s4)}
@@ -2301,7 +2304,7 @@ main.content:focus{outline:none}
   .ba-saat,.ba-metin small{font-size:.76rem}
   .ba-ikon{width:28px;height:28px}
   .bugun-oge input[type=checkbox]{width:24px;height:24px}
-  .bugun-oge.su-an .ba-etiket{grid-column:3;justify-self:start}
+  .bugun-oge .ba-etiket{grid-column:3;justify-self:start}
   .demo-serit{gap:6px;padding:8px 14px}
   .demo-serit .demo-metin{font-size:.75rem}
 }

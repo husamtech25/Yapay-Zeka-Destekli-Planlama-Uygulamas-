@@ -256,15 +256,15 @@ function bugunAkisi() {
   if (S.mode === "student") {
     bugunDersler().forEach(d => ekle({ saat: d.bas, bitis: d.bit, baslik: d.ad, alt: [d.sinif, d.hoca].filter(Boolean).join(" · "), tur: "ders" }));
     (S.sinavlar || []).filter(s => s.tarih === todayKey).forEach(s => ekle({ saat: s.saat || "", baslik: s.ad, alt: sinavTurAdi(s.tur) + (s.yer ? " · " + s.yer : ""), tur: "sinav", vurgu: true }));
-    (S.odevler || []).filter(o => !o.done && o.tarih === todayKey).forEach(o => ekle({ saat: "", baslik: o.ad, alt: (o.ders ? o.ders + " · " : "") + ceviri("m.bugun_teslim_2", null, "bugün teslim"), tur: "odev", vurgu: true }));
+    (S.odevler || []).filter(o => o.tarih === todayKey).forEach(o => ekle({ saat: "", baslik: o.ad, tamam: o.done, alt: (o.ders ? o.ders + " · " : "") + ceviri("m.bugun_teslim_2", null, "bugün teslim"), tur: "odev", vurgu: true }));
   } else {
-    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", baslik: t.baslik, alt: t.sure ? t.sure + " " + ceviri("m.dk_birim", null, "dk") : "", tur: "toplanti" }));
+    (S.toplantilar || []).filter(t => t.tarih === todayKey).forEach(t => ekle({ saat: t.saat || "", sure: +t.sure || 30, baslik: t.baslik, alt: t.sure ? t.sure + " " + ceviri("m.dk_birim", null, "dk") : "", tur: "toplanti" }));
     (S.planItems || []).filter(p => +p.gun === bugunGunNo).forEach(p => ekle({ saat: p.saat || "", baslik: p.baslik, alt: planKategoriEtiket(p.kategori), tur: "plan" }));
   }
   (S.events[todayKey] || []).forEach(e => ekle({ saat: e.time && e.time !== "00:00" ? e.time : "", baslik: e.t, alt: ceviri("tur." + e.type, null, e.type), tur: "etkinlik" }));
-  (S.tasks || []).filter(t => !t.done && t.son && t.son <= todayKey).forEach(t => ekle({
-    saat: "", baslik: t.t, alt: t.son < todayKey ? `${ceviri("m.gecikti_3", null, "Gecikti ·")} ${gunEtiket(t.son)}` : ceviri("m.son_gun_bugun_2", null, "Son gün bugün"),
-    tur: "gorev", gorev: t, gecikti: t.son < todayKey,
+  (S.tasks || []).filter(t => t.done ? (t.bitis ? tarihKey(new Date(t.bitis)) === todayKey : t.son === todayKey) : t.son && t.son <= todayKey).forEach(t => ekle({
+    saat: "", baslik: t.t, tamam: t.done, alt: t.done ? "" : t.son < todayKey ? `${ceviri("m.gecikti_3", null, "Gecikti ·")} ${gunEtiket(t.son)}` : ceviri("m.son_gun_bugun_2", null, "Son gün bugün"),
+    tur: "gorev", gorev: t, gecikti: !t.done && t.son < todayKey,
   }));
   // Saatliler saat sırasıyla önce (dakikaya çevrilerek: "9:00" metin olarak "10:00"dan sonra gelirdi),
   // saatsizler sonra; görevlerde en eski son tarih (en çok gecikmiş) önce
@@ -304,22 +304,48 @@ function bugunCiz(akisGoster = true) {
     akisEl.innerHTML = `<li class="bugun-bos"><span>🎉</span><div><b>${ceviri("m.bugun_plan_yok", null, "Bugün için planlanmış bir şey yok.")}</b><small>${S.mode === "work" ? ceviri("m.bugun_bos_ipucu_is", null, "Üstteki + ile görev, etkinlik ya da toplantı ekleyebilirsin.") : ceviri("m.bugun_bos_ipucu_ogr", null, "Üstteki + ile görev, etkinlik ya da sınav ekleyebilirsin.")}</small></div></li>`;
     return;
   }
-  const simdi = new Date(); const simdiDk = simdi.getHours() * 60 + simdi.getMinutes();
+
   const simgeler = { ders: "graduation", sinav: "note", odev: "book-open", toplanti: "users", plan: "list", etkinlik: "calendar" };
   akisEl.innerHTML = akis.map(o => {
-    const gecti = o.saat && (o.bitis ? saatDk(o.bitis) : saatDk(o.saat) + 60) < simdiDk;
-    const suAn = o.saat && o.bitis && saatDk(o.saat) <= simdiDk && simdiDk < saatDk(o.bitis);
+    const bas = o.saat ? saatDk(o.saat) : null;
+    const bit = o.bitis ? saatDk(o.bitis) : o.sure ? bas + o.sure : "";
     const sol = o.tur === "gorev"
-      ? `<input type="checkbox" data-act="task-toggle" data-id="${o.gorev.id}" aria-label="${esc(ceviri("m.tamamla_x", { ad: o.baslik }, "Tamamla: {ad}"))}">`
+      ? `<input type="checkbox" data-act="task-toggle" data-id="${esc(o.gorev.id)}" ${o.tamam ? "checked" : ""} aria-label="${esc(ceviri("m.tamamla_x", { ad: o.baslik }, "Tamamla: {ad}"))}">`
       : `<span class="ba-ikon"><svg width="18" height="18" aria-hidden="true"><use href="#i-${simgeler[o.tur]}"/></svg></span>`;
-    return `<li class="bugun-oge tur-${o.tur} ${o.vurgu ? "vurgu" : ""} ${o.gecikti ? "gecikti" : ""} ${gecti ? "gecti" : ""} ${suAn ? "su-an" : ""}">
+    return `<li class="bugun-oge tur-${o.tur} ${o.vurgu ? "vurgu" : ""} ${o.gecikti ? "gecikti" : ""} ${o.tamam ? "tamam" : ""}" ${bas !== null ? `data-bas="${bas}" data-bit="${bit}"` : ""}>
       <span class="ba-saat">${o.saat ? esc(o.saat) + (o.bitis ? `<small>${esc(o.bitis)}</small>` : "") : "—"}</span>
       ${sol}
       <div class="ba-metin"><b>${esc(o.baslik)}</b>${o.alt ? `<small>${esc(o.alt)}</small>` : ""}</div>
-      ${suAn ? `<span class="ba-etiket">${ceviri("m.su_an_2", null, "Şu an")}</span>` : ""}
+      ${o.tamam ? `<span class="ba-etiket">✓ ${ceviri("m.akis_tamam", null, "Tamamlandı")}</span>` : bas !== null ? '<span class="ba-etiket" hidden></span>' : ""}
     </li>`;
   }).join("");
+  akisSaatGuncelle();
 }
+
+// Satırları yeniden oluşturmadan yalnızca zamana bağlı işaretleri güncelle.
+function akisSaatGuncelle(simdi = new Date()) {
+  const dk = simdi.getHours() * 60 + simdi.getMinutes();
+  document.querySelectorAll("#bugunAkis [data-bas]").forEach(satir => {
+    const bas = Number(satir.dataset.bas);
+    const bit = satir.dataset.bit === "" ? null : Number(satir.dataset.bit);
+    const gecti = bit === null ? dk > bas : dk >= bit;
+    const suAn = !gecti && dk >= bas;
+    satir.classList.toggle("gecti", gecti);
+    satir.classList.toggle("su-an", suAn);
+    const etiket = satir.querySelector(".ba-etiket");
+    etiket.hidden = !gecti && !suAn;
+    etiket.textContent = suAn ? ceviri("m.su_an_2", null, "Şu an")
+      : !gecti ? "" : bit === null ? ceviri("m.akis_gecti", null, "Saati geçti") : ceviri("m.akis_bitti", null, "Bitti");
+  });
+}
+function akisDakikaTakibi() {
+  if (!document.hidden && S && aktifView === "home") akisSaatGuncelle();
+  setTimeout(akisDakikaTakibi, 60000 - Date.now() % 60000);
+}
+setTimeout(akisDakikaTakibi, 60000 - Date.now() % 60000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && S && aktifView === "home") akisSaatGuncelle();
+});
 
 // ================= AYLIK RAPOR =================
 let raporAy = null; // { y, m }
