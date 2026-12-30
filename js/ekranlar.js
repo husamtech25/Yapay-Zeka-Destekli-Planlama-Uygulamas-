@@ -360,14 +360,6 @@ function akisSaatGuncelle(simdi = new Date()) {
       : !gecti ? "" : bit === null ? ceviri("m.akis_gecti", null, "Saati geçti") : ceviri("m.akis_bitti", null, "Bitti");
   });
 }
-function akisDakikaTakibi() {
-  if (!document.hidden && S && aktifView === "home") akisSaatGuncelle();
-  setTimeout(akisDakikaTakibi, 60000 - Date.now() % 60000);
-}
-setTimeout(akisDakikaTakibi, 60000 - Date.now() % 60000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && S && aktifView === "home") akisSaatGuncelle();
-});
 
 // ================= AYLIK RAPOR =================
 let raporAy = null; // { y, m }

@@ -201,7 +201,7 @@ Dosyanın en sonundaki `try { ... }` bloğu: giriş ekranını hazırlar; `?payl
 |---|---|
 | `S` | Aktif kullanıcının verisi. |
 | `db` | `localStorage`'daki tüm hesaplar (`dbYaz()` ile yazılır). |
-| `todayKey`, `now`, `bugunGunNo` | Sayfa açılışındaki gün (`YYYY-MM-DD`). Dikkat: gece yarısında güncellenmez. |
+| `todayKey`, `yarinKey`, `now`, `bugunGunNo` | `gunBilgileriniAyarla` yerel gün değiştiğinde tarihleri ve haftanın gününü birlikte günceller. |
 | `$("id")` | `document.getElementById`. |
 | `esc(metin)` | HTML kaçışı. `innerHTML`'e giden **her** kullanıcı metninde kullanılmalı. |
 | `uid()`, `guvenliId(id)` | Kimlik üretme ve doğrulama (`[A-Za-z0-9_-]`). |
@@ -416,7 +416,7 @@ Uygulama Türkçe ve İngilizce destekler (Ayarlar > Dil; tercih cihaza özel, `
 3. **Global isim çakışması ve yükleme sırası:** `js/` altındaki dosyalar aynı genel kapsamı paylaşır; iki dosyada aynı isimde üst düzey `const`/`let` ikinci dosyayı hiç çalıştırmaz (bir kez `YKS_ALAN` ile yaşandı). Ayrıca bir dosya yüklenirken sonraki bir dosyanın işlevini çağıramaz (bkz. [7.4](#74-dosyalar-ve-bölümler)). Testler ikisini de yakalar; yine de yeni sabitlere özgün isimler verin.
 4. **Sürüm numarası:** `?v=` değerini artırmayı unutmayın (bkz. [13](#13-yayın-süreci)).
 5. **Firestore kuralları:** Repoyu değiştirmek yetmez, konsola da yayınlanmalı.
-6. **`todayKey`:** Sayfa açılışında sabitlenir; uzun süre açık kalan sekmede gece yarısından sonra "bugün" eski kalır. Gerçek anın tarihi gerektiğinde `tarihKey(new Date())` kullanın.
+6. **Gün değişimi** — `gunuYenile` her dakika, sekme görünür olduğunda ve `pageshow` olayında yerel tarihi denetler. Yeni günde ekranı Pomodoro’yu durdurmadan yeniler. Tarayıcı arka planda zamanlayıcıları geciktirebildiği için kayıt anında `tarihKey(new Date())` kullanın.
 7. **Ekranı yeniden çizmek odağı kaybettirir:** Bir giriş kutusu yazılırken `ciz()` çağırmayın; sadece ilgili kısmı güncelleyin (not hesaplayıcı ve alt görevler böyle yapar).
 8. **Genel tıklama işleyicisinin desteklediği eylemler:** Bkz. [7.3](#73-olay-sistemi-en-önemli-kısım).
 9. **Yerel hesaplar kapalı:** `YEREL_GIRIS_AKTIF = false`. Açık kalmış eski yerel oturumlar açılışta kapatılır.

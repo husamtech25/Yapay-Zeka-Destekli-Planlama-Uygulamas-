@@ -16,23 +16,41 @@ const dunya = (() => {
   const oduller = [tr("Altın taç","Golden crown"),temalar[5],tr("Kırmızı fular","Red scarf"),tr("Yıldız gözlük","Star glasses")];
   const dekor = [tr("Sade","Simple"),tr("Çiçeklik","Flower bed"),tr("Fenerler","Lanterns"),tr("Rüzgâr değirmeni","Windmill")];
   const sekmeler = {style:tr("Manzara","Scenery"),gift:adlar.gift, medals:adlar.medals,space:adlar.space,options:tr("Ayarlar","Settings")};
-  let hesap, p, sayfa, seviye, zaman, onceki, durum;
+  let hesap, p, sayfa, seviye, zaman, onceki, durum, hedefImzasi;
   const gun = () => tarihKey(new Date());
-  function oku() {
-    const key = "ayvex-world-v1:" + db.aktif;
-    if (key === hesap) return;
-    hesap = key;
-    if (dlg.open) dlg.close();
-    seviye = onceki = null;
+  const hesapAnahtari = () => "ayvex-world-v1:" + db.aktif;
+  function oku(tazele=false) {
+    const key = hesapAnahtari();
+    const ayni = key === hesap;
+    if (ayni && !tazele) return;
+    if (!ayni) {
+      hesap = key;
+      if (dlg.open) dlg.close();
+      seviye = onceki = hedefImzasi = null;
+    }
     let s;
-    try { s = JSON.parse(localStorage.getItem(key)); } catch {}
+    try { s = JSON.parse(localStorage.getItem(key)); } catch { if (ayni) return; }
     p = { off:[], tema:0, hava:0, dekor:0, hediye:0, tak:-1, gezegen:[], ...s };
     for (const k of ["off","gezegen"]) if (!Array.isArray(p[k])) p[k] = [];
     for (const k of ["tema","hava","dekor","hediye","tak"]) if (!Number.isInteger(p[k])) p[k] = 0;
   }
-  function yaz() {
-    try { localStorage.setItem(hesap, JSON.stringify(p)); }
-    catch { bilgiGoster(tr("Dünya tercihleri kaydedilemedi.","World preferences could not be saved.")); }
+  // storage olayı gecikebilir. Kilit içindeyken en son kaydı okuyup sadece
+  // bu işlemin alanlarını değiştir. Hesap değiştiyse sıradaki işlemi bırak.
+  function degistir(uygula, sonra) {
+    const key = hesap;
+    function kaydiGuncelle() {
+      if (!S || key !== hesapAnahtari()) return;
+      oku(true);
+      const degisti = uygula() !== false;
+      if (degisti) {
+        try { localStorage.setItem(key, JSON.stringify(p)); }
+        catch { bilgiGoster(tr("Dünya tercihleri kaydedilemedi.","World preferences could not be saved.")); }
+      }
+      ciz();
+      if (degisti) sonra?.();
+    }
+    if (navigator.locks?.request) return navigator.locks.request(key, kaydiGuncelle);
+    kaydiGuncelle();
   }
   function acik(k) { oku(); return !p.off.includes(k); }
   const hareket = () => acik("motion") && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -41,9 +59,18 @@ const dunya = (() => {
     const hafta = haftaBasiKey();
     const tamam = (S.hedefler || []).filter(h=>(!h.hafta || h.hafta===hafta) && h.mevcut>=h.hedef);
     const yeni = tamam.map(h=>hafta+"|"+h.id);
-    const liste = p.gezegen.filter(id=>typeof id==="string" && !id.startsWith(hafta+"|")).concat(yeni);
-    if (JSON.stringify(liste)!==JSON.stringify(p.gezegen)) { p.gezegen=liste; yaz(); }
-    const xp = n*20 + liste.length*50;
+    // Diğer sekmeden gelen kayıt, buradaki eski hedeflerle tekrar yazılmasın.
+    const imza = JSON.stringify([hafta, yeni]);
+    if (hedefImzasi !== imza) {
+      hedefImzasi = imza;
+      const birlestir = () => p.gezegen.filter(id=>typeof id==="string" && !id.startsWith(hafta+"|")).concat(yeni);
+      const liste = birlestir();
+      if (JSON.stringify(liste)!==JSON.stringify(p.gezegen)) {
+        p.gezegen = liste;
+        degistir(() => { p.gezegen = birlestir(); });
+      }
+    }
+    const xp = n*20 + p.gezegen.length*50;
     return { n, xp, lv:1+Math.floor(xp/100), bugun:S.tasks.filter(t=>t.done && t.bitis && tarihKey(new Date(t.bitis))===gun()).length };
   }
   function seviyeKontrol(artti, veri) {
@@ -211,31 +238,36 @@ const dunya = (() => {
       $("dwPlanet").textContent="AY–"+(i+1)+" · "+(h?.baslik||tr("Haftalık hedef","Weekly goal"))+" · "+tr("Hafta başlangıcı ","Week of ")+hafta;
       return;
     }
-    if (k==="open") {
-      oku();
-      if(p.gun===gun()) return;
-      p.gun=gun(); p.tak=p.hediye%4;
-      if(p.tak===1) {p.tema=5;p.tak=-1;}
-      p.hediye++;
-    } else if(k==="all") p.off=p.off.length?[]:Object.keys(adlar);
-    else if(["tema","hava","tak","dekor"].includes(tur)) p[tur]=i;
-    else return;
-    yaz(); ciz();
-    if(k==="open" && hareket()) ic.querySelector(".dw-present span")?.classList.add("dw-pop");
-    ic.querySelector('[data-world="'+k+'"]')?.focus({preventScroll:true});
+    const tumunuAc = p.off.length>0;
+    degistir(() => {
+      if (k==="open") {
+        const bugun = gun();
+        if (p.gun===bugun) return false;
+        p.gun=bugun; p.tak=p.hediye%4;
+        if(p.tak===1) {p.tema=5;p.tak=-1;}
+        p.hediye++;
+      } else if(k==="all") p.off=tumunuAc?[]:Object.keys(adlar);
+      else if(["tema","hava","tak","dekor"].includes(tur)) p[tur]=i;
+      else return false;
+    }, () => {
+      if(k==="open" && hareket()) ic.querySelector(".dw-present span")?.classList.add("dw-pop");
+      ic.querySelector('[data-world="'+k+'"]')?.focus({preventScroll:true});
+    });
   }
   ic.onchange=e=>{
     const k=e.target.dataset.switch;
     if (!k) return;
-    p.off=e.target.checked?p.off.filter(t=>t!==k):[...p.off,k];
-    yaz(); ciz();
-    ic.querySelector('[data-switch="'+k+'"]')?.focus({preventScroll:true});
+    const ac = e.target.checked;
+    degistir(() => {
+      p.off=p.off.filter(t=>t!==k);
+      if (!ac) p.off.push(k);
+    }, () => ic.querySelector('[data-switch="'+k+'"]')?.focus({preventScroll:true}));
   };
   alan.onclick=dlg.onclick=islem;
-  function yenile() {
-    if (S && !document.hidden && aktifView==="home") ciz();
-  }
-  setInterval(yenile,60000);
-  document.addEventListener("visibilitychange",yenile);
+  window.addEventListener("storage", e => {
+    if (!S || e.storageArea !== localStorage || e.key !== hesapAnahtari()) return;
+    oku(true);
+    ciz();
+  });
   return {ciz,acik,seviyeKontrol};
 })();

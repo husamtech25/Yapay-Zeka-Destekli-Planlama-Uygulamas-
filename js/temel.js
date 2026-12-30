@@ -59,11 +59,14 @@ const gunFarki = s => {
 };
 const tarihKey = dt => key(dt.getFullYear(), dt.getMonth(), dt.getDate());
 
-const now = new Date();
-const todayKey = key(now.getFullYear(), now.getMonth(), now.getDate());
-const yarin = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-const yarinKey = key(yarin.getFullYear(), yarin.getMonth(), yarin.getDate());
-const bugunGunNo = now.getDay();
+let now, todayKey, yarinKey, bugunGunNo;
+function gunBilgileriniAyarla(tarih) {
+  now = tarih;
+  todayKey = tarihKey(now);
+  yarinKey = tarihKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  bugunGunNo = now.getDay();
+}
+gunBilgileriniAyarla(new Date());
 
 const AVATARLAR = [
   { ikon: "av-book",      renk: "a0" },

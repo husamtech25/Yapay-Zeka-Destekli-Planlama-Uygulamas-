@@ -1087,8 +1087,30 @@ document.addEventListener("click", e => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close();
 });
 
-// Gün değiştiyse "bugün" verilerini tazelemek için sayfayı yenile (çalışan pomodoro varsa bölme)
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && tarihKey(new Date()) !== todayKey && !pomo.calisiyor) location.reload();
-});
+// Tek dakika saati: gece yarısında ve uyku dönüşünde sayfayı yeniden yükleme.
+// Böylece sayaç, açık pencereler ve kullanıcının seçtiği başka tarihler korunur.
+function gunuYenile() {
+  const simdi = new Date();
+  if (tarihKey(simdi) !== todayKey) {
+    const bugunSecili = sel === todayKey;
+    const buAyAcik = view.y === now.getFullYear() && view.m === now.getMonth();
+    gunBilgileriniAyarla(simdi);
+    if (bugunSecili) sel = todayKey;
+    if (bugunSecili && buAyAcik) view = { y: now.getFullYear(), m: now.getMonth() };
+    if (!S) return;
+    otomatikBildirimler();
+    ciz();
+    pomoStatsGuncelle();
+  } else if (S && aktifView === "home" && !document.hidden) {
+    akisSaatGuncelle(simdi);
+    dunya.ciz();
+  }
+}
+function dakikaTakibi() {
+  setTimeout(dakikaTakibi, 60000 - Date.now() % 60000);
+  gunuYenile();
+}
+setTimeout(dakikaTakibi, 60000 - Date.now() % 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) gunuYenile(); });
+window.addEventListener("pageshow", gunuYenile);
 

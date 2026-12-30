@@ -98,7 +98,7 @@ function pomoKaydet(mod, kismiDk = null) {
   if (!S.pomo) S.pomo = { ...POMO_DEFAULTS, stats: {}, bind: null };
   if (!S.pomo.stats) S.pomo.stats = {};
   if (mod === "focus") {
-    // Turun bittiği günün anahtarı (sayfa gece yarısından önce açıldıysa todayKey eski kalır)
+    // Arka planda gün yenilemesi gecikse bile turun bittiği yerel tarihi kullan.
     const gun = tarihKey(new Date());
     const b = S.pomo.stats[gun] || { sayi: 0, dk: 0 };
     const tamTur = kismiDk === null;
